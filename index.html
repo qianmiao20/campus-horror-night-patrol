@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>校园恐怖：夜巡</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+html, body { width:100%; height:100%; overflow:hidden; background:#000; font-family:-apple-system,"PingFang SC",sans-serif; }
+#app { position:fixed; inset:0; }
+#game { position:absolute; width:100%; height:100%; display:block; touch-action:none; }
+
+#touch-ui { position:absolute; inset:0; display:none; pointer-events:none; }
+body.touch #touch-ui { display:block; }
+
+#joystick-zone { position:absolute; left:0; top:0; bottom:0; width:50%; pointer-events:auto; touch-action:none; }
+#look-zone { position:absolute; right:0; top:0; bottom:0; width:50%; pointer-events:auto; touch-action:none; }
+
+#joystick-base { position:absolute; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.06); border:2px solid rgba(255,255,255,0.15); transform:translate(-50%,-50%); display:none; }
+#joystick-knob { position:absolute; left:50%; top:50%; width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,0.25); transform:translate(-50%,-50%); }
+
+#buttons { position:absolute; right:12px; bottom:calc(24px + env(safe-area-inset-bottom)); display:flex; gap:10px; pointer-events:auto; }
+.btn { width:56px; height:56px; border-radius:50%; border:1px solid rgba(255,255,255,0.25); background:rgba(0,0,0,0.35); color:#ddd; font-size:12px; display:flex; align-items:center; justify-content:center; pointer-events:auto; touch-action:none; }
+.btn.act { font-size:22px; }
+
+#crosshair { position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px; border-radius:50%; background:rgba(255,255,255,0.5); pointer-events:none; }
+#hint { position:absolute; left:50%; top:18%; transform:translateX(-50%); color:#cfd6dd; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
+
+#start-overlay { position:absolute; inset:0; background:radial-gradient(ellipse at center,#0b0f14 0%,#05070a 100%); color:#cfd6dd; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:18px; }
+#start-overlay h1 { font-size:28px; letter-spacing:2px; }
+#start-overlay p { color:#8a939c; font-size:14px; }
+#start-overlay .hint { font-size:12px; color:#5c636b; }
+#btn-start { padding:14px 42px; font-size:18px; border:1px solid #3a434c; background:rgba(255,255,255,0.05); color:#e6ebf0; border-radius:8px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <div id="touch-ui">
+    <div id="joystick-zone">
+      <div id="joystick-base"><div id="joystick-knob"></div></div>
+    </div>
+    <div id="look-zone"></div>
+    <div id="buttons">
+      <button class="btn" id="btn-sprint">奔跑</button>
+      <button class="btn" id="btn-crouch">蹲下</button>
+      <button class="btn act" id="btn-flashlight">🔦</button>
+      <button class="btn act" id="btn-interact">✋</button>
+    </div>
+  </div>
+
+  <div id="crosshair"></div>
+  <div id="hint"></div>
+
+  <div id="start-overlay">
+    <h1>校园恐怖：夜巡</h1>
+    <p>第一人称恐怖原型 · 第二阶段</p>
+    <button id="btn-start">点击进入</button>
+    <p class="hint">建议横屏 · 佩戴耳机 · iPhone 14 Pro 优化</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+/* ============ 配置 ============ */
+window.Game = window.Game || {};
+Game.Config = {
+  quality: {
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    shadows: true,
+    shadowMapSize: 512,
+    antialias: true
+  },
+  player: {
+    walkSpeed: 3.0,
+    sprintSpeed: 5.5,
+    crouchSpeed: 1.6,
+    acceleration: 14,
+    gravity: 20,
+    eyeHeight: 1.62,
+    crouchEyeHeight: 1.0,
+    radius: 0.35,
+    lookSensitivityTouch: 0.0032,
+    lookSensitivityDesktop: 0.0022,
+    invertY: false
+  },
+  scene: {
+    corridor: { width: 3, length: 24, height: 3.2 },
+    classroom: { width: 8, depth: 9, height: 3.2 }
+  },
+  lighting: {
+    ambient: { sky: 0x1b2733, ground: 0x05070a, intensity: 0.5 },
+    moon: { color: 0x4a6a8a, intensity: 0.25 },
+    flashlight: { color: 0xdfe8ff, intensity: 2.4, distance: 17, angle: 0.55, penumbra: 0.6 },
+    flicker: { color: 0xb8d8c8, intensity: 1.6 }
+  },
+  fog: { color: 0x0a0d12, density: 0.05 }
+};
+</script>
+<script>
+/* ============ 音频（第一阶段保留） ============ */
+(function () {
+  const A = { ctx: null, master: null, _ambient: false };
+  function ensure() {
+    if (A.ctx) return A.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    A.ctx = new AC();
+    A.master = A.ctx.createGain();
+    A.master.gain.value = 0.9;
+    A.master.connect(A.ctx.destination);
+    return A.ctx;
+  }
+  function noiseBuffer(seconds) {
+    const ctx = A.ctx;
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  A.unlock = function () {
+    const ctx = ensure();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    if (A._ambient) return;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(4);
+    src.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 110;
+    lp.Q.value = 0.6;
+    const g = ctx.createGain();
+    g.gain.value = 0.05;
+    src.connect(lp); lp.connect(g); g.connect(A.master);
+    src.start();
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.07;
+    const lg = ctx.createGain();
+    lg.gain.value = 0.02;
+    lfo.connect(lg); lg.connect(g.gain);
+    lfo.start();
+    A._ambient = true;
+  };
+  A.footstep = function (power) {
+    const ctx = ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(0.12);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 200 + power * 220;
+    bp.Q.value = 0.8;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.2 + power * 0.3, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+    src.connect(bp); bp.connect(g); g.connect(A.master);
+    src.start(t);
+    src.stop(t + 0.15);
+  };
+  A.click = function () {
+    const ctx = ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'square';
+    o.frequency.value = 820;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.1, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g); g.connect(A.master);
+    o.start(t);
+    o.stop(t + 0.06);
+  };
+  Game.Audio = A;
+})();
+</script>
+<script>
+/* ============ 输入（第一阶段保留：摇杆+滑动视角+按钮+键鼠） ============ */
+(function () {
+  const I = {
+    move: { x: 0, y: 0 }, sprint: false, crouch: false,
+    lookDX: 0, lookDY: 0, interact: false, flashlight: false, isTouch: false,
+    consumeLook() { const d = { dx: this.lookDX, dy: this.lookDY }; this.lookDX = 0; this.lookDY = 0; return d; },
+    consumeInteract() { const v = this.interact; this.interact = false; return v; },
+    consumeFlashlight() { const v = this.flashlight; this.flashlight = false; return v; },
+    pollDesktop() {}
+  };
+  function bindDesktop() {
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'KeyF') I.flashlight = true;
+      if (e.code === 'KeyE') I.interact = true;
+    });
+    window.addEventListener('keyup', e => keys[e.code] = false);
+    let lx = 0, ly = 0, init = false;
+    window.addEventListener('mousemove', e => {
+      if (document.pointerLockElement) {
+        I.lookDX += e.movementX || 0; I.lookDY += e.movementY || 0; return;
+      }
+      if (!init) { init = true; lx = e.clientX; ly = e.clientY; return; }
+      I.lookDX += e.clientX - lx; I.lookDY += e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+    });
+    I.pollDesktop = function () {
+      I.move.x = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+      I.move.y = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
+      I.sprint = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+      I.crouch = !!(keys['ControlLeft'] || keys['KeyC']);
+    };
+  }
+  function bindTouch() {
+    const joyZone = document.getElementById('joystick-zone');
+    const joyBase = document.getElementById('joystick-base');
+    const joyKnob = document.getElementById('joystick-knob');
+    const R = 55, HALF = 60;
+    let joyId = null, joyX = 0, joyY = 0;
+    function endJoy(e) { if (e.pointerId === joyId) { joyId = null; I.move.x = 0; I.move.y = 0; joyBase.style.display = 'none'; } }
+    joyZone.addEventListener('pointerdown', e => {
+      if (joyId !== null) return;
+      joyId = e.pointerId; joyX = e.clientX; joyY = e.clientY;
+      joyBase.style.display = 'block';
+      joyBase.style.left = joyX + 'px'; joyBase.style.top = joyY + 'px';
+      joyKnob.style.left = HALF + 'px'; joyKnob.style.top = HALF + 'px';
+      joyZone.setPointerCapture(e.pointerId);
+    });
+    joyZone.addEventListener('pointermove', e => {
+      if (e.pointerId !== joyId) return;
+      let dx = e.clientX - joyX, dy = e.clientY - joyY;
+      const len = Math.hypot(dx, dy);
+      if (len > R) { dx = dx / len * R; dy = dy / len * R; }
+      joyKnob.style.left = (HALF + dx) + 'px'; joyKnob.style.top = (HALF + dy) + 'px';
+      I.move.x = dx / R; I.move.y = -dy / R;
+    });
+    joyZone.addEventListener('pointerup', endJoy);
+    joyZone.addEventListener('pointercancel', endJoy);
+
+    const lookZone = document.getElementById('look-zone');
+    let lookId = null, lx = 0, ly = 0;
+    lookZone.addEventListener('pointerdown', e => { if (lookId !== null) return; lookId = e.pointerId; lx = e.clientX; ly = e.clientY; lookZone.setPointerCapture(e.pointerId); });
+    lookZone.addEventListener('pointermove', e => {
+      if (e.pointerId !== lookId) return;
+      I.lookDX += e.clientX - lx; I.lookDY += e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+    });
+    lookZone.addEventListener('pointerup', e => { if (e.pointerId === lookId) lookId = null; });
+    lookZone.addEventListener('pointercancel', e => { if (e.pointerId === lookId) lookId = null; });
+
+    function hold(id, set) {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', e => { e.preventDefault(); set(true); });
+      el.addEventListener('pointerup', e => { e.preventDefault(); set(false); });
+      el.addEventListener('pointercancel', e => set(false));
+    }
+    hold('btn-sprint', v => I.sprint = v);
+    hold('btn-crouch', v => I.crouch = v);
+    document.getElementById('btn-flashlight').addEventListener('pointerdown', e => { e.preventDefault(); I.flashlight = true; });
+    document.getElementById('btn-interact').addEventListener('pointerdown', e => { e.preventDefault(); I.interact = true; });
+  }
+  I.init = function () {
+    I.isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    document.body.classList.toggle('touch', I.isTouch);
+    if (I.isTouch) bindTouch(); else bindDesktop();
+  };
+  Game.Input = I;
+})();
+</script>
+<script>
+/* ============ 场景：第二阶段升级版 ============ */
+(function () {
+  const C = Game.Config;
+  const S = {};
+  let scene = null, colliders = [];
+  let flicker = null, dustGeo = null, dustCount = 0, dustSpeed = null;
+
+  /* ---- 程序化贴图（重写：无椭圆污渍） ---- */
+  function makeTexture(size, painter, rx, ry) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    painter(c.getContext('2d'), size);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    if (rx) tex.repeat.set(rx, ry || rx);
+    tex.anisotropy = 4;
+    return tex;
+  }
+  function noise(ctx, s, n, a) {
+    for (let i = 0; i < n; i++) {
+      ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * a) + ')';
+      ctx.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+  }
+  function stains(ctx, s, n, color, minR, maxR, a) {
+    for (let i = 0; i < n; i++) {
+      ctx.fillStyle = color.replace('{A}', (a * (0.4 + Math.random() * 0.6)).toFixed(3));
+      ctx.beginPath();
+      const x = Math.random() * s, y = Math.random() * s, r = minR + Math.random() * (maxR - minR);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  function cracks(ctx, s, n) {
+    ctx.strokeStyle = 'rgba(10,12,14,0.5)';
+    for (let i = 0; i < n; i++) {
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      let x = Math.random() * s, y = Math.random() * s;
+      ctx.moveTo(x, y);
+      const seg = 3 + Math.floor(Math.random() * 5);
+      for (let j = 0; j < seg; j++) { x += (Math.random() - 0.5) * 30; y += Math.random() * 22; ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+  }
+
+  // 走廊油毡地板
+  const floorLinoTex = makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#26292d'; ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = '#0b0c0e'; ctx.lineWidth = 6; ctx.strokeRect(2, 2, s - 4, s - 4);
+    ctx.beginPath(); ctx.moveTo(0, s / 2); ctx.lineTo(s, s / 2); ctx.moveTo(s / 2, 0); ctx.lineTo(s / 2, s);
+    ctx.lineWidth = 2; ctx.stroke();
+    stains(ctx, s, 8, 'rgba(10,11,13,{A})', 8, 30, 0.25);
+    noise(ctx, s, 1800, 0.04);
+  }, 12, 12);
+
+  // 教室木地板
+  const floorWoodTex = makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#4a3a2a'; ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 26; i++) {
+      ctx.strokeStyle = 'rgba(30,20,12,' + (0.12 + Math.random() * 0.25) + ')';
+      ctx.lineWidth = 1;
+      const y = (i / 26) * s;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = (i / 7) * s + (Math.random() * 12 - 6);
+      ctx.strokeStyle = 'rgba(25,16,10,0.5)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + (Math.random() - 0.5) * 20, s); ctx.stroke();
+    }
+    stains(ctx, s, 6, 'rgba(20,14,9,{A})', 6, 22, 0.3);
+    noise(ctx, s, 900, 0.05);
+  }, 10, 10);
+
+  // 走廊墙：灰浆 + 裂纹 + 底部返潮
+  const wallPlasterTex = makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#3d434a'; ctx.fillRect(0, 0, s, s);
+    noise(ctx, s, 2600, 0.06);
+    cracks(ctx, s, 5);
+    stains(ctx, s, 12, 'rgba(18,20,24,{A})', 6, 26, 0.2);
+    // 底部返潮
+    const g = ctx.createLinearGradient(0, s, 0, s * 0.6);
+    g.addColorStop(0, 'rgba(20,24,28,0.55)'); g.addColorStop(1, 'rgba(20,24,28,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+  }, 6, 6);
+
+  // 教室墙（色调略暖）
+  const wallClassTex = makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#4a4a44'; ctx.fillRect(0, 0, s, s);
+    noise(ctx, s, 2400, 0.06);
+    cracks(ctx, s, 3);
+    stains(ctx, s, 8, 'rgba(30,26,20,{A})', 6, 22, 0.18);
+  }, 6, 6);
+
+  // 墙裙瓷砖（走廊下半墙）
+  const wallTileTex = makeTexture(128, (ctx, s) => {
+    ctx.fillStyle = '#58616a'; ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = '#0c0e10'; ctx.lineWidth = 4; ctx.strokeRect(0, 0, s, s);
+    ctx.beginPath(); ctx.moveTo(0, s / 2); ctx.lineTo(s, s / 2); ctx.moveTo(s / 2, 0); ctx.lineTo(s / 2, s); ctx.lineWidth = 2; ctx.stroke();
+    stains(ctx, s, 6, 'rgba(12,14,16,{A})', 4, 12, 0.3);
+    noise(ctx, s, 500, 0.05);
+  }, 8, 8);
+
+  // 天花板矿棉板
+  const ceilingTex = makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#23262b'; ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = '#0e1013'; ctx.lineWidth = 2;
+    for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, i * s / 4); ctx.lineTo(s, i * s / 4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i * s / 4, 0); ctx.lineTo(i * s / 4, s); ctx.stroke(); }
+    stains(ctx, s, 7, 'rgba(12,12,14,{A})', 5, 24, 0.25);
+    noise(ctx, s, 900, 0.04);
+  }, 8, 8);
+
+  // 黑板
+  const blackTex = makeTexture(128, (ctx, s) => {
+    ctx.fillStyle = '#0e1512'; ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 70; i++) {
+      ctx.fillStyle = 'rgba(210,225,215,' + (0.02 + Math.random() * 0.05) + ')';
+      ctx.fillRect(Math.random() * s, Math.random() * s, 2 + Math.random() * 14, 1);
+    }
+  });
+
+  // 纸张/海报
+  const posterTex = makeTexture(128, (ctx, s) => {
+    ctx.fillStyle = '#c9c2b0'; ctx.fillRect(0, 0, s, s);
+    noise(ctx, s, 300, 0.08);
+    ctx.fillStyle = 'rgba(60,58,50,0.7)';
+    for (let i = 0; i < 8; i++) ctx.fillRect(10, 14 + i * 13, s - 20, 2);
+    stains(ctx, s, 4, 'rgba(120,110,90,{A})', 4, 14, 0.25);
+  });
+
+  // 公告栏软木
+  const corkTex = makeTexture(128, (ctx, s) => {
+    ctx.fillStyle = '#6b5638'; ctx.fillRect(0, 0, s, s);
+    noise(ctx, s, 2000, 0.12);
+  });
+
+  const M = {
+    floorLino: new THREE.MeshStandardMaterial({ map: floorLinoTex, roughness: 0.35, metalness: 0.1 }),
+    floorWood: new THREE.MeshStandardMaterial({ map: floorWoodTex, roughness: 0.55, metalness: 0.05 }),
+    wallPlaster: new THREE.MeshStandardMaterial({ map: wallPlasterTex, roughness: 0.95, metalness: 0 }),
+    wallClass: new THREE.MeshStandardMaterial({ map: wallClassTex, roughness: 0.9, metalness: 0 }),
+    wallTile: new THREE.MeshStandardMaterial({ map: wallTileTex, roughness: 0.5, metalness: 0.1 }),
+    ceiling: new THREE.MeshStandardMaterial({ map: ceilingTex, roughness: 0.95 }),
+    base: new THREE.MeshStandardMaterial({ color: 0x1c1f23, roughness: 0.5, metalness: 0.4 }),
+    frame: new THREE.MeshStandardMaterial({ color: 0x2c3136, roughness: 0.6, metalness: 0.5 }),
+    pipe: new THREE.MeshStandardMaterial({ color: 0x3a4046, roughness: 0.4, metalness: 0.7 }),
+    door: new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.5, metalness: 0.3 }),
+    woodDesk: new THREE.MeshStandardMaterial({ map: floorWoodTex, roughness: 0.7, metalness: 0.02 }),
+    chair: new THREE.MeshStandardMaterial({ color: 0x5a4330, roughness: 0.7, metalness: 0.02 }),
+    blackboard: new THREE.MeshStandardMaterial({ map: blackTex, roughness: 0.6 }),
+    poster: new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.9 }),
+    cork: new THREE.MeshStandardMaterial({ map: corkTex, roughness: 0.9 }),
+    glass: new THREE.MeshBasicMaterial({ color: 0x3b5878 }),
+    exit: new THREE.MeshBasicMaterial({ color: 0x39ff6a }),
+    fixture: new THREE.MeshBasicMaterial({ color: 0xdfe6ee }),
+    fixtureOff: new THREE.MeshBasicMaterial({ color: 0x14171b }),
+    red: new THREE.MeshStandardMaterial({ color: 0x8c2f2f, roughness: 0.4, metalness: 0.3 }),
+    book: new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.8 })
+  };
+
+  function addBox(w, h, d, x, y, z, mat, opts) {
+    opts = opts || {};
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = !!opts.castShadow;
+    mesh.receiveShadow = !!opts.receiveShadow;
+    scene.add(mesh);
+    if (opts.collider) colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+    return mesh;
+  }
+  function addPipeZ(r, len, x, y, zMid) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), M.pipe);
+    m.rotation.x = Math.PI / 2;
+    m.position.set(x, y, zMid);
+    scene.add(m);
+  }
+  function baseZ(len, x, zMid) { addBox(0.05, 0.12, len, x, 0.06, zMid, M.base, {}); }
+  function baseX(len, z, xMid) { addBox(len, 0.12, 0.05, xMid, 0.06, z, M.base, {}); }
+  function addWindow(z) {
+    const wx = -9.47, wy = 1.7, ww = 1.6, wh = 1.3;
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), M.glass);
+    glass.position.set(wx, wy, z);
+    glass.rotation.y = Math.PI / 2;
+    scene.add(glass);
+    addBox(0.06, wh, 0.12, wx, wy, z - ww / 2, M.frame, {});
+    addBox(0.06, wh, 0.12, wx, wy, z + ww / 2, M.frame, {});
+    addBox(ww + 0.12, 0.06, 0.12, wx, wy + wh / 2 + 0.03, z, M.frame, {});
+    addBox(ww + 0.16, 0.09, 0.16, wx, wy - wh / 2 - 0.05, z, M.frame, {});
+    addBox(0.04, wh, 0.08, wx, wy, z, M.frame, {});
+  }
+
+  S.build = function () {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(C.fog.color);
+    scene.fog = new THREE.FogExp2(C.fog.color, C.fog.density);
+    colliders = [];
+
+    /* ---- 灯光 ---- */
+    scene.add(new THREE.HemisphereLight(C.lighting.ambient.sky, C.lighting.ambient.ground, C.lighting.ambient.intensity));
+    const moon = new THREE.DirectionalLight(C.lighting.moon.color, C.lighting.moon.intensity);
+    moon.position.set(-8, 10, -4);
+    scene.add(moon);
+
+    const cw = C.scene.corridor.width, cl = C.scene.corridor.length, ch = C.scene.corridor.height;
+    const zNear = 2, zFar = zNear - cl, zMid = (zNear + zFar) / 2;
+    const rw = C.scene.classroom.width, rd = C.scene.classroom.depth;
+    const rx = -cw / 2 - rw / 2;
+    const rz = -11.5;
+    const doorZ1 = -12.2, doorZ2 = -11.0, doorCz = (doorZ1 + doorZ2) / 2, doorH = 2.1;
+
+    /* ---- 走廊主体 ---- */
+    addBox(cw, 0.2, cl, 0, -0.1, zMid, M.floorLino, { receiveShadow: true });
+    addBox(cw, 0.2, cl, 0, ch + 0.1, zMid, M.ceiling, {});
+    addBox(0.2, ch, cl, cw / 2 + 0.1, ch / 2, zMid, M.wallPlaster, { castShadow: true, collider: true });
+    addBox(cw, ch, 0.2, 0, ch / 2, zNear + 0.1, M.wallPlaster, { castShadow: true, collider: true });
+    addBox(cw, ch, 0.2, 0, ch / 2, zFar - 0.1, M.wallPlaster, { castShadow: true, collider: true });
+
+    const wx = -cw / 2 - 0.1;
+    addBox(0.2, ch, zNear - doorZ2, wx, ch / 2, (doorZ2 + zNear) / 2, M.wallPlaster, { castShadow: true, collider: true });
+    addBox(0.2, ch, doorZ1 - zFar, wx, ch / 2, (zFar + doorZ1) / 2, M.wallPlaster, { castShadow: true, collider: true });
+    addBox(0.2, ch - doorH, 1.2, wx, doorH + (ch - doorH) / 2, doorCz, M.frame, {});
+
+    /* ---- 走廊墙裙（下半墙瓷砖）---- */
+    addBox(0.06, 1.1, cl, cw / 2 - 0.03, 0.55, zMid, M.wallTile, {});
+    addBox(cw - 0.06, 1.1, 0.06, 0, 0.55, zNear - 0.03, M.wallTile, {});
+    addBox(cw - 0.06, 1.1, 0.06, 0, 0.55, zFar + 0.03, M.wallTile, {});
+    addBox(0.06, 1.1, zNear - doorZ2, wx + 0.03, 0.55, (doorZ2 + zNear) / 2, M.wallTile, {});
+    addBox(0.06, 1.1, doorZ1 - zFar, wx + 0.03, 0.55, (zFar + doorZ1) / 2, M.wallTile, {});
+
+    /* ---- 走廊踢脚线 ---- */
+    baseZ(cl, cw / 2 - 0.03, zMid);
+    baseX(cw - 0.06, zNear - 0.03, 0);
+    baseX(cw - 0.06, zFar + 0.03, 0);
+    baseZ(zNear - doorZ2, wx + 0.03, (doorZ2 + zNear) / 2);
+    baseZ(doorZ1 - zFar, wx + 0.03, (zFar + doorZ1) / 2);
+
+    /* ---- 走廊天花板管道与电线 ---- */
+    addPipeZ(0.05, cl, 0.35, ch - 0.22, zMid);
+    addPipeZ(0.03, cl, 0.6, ch - 0.32, zMid);
+    addPipeZ(0.008, cl, 0.85, ch - 0.4, zMid);
+
+    /* ---- 走廊荧光灯槽 ---- */
+    const fix1 = addBox(1.3, 0.05, 0.3, 0, ch - 0.08, -5, M.fixture, {});
+    const fix2 = addBox(1.3, 0.05, 0.3, 0, ch - 0.08, -12, M.fixtureOff, {});
+    const fix3 = addBox(1.3, 0.05, 0.3, 0, ch - 0.08, -19, M.fixture, {});
+
+    // 稳定荧光灯 + 尽头闪烁灯
+    const steadyLight = new THREE.PointLight(0xcfd8e0, 1.4, 10, 1);
+    steadyLight.position.set(0, ch - 0.5, -5);
+    scene.add(steadyLight);
+
+    flicker = new THREE.PointLight(C.lighting.flicker.color, C.lighting.flicker.intensity, 12, 1);
+    flicker.position.set(0, ch - 0.5, zFar + 2);
+    scene.add(flicker);
+
+    /* ---- 走廊墙面细节 ---- */
+    // 海报
+    addBox(0.02, 0.7, 0.5, cw / 2 - 0.01, 1.7, -3, M.poster, {});
+    addBox(0.02, 0.7, 0.5, cw / 2 - 0.01, 1.7, -15, M.poster, {});
+    // 公告栏
+    addBox(0.05, 0.7, 1.0, cw / 2 - 0.03, 1.6, -8, M.cork, {});
+    addBox(0.06, 0.74, 1.04, cw / 2 - 0.04, 1.6, -8, M.frame, {});
+    // 灭火器
+    const ext = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.42, 10), M.red);
+    ext.position.set(cw / 2 - 0.08, 0.9, -18);
+    scene.add(ext);
+    addBox(0.06, 0.08, 0.06, cw / 2 - 0.08, 1.15, -18, M.frame, {});
+    // 安全出口牌
+    addBox(0.7, 0.3, 0.05, 0, 2.8, zFar + 0.05, M.exit, {});
+    addBox(0.05, 0.3, 0.6, -1.47, 2.6, doorCz, M.exit, {});
+
+    /* ---- 教室主体 ---- */
+    addBox(rw, 0.2, rd, rx, -0.1, rz, M.floorWood, { receiveShadow: true });
+    addBox(rw, 0.2, rd, rx, ch + 0.1, rz, M.ceiling, {});
+    addBox(0.2, ch, rd, rx - rw / 2 - 0.1, ch / 2, rz, M.wallClass, { castShadow: true, collider: true });
+    addBox(rw, ch, 0.2, rx, ch / 2, rz - rd / 2 - 0.1, M.wallClass, { castShadow: true, collider: true });
+    addBox(rw, ch, 0.2, rx, ch / 2, rz + rd / 2 + 0.1, M.wallClass, { castShadow: true, collider: true });
+
+    /* ---- 教室踢脚线 ---- */
+    baseZ(rd, rx - rw / 2 + 0.03, rz);
+    baseX(rw - 0.06, rz - rd / 2 + 0.03, rx);
+    baseX(rw - 0.06, rz + rd / 2 - 0.03, rx);
+
+    /* ---- 教室窗户 ---- */
+    addWindow(-13);
+    addWindow(-10);
+
+    /* ---- 教室灯 ---- */
+    addBox(1.2, 0.05, 0.28, rx, ch - 0.08, rz, M.fixtureOff, {});
+    const classLight = new THREE.PointLight(0x9fb8c8, 0.9, 10, 1);
+    classLight.position.set(rx, ch - 0.5, rz);
+    scene.add(classLight);
+
+    /* ---- 黑板 + 边框 + 讲台 ---- */
+    const classFrontInner = rz + rd / 2;
+    addBox(2.6, 1.3, 0.06, rx, 1.9, classFrontInner - 0.03, M.blackboard, {});
+    addBox(2.8, 0.08, 0.08, rx, 1.28, classFrontInner - 0.05, M.frame, {});
+    addBox(2.8, 0.08, 0.08, rx, 2.52, classFrontInner - 0.05, M.frame, {});
+    addBox(0.08, 1.3, 0.08, rx - 1.3, 1.9, classFrontInner - 0.05, M.frame, {});
+    addBox(0.08, 1.3, 0.08, rx + 1.3, 1.9, classFrontInner - 0.05, M.frame, {});
+    addBox(2.8, 0.06, 0.14, rx, 1.22, classFrontInner - 0.1, M.frame, {});
+    addBox(0.9, 1.0, 0.6, rx, 0.5, classFrontInner - 1.6, M.woodDesk, { collider: true });
+
+    /* ---- 挂钟（3:33） ---- */
+    const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 16), M.frame);
+    clock.rotation.x = Math.PI / 2;
+    clock.position.set(-3.2, 2.4, classFrontInner - 0.05);
+    scene.add(clock);
+    addBox(0.02, 0.16, 0.02, -3.2, 2.48, classFrontInner - 0.02, M.base, {});
+    addBox(0.16, 0.02, 0.02, -3.12, 2.38, classFrontInner - 0.02, M.base, {});
+
+    /* ---- 课桌椅（9 套，朝向黑板） ---- */
+    const deskXs = [-8.5, -6.5, -4.5];
+    const deskZs = [-14.5, -11.5, -8.5];
+    for (const dx of deskXs) {
+      for (const dz of deskZs) {
+        addBox(0.65, 0.05, 0.45, dx, 0.72, dz, M.woodDesk, { castShadow: true });
+        addBox(0.6, 0.66, 0.05, dx, 0.37, dz - 0.17, M.woodDesk, { castShadow: true });
+        addBox(0.6, 0.66, 0.05, dx, 0.37, dz + 0.17, M.woodDesk, { castShadow: true, collider: true });
+        // 椅子
+        addBox(0.4, 0.05, 0.4, dx, 0.45, dz - 0.75, M.chair, { castShadow: true, collider: true });
+        addBox(0.4, 0.5, 0.05, dx, 0.72, dz - 0.92, M.chair, { castShadow: true });
+      }
+    }
+
+    /* ---- 书架 ---- */
+    addBox(1.2, 0.05, 0.35, -3.0, 0.03, rz - rd / 2 + 0.25, M.woodDesk, { collider: true });
+    addBox(0.05, 1.8, 0.35, -3.55, 0.95, rz - rd / 2 + 0.25, M.woodDesk, {});
+    addBox(0.05, 1.8, 0.35, -2.45, 0.95, rz - rd / 2 + 0.25, M.woodDesk, {});
+    for (let s = 0; s < 3; s++) addBox(1.1, 0.04, 0.32, -3.0, 0.55 + s * 0.55, rz - rd / 2 + 0.25, M.woodDesk, {});
+    for (let i = 0; i < 14; i++) addBox(0.08, 0.3 + Math.random() * 0.12, 0.22, -3.0 + (Math.random() - 0.5) * 0.9, 0.6 + (i % 3) * 0.55, rz - rd / 2 + 0.25, M.book, {});
+
+    /* ---- 散落的纸和书 ---- */
+    for (let i = 0; i < 6; i++) {
+      addBox(0.2, 0.006, 0.28, -7 + Math.random() * 4, 0.005, -13 + Math.random() * 4, M.poster, { receiveShadow: true });
+    }
+    addBox(0.3, 0.06, 0.22, -6.0, 0.03, -9.2, M.book, {});
+    addBox(0.26, 0.05, 0.2, -7.4, 0.025, -13.6, M.book, {});
+
+    /* ---- 教室门框 + 打开的门 ---- */
+    addBox(0.15, doorH, 0.1, -1.55, doorH / 2, doorZ1, M.frame, {});
+    addBox(0.15, doorH, 0.1, -1.55, doorH / 2, doorZ2, M.frame, {});
+    const doorGroup = new THREE.Object3D();
+    doorGroup.position.set(-1.55, 0, doorZ1);
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.0, 0.9), M.door);
+    leaf.position.set(0, 1.0, 0.45);
+    leaf.castShadow = true;
+    doorGroup.add(leaf);
+    doorGroup.rotation.y = -1.2;
+    scene.add(doorGroup);
+    addBox(0.03, 0.12, 0.03, -1.5, 1.0, doorZ1 + 0.78, M.base, {});
+
+    /* ---- 尘埃粒子 ---- */
+    dustCount = 120;
+    const dustPos = new Float32Array(dustCount * 3);
+    dustSpeed = new Float32Array(dustCount);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3] = -9 + Math.random() * 10.5;
+      dustPos[i * 3 + 1] = Math.random() * 3.0;
+      dustPos[i * 3 + 2] = -21 + Math.random() * 23;
+      dustSpeed[i] = 0.05 + Math.random() * 0.15;
+    }
+    dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({ color: 0xbfc9d2, size: 0.018, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false });
+    const dust = new THREE.Points(dustGeo, dustMat);
+    scene.add(dust);
+
+    S.scene = scene;
+    S.colliders = colliders;
+    return S;
+  };
+
+  S.update = function (t) {
+    if (!flicker) return;
+    if (Math.random() < 0.05) { flicker.intensity = 0.05; return; }
+    flicker.intensity = C.lighting.flicker.intensity * (0.75 + 0.25 * Math.sin(t * 31));
+  };
+
+  S.updateDust = function (dt, t) {
+    if (!dustGeo) return;
+    const arr = dustGeo.attributes.position.array;
+    for (let i = 0; i < dustCount; i++) {
+      arr[i * 3 + 1] += dustSpeed[i] * dt;
+      if (arr[i * 3 + 1] > 3.0) arr[i * 3 + 1] = 0.02;
+      arr[i * 3] += Math.sin(t * 0.5 + i * 0.7) * 0.0006;
+      arr[i * 3 + 2] += Math.cos(t * 0.4 + i * 0.5) * 0.0006;
+    }
+    dustGeo.attributes.position.needsUpdate = true;
+  };
+
+  Game.Scene = S;
+})();
+</script>
+<script>
+/* ============ 玩家（第一阶段保留 + 手电 cookie 升级） ============ */
+(function () {
+  const C = Game.Config;
+  const P = {};
+
+  let yaw, camera, pos, vel, currentEye, pitch = 0;
+  let bobT = 0, bob = 0, stepTimer = 0, isGrounded = true, sprinting = false, crouching = false;
+
+  function makeFlashlightCookie() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(128, 128, 16, 128, 128, 120);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.7)');
+    g.addColorStop(0.78, 'rgba(255,255,255,0.25)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 40; i++) {
+      ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.05) + ')';
+      ctx.beginPath();
+      ctx.arc(Math.random() * 256, Math.random() * 256, 5 + Math.random() * 40, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  P.create = function (scene, colliders) {
+    yaw = new THREE.Object3D();
+    currentEye = C.player.eyeHeight;
+    yaw.position.set(0, currentEye, 0);
+    scene.add(yaw);
+
+    camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 60);
+    yaw.add(camera);
+    P.camera = camera;
+
+    const spot = new THREE.SpotLight(
+      C.lighting.flashlight.color, C.lighting.flashlight.intensity,
+      C.lighting.flashlight.distance, C.lighting.flashlight.angle,
+      C.lighting.flashlight.penumbra, 1
+    );
+    spot.position.set(0.18, -0.12, 0.05);
+    spot.target.position.set(0, 0, -1);
+    spot.map = makeFlashlightCookie();
+    camera.add(spot);
+    camera.add(spot.target);
+    if (C.quality.shadows) {
+      spot.castShadow = true;
+      spot.shadow.mapSize.set(C.quality.shadowMapSize, C.quality.shadowMapSize);
+      spot.shadow.camera.near = 0.1;
+      spot.shadow.camera.far = 22;
+      spot.shadow.bias = -0.0006;
+    }
+    P.spot = spot;
+    P.colliders = colliders;
+    pos = yaw.position;
+    vel = new THREE.Vector3();
+    return P;
+  };
+
+  function moveToward(a, b, maxDelta) {
+    if (b > a) return Math.min(b, a + maxDelta);
+    return Math.max(b, a - maxDelta);
+  }
+
+  function resolveCollisions(p, r, boxes) {
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
+      const cx = Math.max(b.minX, Math.min(p.x, b.maxX));
+      const cz = Math.max(b.minZ, Math.min(p.z, b.maxZ));
+      const dx = p.x - cx, dz = p.z - cz;
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= r * r) continue;
+      if (d2 > 1e-8) {
+        const d = Math.sqrt(d2);
+        const push = r - d;
+        p.x += dx / d * push;
+        p.z += dz / d * push;
+      } else {
+        const left = p.x - b.minX, right = b.maxX - p.x;
+        const back = p.z - b.minZ, front = b.maxZ - p.z;
+        const m = Math.min(left, right, back, front);
+        if (m === left) p.x = b.minX - r;
+        else if (m === right) p.x = b.maxX + r;
+        else if (m === back) p.z = b.minZ - r;
+        else p.z = b.maxZ + r;
+      }
+    }
+  }
+
+  P.update = function (dt, input) {
+    if (!input.isTouch) input.pollDesktop();
+
+    const look = input.consumeLook();
+    const ls = input.isTouch ? C.player.lookSensitivityTouch : C.player.lookSensitivityDesktop;
+    yaw.rotation.y -= look.dx * ls;
+    const inv = C.player.invertY ? -1 : 1;
+    pitch -= look.dy * ls * inv;
+    pitch = Math.max(-1.45, Math.min(1.45, pitch));
+    camera.rotation.x = pitch;
+
+    crouching = input.crouch;
+    const targetEye = crouching ? C.player.crouchEyeHeight : C.player.eyeHeight;
+    currentEye += (targetEye - currentEye) * Math.min(1, 10 * dt);
+
+    let mx = input.move.x, my = input.move.y;
+    const ml = Math.hypot(mx, my);
+    if (ml > 1) { mx /= ml; my /= ml; }
+
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(yaw.quaternion);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(yaw.quaternion);
+    fwd.y = 0; right.y = 0; fwd.normalize(); right.normalize();
+
+    let speed = C.player.walkSpeed;
+    sprinting = false;
+    if (crouching) speed = C.player.crouchSpeed;
+    else if (input.sprint && my > 0.05) { speed = C.player.sprintSpeed; sprinting = true; }
+
+    const tx = (right.x * mx + fwd.x * my) * speed;
+    const tz = (right.z * mx + fwd.z * my) * speed;
+    vel.x = moveToward(vel.x, tx, C.player.acceleration * dt);
+    vel.z = moveToward(vel.z, tz, C.player.acceleration * dt);
+
+    vel.y -= C.player.gravity * dt;
+    pos.x += vel.x * dt;
+    pos.z += vel.z * dt;
+    pos.y += vel.y * dt;
+    if (pos.y <= currentEye) { pos.y = currentEye; vel.y = 0; isGrounded = true; }
+    else isGrounded = false;
+
+    resolveCollisions(pos, C.player.radius, P.colliders);
+
+    const planar = Math.hypot(vel.x, vel.z);
+    if (isGrounded && planar > 0.5) {
+      bobT += dt * (planar / C.player.walkSpeed) * 9;
+      bob = Math.sin(bobT) * 0.018 * Math.min(1, planar / C.player.walkSpeed);
+    } else bob *= 0.9;
+    camera.position.set(0, bob, 0);
+
+    if (isGrounded && planar > 0.5) {
+      stepTimer -= dt;
+      if (stepTimer <= 0) {
+        const interval = crouching ? 0.7 : (sprinting ? 0.34 : 0.5);
+        Game.Audio.footstep(sprinting ? 1 : 0.35);
+        stepTimer = interval;
+      }
+    }
+
+    if (input.consumeFlashlight()) {
+      P.spot.visible = !P.spot.visible;
+      Game.Audio.click();
+    }
+  };
+
+  Game.Player = P;
+})();
+</script>
+<script>
+/* ============ 主循环 ============ */
+(function () {
+  const C = Game.Config;
+
+  function init() {
+    const canvas = document.getElementById('game');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: C.quality.antialias,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(C.quality.pixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    if (C.quality.shadows) {
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
+
+    const world = Game.Scene.build();
+    const input = Game.Input;
+    input.init();
+    const player = Game.Player.create(world.scene, world.colliders);
+
+    const hintEl = document.getElementById('hint');
+    let hintT = 0;
+    function showHint(text, secs) {
+      hintEl.textContent = text;
+      hintEl.style.opacity = '1';
+      hintT = secs;
+    }
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+      Game.Audio.unlock();
+      document.getElementById('start-overlay').style.display = 'none';
+      if (!input.isTouch && canvas.requestPointerLock) canvas.requestPointerLock();
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      player.update(dt, input);
+      if (input.consumeInteract()) showHint('互动系统将在第四步开放', 1.6);
+      world.update(t);
+      world.updateDust(dt, t);
+
+      if (hintT > 0) { hintT -= dt; if (hintT <= 0) hintEl.style.opacity = '0'; }
+
+      renderer.render(world.scene, player.camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      player.camera.aspect = window.innerWidth / window.innerHeight;
+      player.camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
