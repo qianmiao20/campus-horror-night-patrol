@@ -24,7 +24,7 @@ body.touch #touch-ui { display:block; }
 #btn-settings { position:absolute; left:12px; bottom:calc(24px + env(safe-area-inset-bottom)); z-index:30; }
 #crosshair { position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px; border-radius:50%; background:rgba(255,255,255,0.5); pointer-events:none; }
 #hint { position:absolute; left:50%; top:18%; transform:translateX(-50%); color:#cfd6dd; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
-#rotate-hint { position:absolute; inset:0; background:rgba(0,0,0,0.85); display:none; align-items:center; justify-content:center; color:#cfd6dd; font-size:22px; z-index:40; pointer-events:auto; }
+#rotate-hint { position:absolute; left:50%; top:12px; transform:translateX(-50%); background:rgba(0,0,0,0.6); border-radius:8px; padding:6px 14px; display:none; align-items:center; justify-content:center; color:#cfd6dd; font-size:14px; z-index:40; pointer-events:none; white-space:nowrap; }
 #rotate-hint div { text-align:center; line-height:1.8; }
 #settings-panel { position:absolute; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:50; }
 #settings-panel.open { display:flex; }
@@ -56,7 +56,7 @@ body.touch #touch-ui { display:block; }
   <button class="btn" id="btn-settings">⚙</button>
   <div id="crosshair"></div>
   <div id="hint"></div>
-  <div id="rotate-hint"><div>↻ 请旋转为横屏<br><span style="font-size:14px;color:#7c848d">横屏体验最佳</span></div></div>
+  <div id="rotate-hint"><div>↻ 横屏体验最佳，竖屏也能玩</div></div>
   <div id="settings-panel">
     <div class="settings-box">
       <h2>设置</h2>
