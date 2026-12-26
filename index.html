@@ -37,6 +37,9 @@ body.touch #touch-ui { display:block; }
 #start-overlay h1 { font-size:28px; letter-spacing:2px; }
 #start-overlay p { color:#8a939c; font-size:14px; }
 #start-overlay .hint { font-size:12px; color:#5c636b; }
+#stamina-wrap { position:absolute; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(220px,40vw); height:8px; background:rgba(255,255,255,0.15); border-radius:4px; z-index:30; pointer-events:none; overflow:hidden; }
+#stamina-bar { height:100%; width:100%; background:#7ee2a0; border-radius:4px; transition:width .1s linear; }
+#btn-sprint.on { background:rgba(126,226,160,0.35); border-color:#7ee2a0; color:#dfffe9; }
 #fps { position:absolute; left:12px; top:calc(10px + env(safe-area-inset-top)); color:#9fe8b0; font-size:13px; font-family:ui-monospace,monospace; background:rgba(0,0,0,0.45); padding:3px 8px; border-radius:6px; z-index:30; pointer-events:none; }
 #btn-pause { position:absolute; right:12px; top:calc(10px + env(safe-area-inset-top)); width:44px; height:44px; z-index:30; }
 #pause-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.72); display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; z-index:55; color:#cfd6dd; }
@@ -89,6 +92,7 @@ body.touch #touch-ui { display:block; }
     <p class="hint">三层教学楼 · 教室 / 办公室 / 图书室都能进</p>
   </div>
   <div id="fps">FPS --</div>
+  <div id="stamina-wrap"><div id="stamina-bar"></div></div>
   <button class="btn" id="btn-pause">⏸</button>
   <div id="pause-overlay">
     <h2>已暂停</h2>
@@ -133,11 +137,11 @@ Game.Config = {
   };
   function bindDesktop() {
     const keys = {};
-    window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyF') I.flashlight = true; if (e.code === 'KeyE') I.interact = true; if (e.code === 'Space') { I.jump = true; e.preventDefault(); } });
+    window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyF') I.flashlight = true; if (e.code === 'KeyE') I.interact = true; if (e.code === 'Space') { I.jump = true; e.preventDefault(); } if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) I.sprint = !I.sprint; });
     window.addEventListener('keyup', e => keys[e.code] = false);
     let lx = 0, ly = 0, init = false;
     window.addEventListener('mousemove', e => { if (document.pointerLockElement) { I.lookDX += e.movementX || 0; I.lookDY += e.movementY || 0; return; } if (!init) { init = true; lx = e.clientX; ly = e.clientY; return; } I.lookDX += e.clientX - lx; I.lookDY += e.clientY - ly; lx = e.clientX; ly = e.clientY; });
-    I.pollDesktop = function () { I.move.x = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0); I.move.y = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0); I.sprint = !!(keys['ShiftLeft'] || keys['ShiftRight']); I.crouch = !!(keys['ControlLeft'] || keys['KeyC']); };
+    I.pollDesktop = function () { I.move.x = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0); I.move.y = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0); I.crouch = !!(keys['ControlLeft'] || keys['KeyC']); };
   }
   function bindTouch() {
     const joyZone = document.getElementById('joystick-zone'), joyBase = document.getElementById('joystick-base'), joyKnob = document.getElementById('joystick-knob');
@@ -152,7 +156,7 @@ Game.Config = {
     lookZone.addEventListener('pointerup', e => { if (e.pointerId === lookId) lookId = null; });
     lookZone.addEventListener('pointercancel', e => { if (e.pointerId === lookId) lookId = null; });
     function hold(id, set) { const el = document.getElementById(id); el.addEventListener('pointerdown', e => { e.preventDefault(); set(true); }); el.addEventListener('pointerup', e => { e.preventDefault(); set(false); }); el.addEventListener('pointercancel', e => set(false)); }
-    hold('btn-sprint', v => I.sprint = v);
+    document.getElementById('btn-sprint').addEventListener('pointerdown', e => { e.preventDefault(); I.sprint = !I.sprint; document.getElementById('btn-sprint').classList.toggle('on', I.sprint); });
     hold('btn-crouch', v => I.crouch = v);
     document.getElementById('btn-flashlight').addEventListener('pointerdown', e => { e.preventDefault(); I.flashlight = true; });
     document.getElementById('btn-interact').addEventListener('pointerdown', e => { e.preventDefault(); I.interact = true; });
@@ -564,6 +568,7 @@ Game.Config = {
   const P = {};
   let yaw, camera, pos, vel, currentEye, pitch = 0;
   let bobT = 0, bob = 0, stepTimer = 0, isGrounded = true, sprinting = false, crouching = false;
+  let stamina = 100, exhausted = false, staminaDelay = 0;
   let currentFY = 0, FLOOR_H, FLOORS, stairs = [], colByFloor = [], colAlways = [];
   P.floorIndex = 0;
   function makeFlashlightCookie() { const c = document.createElement('canvas'); c.width = c.height = 256; const ctx = c.getContext('2d'); const g = ctx.createRadialGradient(128, 128, 16, 128, 128, 120); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.5, 'rgba(255,255,255,0.7)'); g.addColorStop(0.78, 'rgba(255,255,255,0.25)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256); for (let i = 0; i < 40; i++) { ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.05) + ')'; ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 256, 5 + Math.random() * 40, 0, Math.PI * 2); ctx.fill(); } return new THREE.CanvasTexture(c); }
@@ -617,7 +622,11 @@ Game.Config = {
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(yaw.quaternion); const right = new THREE.Vector3(1, 0, 0).applyQuaternion(yaw.quaternion);
     fwd.y = 0; right.y = 0; fwd.normalize(); right.normalize();
     let speed = C.player.walkSpeed; sprinting = false;
-    if (crouching) speed = C.player.crouchSpeed; else if (input.sprint && my > 0.05) { speed = C.player.sprintSpeed; sprinting = true; }
+    const moving = Math.hypot(mx, my) > 0.1;
+    if (!crouching && input.sprint && my > 0.05 && moving && !exhausted && stamina > 0) { speed = C.player.sprintSpeed; sprinting = true; }
+    if (sprinting) { stamina = Math.max(0, stamina - 22 * dt); staminaDelay = 0.8; if (stamina <= 0) exhausted = true; }
+    else { staminaDelay -= dt; if (staminaDelay <= 0) stamina = Math.min(100, stamina + 14 * dt); if (exhausted && stamina > 25) exhausted = false; }
+    P.stamina = stamina; P.exhausted = exhausted;
     const tx = (right.x * mx + fwd.x * my) * speed; const tz = (right.z * mx + fwd.z * my) * speed;
     vel.x = moveToward(vel.x, tx, C.player.acceleration * dt); vel.z = moveToward(vel.z, tz, C.player.acceleration * dt);
     if (input.consumeJump() && isGrounded && !crouching) { vel.y = 4.6; isGrounded = false; }
@@ -736,6 +745,9 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       fpsFrames++; fpsTime += rawDt;
       if (fpsTime >= 0.5) { fpsEl.textContent = 'FPS ' + Math.round(fpsFrames / fpsTime); fpsFrames = 0; fpsTime = 0; }
       if (paused) { renderer.render(world.scene, player.camera); return; }
+      const sb = document.getElementById('stamina-bar');
+      sb.style.width = (player.stamina == null ? 100 : player.stamina) + '%';
+      sb.style.background = player.exhausted ? '#e25c5c' : (player.stamina < 30 ? '#e8c15a' : '#7ee2a0');
       player.update(dt, input);
       if (input.consumeInteract()) showHint('互动系统将在下一批开放', 1.6);
       world.update(t); world.updateDust(dt, t);
