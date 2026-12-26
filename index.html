@@ -83,7 +83,7 @@ body.touch #touch-ui { display:block; }
 #battery-hud svg { width:14px; height:14px; color:#ffd98a; }
 #battery-wrap { width:72px; height:6px; background:rgba(255,255,255,0.16); border-radius:999px; overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
 #battery-bar { height:100%; width:100%; background:linear-gradient(90deg,#4ecb7d,#a8f0bc); border-radius:999px; transition:width .3s; }
-#stamina-wrap { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(240px,36vw); height:6px; background:rgba(10,12,16,0.5); border:1px solid rgba(255,255,255,0.2); border-radius:999px; z-index:30; pointer-events:none; overflow:hidden; backdrop-filter:blur(6px); }
+#stamina-wrap { position:absolute; left:50%; bottom:calc(88px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(240px,36vw); height:6px; background:rgba(10,12,16,0.5); border:1px solid rgba(255,255,255,0.2); border-radius:999px; z-index:30; pointer-events:none; overflow:hidden; backdrop-filter:blur(6px); }
 #stamina-bar { height:100%; width:100%; background:linear-gradient(90deg,#4ecb7d,#c8f7d4); border-radius:999px; transition:width .1s linear; }
 #btn-flashlight.on { background:radial-gradient(circle at 35% 28%, rgba(255,240,190,0.65), rgba(130,95,25,0.55) 70%); border-color:#ffe9a8; color:#fff8e0; box-shadow:0 0 18px rgba(255,220,140,0.55), inset 0 1px 0 rgba(255,255,255,0.5); }
 #btn-crouch.on { background:radial-gradient(circle at 35% 28%, rgba(255,225,150,0.55), rgba(120,84,20,0.55) 70%); border-color:#e8c15a; color:#fff3d8; box-shadow:0 0 16px rgba(232,193,90,0.45), inset 0 1px 0 rgba(255,255,255,0.4); }
@@ -128,6 +128,18 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
     repeating-linear-gradient(to right, rgba(0,0,0,0.88) 0 26px, transparent 26px 58px);
   box-shadow:inset 0 0 120px 60px rgba(0,0,0,0.9); }
 #hide-mask.open { display:block; }
+#inventory { position:absolute; left:calc(50% - 44px); bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:6px; z-index:36; pointer-events:auto; }
+.inv-slot { width:46px; height:46px; border-radius:10px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  background:linear-gradient(145deg, rgba(255,255,255,0.12), rgba(14,12,16,0.55)); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,0.24); color:#f2ecec; cursor:pointer; font-family:inherit; touch-action:none; transition:transform .08s, border-color .15s; }
+.inv-slot:active { transform:scale(0.92); }
+.inv-slot.filled { border-color:rgba(255,214,150,0.65); background:linear-gradient(145deg, rgba(255,214,150,0.20), rgba(40,24,16,0.55)); }
+.inv-slot .inv-icon { font-size:19px; line-height:1.15; pointer-events:none; }
+.inv-slot .inv-name { font-size:8px; letter-spacing:1px; color:rgba(255,255,255,0.75); pointer-events:none; }
+.inv-slot .inv-count { position:absolute; right:3px; top:2px; font-size:10px; font-weight:700; color:#ffd98a; font-family:ui-monospace,monospace; pointer-events:none; }
+#guard-voice { position:absolute; left:50%; bottom:calc(148px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-width:88%; color:#ff5a4a; font-size:17px; font-weight:700; letter-spacing:3px;
+  text-shadow:0 0 14px rgba(255,30,20,0.65), 0 2px 8px rgba(0,0,0,0.9); background:rgba(8,2,4,0.55); border:1px solid rgba(220,60,50,0.4);
+  padding:7px 20px; border-radius:6px; z-index:44; pointer-events:none; opacity:0; transition:opacity .35s; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #btn-start { padding:14px 48px; font-size:18px; letter-spacing:4px; border:1px solid rgba(200,60,60,0.6); background:rgba(60,8,12,0.45); color:#f0dede; border-radius:4px; }
 </style>
 </head>
@@ -212,7 +224,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
         <text x="200" y="392" text-anchor="middle" fill="#8a4a4a" font-size="13" letter-spacing="6">保 安 在 巡 逻</text>
       </svg>
     </div>
-    <div id="version-badge">v1.2 · 钥匙与证据版</div>
+    <div id="version-badge">v1.3 · 保安恐怖化版</div>
   </div>
   <div id="vignette"></div>
   <div id="film-grain"></div>
@@ -239,6 +251,8 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   <div id="status-hud"><span class="hud-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4.5"/><path d="M11.2 10.8L20 2M16.5 5.5l3 3M13.8 8.2l2.4 2.4"/></svg><b id="status-keys">0</b></span><span class="hud-div"></span><span class="hud-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.4"/></svg>证据 <b id="status-evidence">0/5</b></span></div>
   <div id="battery-hud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg><div id="battery-wrap"><div id="battery-bar"></div></div><span id="battery-text">100%</span></div>
   <div id="stamina-wrap"><div id="stamina-bar"></div></div>
+  <div id="guard-voice"></div>
+  <div id="inventory"></div>
   <button class="btn top-btn" id="btn-pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg></button>
   <div id="pause-overlay">
     <h2>已暂停</h2>
@@ -263,7 +277,7 @@ Game.Config = {
   player: { walkSpeed: 3.0, sprintSpeed: 5.5, crouchSpeed: 1.6, acceleration: 14, gravity: 20, eyeHeight: 1.62, crouchEyeHeight: 1.0, radius: 0.3, invertY: false },
   look: { touchSensitivity: 0.007, desktopSensitivity: 0.0024, min: 0.003, max: 0.014, step: 0.0005 },
   building: { floorHeight: 3.4, floors: 3 },
-  lighting: { ambient: { sky: 0x10161f, ground: 0x020408, intensity: 0.13 }, moon: { color: 0x3a5a7a, intensity: 0.09 }, flashlight: { color: 0xfff2d8, intensity: 3.8, distance: 22, angle: 0.52, penumbra: 0.65 }, flicker: { color: 0xa8c8b8, intensity: 0.55 } },
+  lighting: { ambient: { sky: 0x10161f, ground: 0x020408, intensity: 0.104 }, moon: { color: 0x3a5a7a, intensity: 0.072 }, flashlight: { color: 0xfff2d8, intensity: 3.8, distance: 22, angle: 0.52, penumbra: 0.65 }, flicker: { color: 0xa8c8b8, intensity: 0.44 } },
   fog: { color: 0x05070c, density: 0.052 }
 };
 /* 强制横屏判定与逻辑尺寸: 竖屏触控设备时CSS旋转#app,逻辑宽高与屏幕交换 */
@@ -304,6 +318,57 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
   A.doorCreak = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(210, t); o.frequency.linearRampToValueAtTime(340, t + 0.7); o.frequency.linearRampToValueAtTime(190, t + 1.3); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 6; const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.35); o.connect(bp); bp.connect(g); g.connect(A.master); o.start(t); o.stop(t + 1.4);
     const thud = ctx.createOscillator(); thud.type = 'sine'; thud.frequency.setValueAtTime(72, t + 1.32); thud.frequency.exponentialRampToValueAtTime(40, t + 1.55); const tg = ctx.createGain(); tg.gain.setValueAtTime(0.0001, t + 1.32); tg.gain.exponentialRampToValueAtTime(0.16, t + 1.36); tg.gain.exponentialRampToValueAtTime(0.0001, t + 1.65); thud.connect(tg); tg.connect(A.master); thud.start(t + 1.32); thud.stop(t + 1.7); };
   A.breath = function (hard) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.8); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = hard ? 900 : 650; bp.Q.value = 0.9; const g = ctx.createGain(); const v = hard ? 0.16 : 0.05; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.22); g.gain.exponentialRampToValueAtTime(v * 0.5, t + 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8); src.connect(bp); bp.connect(g); g.connect(A.master); src.start(t); src.stop(t + 0.85); };
+  A.guardVoice = function (text, power) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    const len = Math.max(4, (text || '').length); const dur = Math.min(3.0, 0.55 + len * 0.11);
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 1.1;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    const g = ctx.createGain(); const vol = 0.10 + (power || 0.5) * 0.16;
+    g.gain.setValueAtTime(0.0001, t);
+    let f = 68 + Math.random() * 22;
+    const syll = Math.max(3, Math.round(dur / 0.17));
+    for (let i = 0; i < syll; i++) { const at = t + i * (dur / syll);
+      f = Math.max(55, Math.min(115, f + (Math.random() - 0.55) * 26));
+      o.frequency.setValueAtTime(f, at); o.frequency.linearRampToValueAtTime(f * (0.86 + Math.random() * 0.2), at + dur / syll * 0.9);
+      g.gain.linearRampToValueAtTime(vol * (0.55 + Math.random() * 0.6), at + 0.045);
+      g.gain.linearRampToValueAtTime(vol * 0.18, at + dur / syll * 0.92); }
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.15);
+    const sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.value = 46;
+    const sg = ctx.createGain(); sg.gain.setValueAtTime(0.0001, t); sg.gain.linearRampToValueAtTime(vol * 0.7, t + 0.1); sg.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.1);
+    o.connect(bp); bp.connect(lp); lp.connect(g); g.connect(A.master); sub.connect(sg); sg.connect(A.master);
+    o.onended = () => { try { o.disconnect(); bp.disconnect(); lp.disconnect(); g.disconnect(); sub.disconnect(); sg.disconnect(); } catch (e) {} };
+    o.start(t); o.stop(t + dur + 0.2); sub.start(t); sub.stop(t + dur + 0.2); };
+  A.guardStep = function (power) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; const v = 0.10 + power * 0.30;
+    const th = ctx.createOscillator(); th.type = 'sine'; th.frequency.setValueAtTime(64, t); th.frequency.exponentialRampToValueAtTime(36, t + 0.16);
+    const tg = ctx.createGain(); tg.gain.setValueAtTime(0.0001, t); tg.gain.exponentialRampToValueAtTime(v, t + 0.015); tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    th.connect(tg); tg.connect(A.master); th.start(t); th.stop(t + 0.26);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.4); // 拖沓刮擦
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(520, t + 0.05); bp.frequency.linearRampToValueAtTime(240, t + 0.38); bp.Q.value = 1.6;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t + 0.04); g.gain.exponentialRampToValueAtTime(v * 0.5, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    src.connect(bp); bp.connect(g); g.connect(A.master);
+    src.onended = () => { try { src.disconnect(); bp.disconnect(); g.disconnect(); th.disconnect(); tg.disconnect(); } catch (e) {} };
+    src.start(t + 0.04); src.stop(t + 0.45); };
+  A.deskScrape = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(1.2); src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 7;
+    bp.frequency.setValueAtTime(780, t); bp.frequency.linearRampToValueAtTime(1120, t + 0.5); bp.frequency.linearRampToValueAtTime(640, t + 1.05);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.18); g.gain.setValueAtTime(0.045, t + 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+    src.connect(bp); bp.connect(g); g.connect(A.master);
+    src.onended = () => { try { src.disconnect(); bp.disconnect(); g.disconnect(); } catch (e) {} };
+    src.start(t); src.stop(t + 1.2); };
+  A.chalk = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    for (let i = 0; i < 7; i++) { const at = t + i * (0.16 + Math.random() * 0.1);
+      const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.12);
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3400;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.028, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
+      src.connect(hp); hp.connect(g); g.connect(A.master); src.start(at); src.stop(at + 0.13); } };
+  A.thunder = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(3); src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(320, t); lp.frequency.exponentialRampToValueAtTime(70, t + 2.6);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.20, t + 0.22); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+    src.connect(lp); lp.connect(g); g.connect(A.master);
+    src.onended = () => { try { src.disconnect(); lp.disconnect(); g.disconnect(); } catch (e) {} };
+    src.start(t); src.stop(t + 3); };
   Game.Audio = A;
 })();
 </script>
@@ -798,13 +863,13 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
     addSign(1.49, 2.35, -23.5, '楼梯间', -1);
     addSign(1.49, FLOOR_H + 2.35, -23.5, '楼梯间', -1);
     addSign(1.49, 2 * FLOOR_H + 2.35, -23.5, '楼梯间', -1);
-    const stairLight = new THREE.PointLight(0xbfcbd8, 0.38, 8, 1); stairLight.position.set(0, FLOOR_H + 2.6, -28); scene.add(stairLight);
+    const stairLight = new THREE.PointLight(0xbfcbd8, 0.30, 8, 1); stairLight.position.set(0, FLOOR_H + 2.6, -28); scene.add(stairLight);
 
-    const l1 = new THREE.PointLight(0xbfcbd8, 0.45, 9, 1); l1.position.set(0, 2.7, -4); scene.add(l1);
+    const l1 = new THREE.PointLight(0xbfcbd8, 0.36, 9, 1); l1.position.set(0, 2.7, -4); scene.add(l1);
     flicker = new THREE.PointLight(C.lighting.flicker.color, C.lighting.flicker.intensity, 12, 1); flicker.position.set(0, 2.7, -16); scene.add(flicker);
-    const l2 = new THREE.PointLight(0xbfcbd8, 0.4, 9, 1); l2.position.set(0, FLOOR_H + 2.7, -10); scene.add(l2);
-    const l3 = new THREE.PointLight(0x8fa8b8, 0.3, 7, 1); l3.position.set(-5, 2.7, 0); scene.add(l3);
-    const l4 = new THREE.PointLight(0xbfcbd8, 0.38, 9, 1); l4.position.set(0, 2 * FLOOR_H + 2.7, -10); scene.add(l4);
+    const l2 = new THREE.PointLight(0xbfcbd8, 0.32, 9, 1); l2.position.set(0, FLOOR_H + 2.7, -10); scene.add(l2);
+    const l3 = new THREE.PointLight(0x8fa8b8, 0.24, 7, 1); l3.position.set(-5, 2.7, 0); scene.add(l3);
+    const l4 = new THREE.PointLight(0xbfcbd8, 0.30, 9, 1); l4.position.set(0, 2 * FLOOR_H + 2.7, -10); scene.add(l4);
 
     dustCount = 200;
     const dustPos = new Float32Array(dustCount * 3);
@@ -955,57 +1020,156 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
     missingPoster.position.set(-1.47, 1.65, -10); missingPoster.rotation.y = Math.PI / 2; scene.add(missingPoster);
     addBox(0.03, 1.25, 0.95, -1.5, 1.65, -10, M.woodDesk, {});
 
-    // ===== 保安怪模型（深蓝制服+帽子+手电，面朝 +Z）=====
+
+    // ===== 学校元素增补（静态，矩阵冻结规则自动覆盖）=====
+    function canvasTex(w, h, painter) { const c = document.createElement('canvas'); c.width = w; c.height = h; painter(c.getContext('2d'), w, h); const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; return tex; }
+    function signPlane(w, h, tex, x, y, z, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }
+    const eyeChartTex = canvasTex(256, 320, (ctx, w, h) => { ctx.fillStyle = '#d9d4c2'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#24304a'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('眼保健操', 128, 42);
+      ctx.font = '19px sans-serif'; ctx.fillStyle = '#3a3a3a'; ['第一节 按揉攒竹穴', '第二节 按压睛明穴', '第三节 按揉四白穴', '第四节 按太阳穴', '轮刮眼眶'].forEach((t, i) => ctx.fillText(t, 128, 92 + i * 42));
+      ctx.strokeStyle = 'rgba(120,20,20,0.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(28, 268); ctx.lineTo(228, 292); ctx.stroke(); ctx.textAlign = 'left'; noise(ctx, 256, 300, 0.06); });
+    const dutyTex = canvasTex(256, 320, (ctx, w, h) => { ctx.fillStyle = '#cfd6c8'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#24304a'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('值 日 表', 128, 40);
+      ctx.font = '18px sans-serif'; ctx.fillStyle = '#333'; ['周一 张小雨', '周二 李子航', '周三 王思琪', '周四 刘一诺', '周五 陈浩然', '周六 ——'].forEach((t, i) => ctx.fillText(t, 128, 86 + i * 38));
+      ctx.strokeStyle = 'rgba(160,20,20,0.8)'; ctx.lineWidth = 2.5; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(48, 80 + i * 38); ctx.lineTo(208, 88 + i * 38); ctx.stroke(); } ctx.textAlign = 'left'; noise(ctx, 256, 300, 0.06); });
+    const honorTex = canvasTex(384, 256, (ctx, w, h) => { ctx.fillStyle = '#2c2620'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#d8b86a'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('荣 誉 墙', 192, 42);
+      for (let i = 0; i < 6; i++) { const x = 26 + (i % 3) * 122, y = 62 + Math.floor(i / 3) * 96; ctx.fillStyle = '#d8d2c4'; ctx.fillRect(x, y, 96, 78); ctx.fillStyle = '#7a828c'; ctx.fillRect(x + 8, y + 8, 80, 50);
+        ctx.fillStyle = '#22262e'; ctx.beginPath(); ctx.arc(x + 48, y + 30, 14, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 48, y + 58, 20, 12, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = 'rgba(5,5,8,0.92)'; ctx.beginPath(); ctx.ellipse(x + 48, y + 30, 19, 16, 0.3, 0, Math.PI * 2); ctx.fill(); // 脸被涂黑
+        ctx.fillStyle = '#3a3630'; ctx.font = '13px sans-serif'; ctx.fillText('三好学生', x + 48, y + 72); }
+      ctx.textAlign = 'left'; noise(ctx, 256, 400, 0.07); });
+    const bannerTex = canvasTex(512, 80, (ctx, w, h) => { ctx.fillStyle = '#7a1420'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = '#d8b86a'; ctx.lineWidth = 3; ctx.strokeRect(5, 5, w - 10, h - 10);
+      ctx.fillStyle = '#f4e4b8'; ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('距中考还有 180 天', 256, 54); ctx.textAlign = 'left'; noise(ctx, 256, 200, 0.05); });
+    const stairSloganTex = canvasTex(384, 96, (ctx, w, h) => { ctx.fillStyle = '#1e3a2e'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#e8f0e4'; ctx.font = 'bold 44px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('上下楼梯靠右行', 192, 62); ctx.textAlign = 'left'; noise(ctx, 256, 200, 0.06); });
+    const mirrorTex = canvasTex(256, 192, (ctx, w, h) => { const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#9fb2ba'); g.addColorStop(0.5, '#c3ced2'); g.addColorStop(1, '#87969e'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(240,244,246,0.55)'; for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 14 + Math.random() * 34, 0, Math.PI * 2); ctx.fill(); } // 雾面
+      ctx.fillStyle = 'rgba(52,58,60,0.75)'; ctx.beginPath(); ctx.ellipse(158, 112, 21, 27, 0.2, 0, Math.PI * 2); ctx.fill(); // 手印掌心
+      for (let i = 0; i < 5; i++) { ctx.save(); ctx.translate(138 + i * 11, 78 - Math.abs(i - 2) * 4); ctx.rotate((i - 2) * 0.16); ctx.beginPath(); ctx.ellipse(0, -14, 4.5, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      noise(ctx, 256, 200, 0.05); });
+    const carveTex = canvasTex(256, 128, (ctx, w, h) => { ctx.fillStyle = '#a8845c'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = 'rgba(70,48,28,0.8)'; ctx.lineWidth = 2;
+      ctx.font = 'bold 30px sans-serif'; ctx.fillStyle = 'rgba(60,40,22,0.85)'; ctx.fillText('早', 36, 52); ctx.fillText('勿忘', 140, 96);
+      ctx.beginPath(); ctx.moveTo(150, 30); ctx.lineTo(210, 58); ctx.moveTo(210, 30); ctx.lineTo(150, 58); ctx.stroke();
+      for (let i = 0; i < 12; i++) { ctx.beginPath(); const x = Math.random() * w, y = Math.random() * h; ctx.moveTo(x, y); ctx.lineTo(x + 18 - Math.random() * 36, y + 8 - Math.random() * 16); ctx.stroke(); } });
+    const boardShowTex = canvasTex(384, 256, (ctx, w, h) => { ctx.fillStyle = '#20402e'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = '#c8b888'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.fillStyle = '#f0e6c8'; ctx.font = 'bold 36px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('黑 板 报', 192, 54);
+      ctx.font = '20px sans-serif'; ctx.fillStyle = '#d8e4d0'; ['好好学习 天天向上', '讲文明 懂礼貌', '放学后请勿在校逗留'].forEach((t, i) => ctx.fillText(t, 192, 112 + i * 44));
+      ctx.fillStyle = 'rgba(200,60,50,0.85)'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('天黑之前 必须离校', 192, 238); ctx.textAlign = 'left'; noise(ctx, 256, 500, 0.08); });
+    for (let f = 0; f < 3; f++) {
+      curFloor = f; curY = f * FLOOR_H; const y = curY;
+      signPlane(0.62, 0.78, eyeChartTex, 1.47, y + 1.75, -2.2, -Math.PI / 2);          // 眼保健操图
+      signPlane(0.62, 0.78, dutyTex, -1.47, y + 1.75, -17.2, Math.PI / 2);           // 值日表
+      signPlane(1.15, 0.77, honorTex, 1.47, y + 1.8, -18.6, -Math.PI / 2);           // 荣誉墙（脸涂黑）
+      signPlane(1.05, 0.7, boardShowTex, -1.47, y + 1.8, -3.4, Math.PI / 2);         // 黑板报展板
+      signPlane(2.6, 0.4, bannerTex, -5, y + 2.82, 3.9, Math.PI);                    // 西教室中考横幅
+      signPlane(2.6, 0.4, bannerTex, 5, y + 2.82, -4.1, Math.PI);                    // 东教室中考横幅
+      signPlane(1.3, 0.33, stairSloganTex, 1.93, y + 1.95, -27.2, -Math.PI / 2);     // 楼梯标语
+      // 广播喇叭（走廊两端天花板角）
+      for (const bz of [-1, -21]) { addBox(0.16, 0.16, 0.16, 1.32, y + 2.95, bz, M.metal, {});
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.26, 10, 1, true), M.frame);
+        horn.position.set(1.24, y + 2.88, bz); horn.rotation.z = Math.PI / 2.6; scene.add(horn); }
+      // 饮水机 + 水桶（走廊东墙）
+      addBox(0.42, 0.95, 0.36, 1.26, y + 0.48, -11.8, M.base, { collider: true });
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.34, 12), new THREE.MeshStandardMaterial({ color: 0x7fb4c8, transparent: true, opacity: 0.55, roughness: 0.2 }));
+      bucket.position.set(1.26, y + 1.13, -11.8); scene.add(bucket);
+      addBox(0.2, 0.05, 0.05, 1.03, y + 0.78, -11.8, M.red, {});
+      // 厕所雾面镜子手印（西/东卫生间洗手台上方）
+      for (const mx of [-7.3, -2.7, 2.7, 7.3]) signPlane(1.1, 0.75, mirrorTex, mx, y + 1.6, -11.04, 0);
+      // 拖把池（西卫生间角落）
+      addBox(0.7, 0.42, 0.55, -7.95, y + 0.21, -17.45, M.base, { collider: true });
+      addBox(0.58, 0.05, 0.43, -7.95, y + 0.44, -17.45, new THREE.MeshStandardMaterial({ color: 0x2c3a3a, roughness: 0.25 }), {});
+      const mop = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.25, 6), M.woodDesk);
+      mop.position.set(-7.7, y + 0.75, -17.2); mop.rotation.z = 0.32; scene.add(mop);
+      addBox(0.16, 0.3, 0.16, -7.5, y + 0.28, -17.2, M.partition, {});
+      // 课桌刻字 + 讲台粉笔灰（西教室1）
+      const carve = signPlane(0.5, 0.25, carveTex, -5, y + 0.752, 0.4, 0); carve.rotation.x = -Math.PI / 2;
+      const carve2 = signPlane(0.5, 0.25, carveTex, -7, y + 0.752, -1.8, 0); carve2.rotation.x = -Math.PI / 2; carve2.rotation.z = 0.4;
+      addBox(0.7, 0.012, 0.4, -5, y + 1.008, 2.3, new THREE.MeshStandardMaterial({ color: 0xe8e8e2, roughness: 1 }), {}); // 粉笔灰
+      addBox(0.09, 0.015, 0.015, -5.2, y + 1.02, 2.42, M.base, {}); addBox(0.07, 0.015, 0.015, -4.85, y + 1.02, 2.2, M.red, {});
+    }
+
+    // ===== 保安怪模型（恐怖化：高瘦佝偻、破旧制服、苍白裂嘴脸、长臂长指，面朝 +Z）=====
     const guard = new THREE.Group();
-    const uniformMat = new THREE.MeshStandardMaterial({ color: 0x14264a, roughness: 0.85 });
-    const uniformDark = new THREE.MeshStandardMaterial({ color: 0x0c1830, roughness: 0.9 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0x8a7460, roughness: 0.95 });
-    const legL = new THREE.Group(); legL.position.set(-0.13, 0.92, 0); guard.add(legL);
-    const legR = new THREE.Group(); legR.position.set(0.13, 0.92, 0); guard.add(legR);
-    childBox(legL, 0.17, 0.88, 0.2, 0, -0.44, 0, uniformDark, true);
-    childBox(legR, 0.17, 0.88, 0.2, 0, -0.44, 0, uniformDark, true);
-    childBox(legL, 0.18, 0.09, 0.3, 0, -0.88, 0.05, M.base, false);
-    childBox(legR, 0.18, 0.09, 0.3, 0, -0.88, 0.05, M.base, false);
-    childBox(guard, 0.52, 0.72, 0.3, 0, 1.28, 0, uniformMat, true);                    // 躯干
-    childBox(guard, 0.54, 0.1, 0.32, 0, 0.96, 0, M.base, false);                      // 腰带
-    childBox(guard, 0.16, 0.12, 0.03, -0.15, 1.45, 0.16, M.frame, false);             // 胸牌
-    childBox(guard, 0.3, 0.34, 0.3, 0, 1.82, 0, skinMat, true);                       // 头
-    childBox(guard, 0.34, 0.14, 0.34, 0, 2.03, 0, uniformMat, false);                 // 帽子
-    childBox(guard, 0.36, 0.04, 0.22, 0, 1.97, 0.24, uniformDark, false);             // 帽檐
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2222 });
-    childBox(guard, 0.045, 0.045, 0.02, -0.08, 1.86, 0.16, eyeMat, false);
-    childBox(guard, 0.045, 0.045, 0.02, 0.08, 1.86, 0.16, eyeMat, false);
-    childBox(guard, 0.16, 0.05, 0.02, 0, 1.7, 0.16, M.base, false);                   // 嘴部阴影
-    const armL = new THREE.Group(); armL.position.set(-0.33, 1.56, 0); guard.add(armL);
-    const armR = new THREE.Group(); armR.position.set(0.33, 1.56, 0); guard.add(armR);
-    childBox(armL, 0.14, 0.68, 0.16, 0, -0.32, 0, uniformMat, true);
-    childBox(armR, 0.14, 0.68, 0.16, 0, -0.32, 0, uniformMat, true);
-    armR.rotation.x = -1.25;                                                          // 右臂前举手电
-    const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.18, 8), M.metal);
-    torch.position.set(0, -0.66, 0.1); torch.rotation.x = Math.PI / 2; armR.add(torch);
-    const guardSpot = new THREE.SpotLight(0xfff0d0, 2.6, 16, 0.42, 0.6, 1);
-    guardSpot.position.set(0.33, 1.45, 0.35); guard.add(guardSpot);
-    guardSpot.target.position.set(0.33, 1.0, 8); guard.add(guardSpot.target);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 6.5, 14, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xffeec0, transparent: true, opacity: 0.055, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-    cone.position.set(0.33, 1.32, 3.6); cone.rotation.x = -Math.PI / 2 - 0.06; guard.add(cone);
+    const uniformTex = canvasTex(256, 256, (ctx, w, h) => { ctx.fillStyle = '#12203c'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(6,10,20,0.85)'; for (let i = 0; i < 14; i++) ctx.fillRect(Math.random() * w, Math.random() * h, 14 + Math.random() * 42, 8 + Math.random() * 30); // 破洞暗块
+      stains(ctx, 256, 9, 'rgba(120,18,18,{A})', 8, 34, 0.5); stains(ctx, 256, 7, 'rgba(40,8,8,{A})', 5, 20, 0.65); // 血污
+      ctx.strokeStyle = 'rgba(200,205,215,0.5)'; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const x = Math.random() * w, y = Math.random() * h; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 16 - Math.random() * 32, y + 26 + Math.random() * 30); ctx.stroke(); } // 撕裂划痕
+      ctx.fillStyle = '#0a1424'; ctx.fillRect(118, 0, 20, h); ctx.fillStyle = '#8a929c'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(128, 34 + i * 48, 5, 0, Math.PI * 2); ctx.fill(); }
+      noise(ctx, 256, 900, 0.06); });
+    const uniformMat = new THREE.MeshStandardMaterial({ map: uniformTex, roughness: 0.92 });
+    const uniformDark = new THREE.MeshStandardMaterial({ color: 0x0a1424, roughness: 0.95 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xcfc4b4, roughness: 0.98 }); // 苍白
+    const faceTex = canvasTex(256, 320, (ctx, w, h) => { ctx.fillStyle = '#d6ccbc'; ctx.fillRect(0, 0, w, h);
+      stains(ctx, 256, 8, 'rgba(120,110,90,{A})', 10, 40, 0.35);
+      ctx.fillStyle = 'rgba(10,6,8,0.96)'; ctx.beginPath(); ctx.ellipse(78, 128, 27, 34, 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(178, 124, 27, 34, -0.12, 0, Math.PI * 2); ctx.fill(); // 空洞眼窝
+      ctx.strokeStyle = 'rgba(90,20,20,0.75)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(78, 160); ctx.lineTo(72, 226); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(178, 156); ctx.lineTo(186, 218); ctx.stroke(); // 血泪
+      ctx.fillStyle = 'rgba(60,50,44,0.8)'; ctx.beginPath(); ctx.ellipse(128, 182, 7, 16, 0, 0, Math.PI * 2); ctx.fill(); // 鼻孔阴影
+      ctx.fillStyle = '#14040a'; ctx.beginPath(); ctx.moveTo(46, 238); ctx.quadraticCurveTo(128, 292, 212, 232); ctx.quadraticCurveTo(128, 262, 46, 238); ctx.fill(); // 裂开的嘴
+      ctx.fillStyle = '#e8e2d2'; for (let i = 0; i < 9; i++) { const x = 62 + i * 16; ctx.beginPath(); ctx.moveTo(x, 244 + Math.sin(i) * 5); ctx.lineTo(x + 6, 262 + (i % 3) * 4); ctx.lineTo(x + 12, 243 + Math.cos(i) * 5); ctx.fill(); } // 尖牙
+      ctx.strokeStyle = 'rgba(100,16,16,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(46, 238); ctx.lineTo(30, 226); ctx.stroke(); ctx.beginPath(); ctx.moveTo(212, 232); ctx.lineTo(228, 218); ctx.stroke();
+      noise(ctx, 256, 500, 0.05); });
+    // 长腿（髋部 y=1.05）
+    const legL = new THREE.Group(); legL.position.set(-0.13, 1.05, 0); guard.add(legL);
+    const legR = new THREE.Group(); legR.position.set(0.13, 1.05, 0); guard.add(legR);
+    childBox(legL, 0.15, 1.0, 0.18, 0, -0.5, 0, uniformDark, true);
+    childBox(legR, 0.15, 1.0, 0.18, 0, -0.5, 0, uniformDark, true);
+    childBox(legL, 0.16, 0.08, 0.34, 0, -1.01, 0.07, M.base, false);
+    childBox(legR, 0.16, 0.08, 0.34, 0, -1.01, 0.07, M.base, false);
+    // 佝偻躯干组（绕髋前倾）
+    const torso = new THREE.Group(); torso.position.set(0, 1.05, 0); torso.rotation.x = 0.17; guard.add(torso);
+    childBox(torso, 0.46, 0.72, 0.26, 0, 0.36, 0, uniformMat, true);                  // 破旧制服躯干
+    childBox(torso, 0.48, 0.09, 0.28, 0, 0.04, 0, M.base, false);                     // 腰带
+    childBox(torso, 0.13, 0.16, 0.02, -0.13, 0.52, 0.14, M.frame, false);             // 歪斜胸牌
+    childBox(torso, 0.2, 0.3, 0.02, 0.14, 0.3, 0.14, uniformDark, false);             // 撕裂口袋
+    // 头组（可抽搐歪斜）
+    const head = new THREE.Group(); head.position.set(0, 0.78, 0.03); torso.add(head);
+    childBox(head, 0.11, 0.16, 0.11, 0, -0.02, 0, skinMat, false);                    // 长脖子
+    childBox(head, 0.27, 0.4, 0.27, 0, 0.24, 0, skinMat, true);                       // 拉长的头
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.38), new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.95 }));
+    face.position.set(0, 0.24, 0.138); head.add(face);
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1a1a });
+    childBox(head, 0.035, 0.035, 0.015, -0.062, 0.30, 0.145, eyeMat, false);
+    childBox(head, 0.035, 0.035, 0.015, 0.062, 0.30, 0.145, eyeMat, false);
+    const eyeGlowMat = new THREE.SpriteMaterial({ map: glowTexture(), color: 0xff2a1a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+    const eyeGlow = new THREE.Sprite(eyeGlowMat); eyeGlow.scale.set(0.34, 0.2, 1); eyeGlow.position.set(0, 0.30, 0.17); head.add(eyeGlow);
+    const hat = new THREE.Group(); hat.position.set(0.03, 0.47, 0); hat.rotation.z = 0.22; hat.rotation.x = 0.1; head.add(hat); // 帽子歪戴
+    childBox(hat, 0.33, 0.15, 0.33, 0, 0, 0, uniformMat, false);
+    childBox(hat, 0.35, 0.035, 0.24, 0, -0.07, 0.2, uniformDark, false);              // 帽檐压脸阴影
+    // 过长手臂（肩 y≈1.66，垂到膝盖）+ 细长手指
+    function makeArm(side) {
+      const arm = new THREE.Group(); arm.position.set(0.30 * side, 0.64, 0); torso.add(arm);
+      childBox(arm, 0.12, 0.55, 0.14, 0, -0.26, 0, uniformMat, true);                 // 上臂
+      childBox(arm, 0.10, 0.52, 0.12, 0, -0.78, 0, uniformDark, true);                // 前臂（袖口破烂）
+      childBox(arm, 0.09, 0.14, 0.05, 0, -1.1, 0, skinMat, false);                    // 苍白手掌
+      for (let i = 0; i < 4; i++) childBox(arm, 0.018, 0.2, 0.018, -0.033 + i * 0.022, -1.26, 0.01, skinMat, false); // 长指
+      return arm;
+    }
+    const armL = makeArm(-1), armR = makeArm(1);
+    armR.rotation.x = -1.18;                                                          // 右臂前举手电
+    const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.048, 0.2, 8), M.metal);
+    torch.position.set(0, -1.12, 0.12); torch.rotation.x = Math.PI / 2; armR.add(torch);
+    const guardSpot = new THREE.SpotLight(0xd9ffd9, 2.6, 16, 0.42, 0.6, 1);           // 惨白偏绿光束
+    guardSpot.position.set(0.30, 1.5, 0.4); guard.add(guardSpot);
+    guardSpot.target.position.set(0.30, 0.9, 8); guard.add(guardSpot.target);
+    const coneMat = new THREE.MeshBasicMaterial({ color: 0xbfffc8, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 6.5, 14, 1, true), coneMat);
+    cone.position.set(0.30, 1.38, 3.6); cone.rotation.x = -Math.PI / 2 - 0.06; guard.add(cone);
     guard.position.set(0, 0, 6); scene.add(guard);
-    S.guard = { mesh: guard, legL, legR, armL, armR, spot: guardSpot };
+    S.guard = { mesh: guard, legL, legR, armL, armR, spot: guardSpot, head, torso, eyeMat, eyeGlowMat, coneMat };
 
     S.pointLights = [stairLight, l1, flicker, l2, l3, l4]; S.pointLights.forEach(l => l.userData.base = l.intensity); S.scene = scene; S.collidersByFloor = collidersByFloor; S.collidersAlways = collidersAlways; S.stairs = stairs;
     return S;
   };
 
-  let blackoutUntil = -1, nextBlackout = 18 + Math.random() * 20;
+  let blackoutUntil = -1, nextBlackout = 11 + Math.random() * 12;
   S.blackout = false;
   S.broadcastFlickerUntil = -1;
   S.update = function (t) {
     if (!flicker) return;
     if (t < S.broadcastFlickerUntil) { const v = (Math.sin(t * 26) > 0 ? 0.12 : 1.15); S.pointLights.forEach(l => l.intensity = l.userData.base * v); if (S.lightGlows) S.lightGlows.forEach(m => m.opacity = 0.32 * v); return; }
-    if (t > nextBlackout && blackoutUntil < 0) { blackoutUntil = t + 3 + Math.random() * 3.5; S.blackout = true; if (S.onBlackout) S.onBlackout(); }
+    if (t > nextBlackout && blackoutUntil < 0) { blackoutUntil = t + 3.5 + Math.random() * 4; S.blackout = true; if (S.onBlackout) S.onBlackout(); }
     if (blackoutUntil > 0) {
       const remain = blackoutUntil - t;
-      if (remain <= 0) { blackoutUntil = -1; S.blackout = false; nextBlackout = t + 25 + Math.random() * 30; if (S.onPowerBack) S.onPowerBack(); }
+      if (remain <= 0) { blackoutUntil = -1; S.blackout = false; nextBlackout = t + 15 + Math.random() * 18; if (S.onPowerBack) S.onPowerBack(); }
       else { const sputter = remain < 1.2 ? (Math.sin(t * 9) > 0.2 ? 0.45 : 0) : (Math.sin(t * 2.3) > 0.97 ? 0.2 : 0);
         S.pointLights.forEach(l => l.intensity = l.userData.base * sputter); if (S.lightGlows) S.lightGlows.forEach(m => m.opacity = 0.32 * sputter); return; }
     }
@@ -1025,7 +1189,7 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
   const P = {};
   let yaw, camera, pos, vel, currentEye, pitch = 0;
   let bobT = 0, bob = 0, stepTimer = 0, isGrounded = true, sprinting = false, crouching = false;
-  let stamina = 100, exhausted = false, staminaDelay = 0;
+  let stamina = 130, exhausted = false, staminaDelay = 0; P.stamina = 130; P.staminaMax = 130; // 体力上限+30%
   let battery = 100; P.battery = 100; P.flashlightOn = false;
   let currentFY = 0, FLOOR_H, FLOORS, stairs = [], colByFloor = [], colAlways = [], colBasement = [];
   P.inBasement = false; P.sprinting = false; P.crouching = false;
@@ -1109,7 +1273,7 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
     const moving = Math.hypot(mx, my) > 0.1;
     if (!crouching && input.sprint && my > 0.05 && moving && !exhausted && stamina > 0) { speed = C.player.sprintSpeed; sprinting = true; }
     if (sprinting) { stamina = Math.max(0, stamina - 22 * dt); staminaDelay = 0.8; if (stamina <= 0) exhausted = true; }
-    else { staminaDelay -= dt; if (staminaDelay <= 0) stamina = Math.min(100, stamina + 14 * dt); if (exhausted && stamina > 25) exhausted = false; }
+    else { staminaDelay -= dt; if (staminaDelay <= 0) stamina = Math.min(130, stamina + 15.4 * dt); if (exhausted && stamina > 32.5) exhausted = false; } // 回复+10%
     P.stamina = stamina; P.exhausted = exhausted;
     const tx = (rightX * mx + fwdX * my) * speed; const tz = (rightZ * mx + fwdZ * my) * speed;
     vel.x = moveToward(vel.x, tx, C.player.acceleration * dt); vel.z = moveToward(vel.z, tz, C.player.acceleration * dt);
@@ -1120,6 +1284,7 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
 
     resolve(pos, C.player.radius, colAlways);
     resolve(pos, C.player.radius, P.inBasement ? colBasement : (colByFloor[floorIdx] || []));
+    if (onStair && !P.inBasement) { const other = Math.max(0, Math.min(FLOORS - 1, floorIdx + (currentFY / FLOOR_H > floorIdx ? 1 : -1))); if (other !== floorIdx) resolve(pos, C.player.radius, colByFloor[other] || []); } // 楼梯间双层碰撞防穿模
     P.sprinting = sprinting; P.crouching = crouching;
 
     const planar = Math.hypot(vel.x, vel.z);
@@ -1200,6 +1365,58 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       else setObjective('在地下室找到失踪学生的档案');
       updateStatus();
     }
+
+    // ===== 物品栏（6格）：电池堆叠可点击使用，钥匙/证据占格显示 =====
+    const INV_DEFS = {
+      battery: { icon: '🔋', name: '电池' },
+      'key-principal': { icon: '🔑', name: '校长室' },
+      'key-basement': { icon: '🗝️', name: '地下室' },
+      evidence: { icon: '📷', name: '证据' }
+    };
+    let inventory = [null, null, null, null, null, null];
+    const invEl = document.getElementById('inventory');
+    function renderInventory() {
+      let html = '';
+      for (let i = 0; i < 6; i++) {
+        const it = inventory[i];
+        if (it) { const d = INV_DEFS[it.type]; html += '<button class="inv-slot filled" data-i="' + i + '"><span class="inv-icon">' + d.icon + '</span><span class="inv-name">' + d.name + '</span>' + (it.count > 1 ? '<span class="inv-count">x' + it.count + '</span>' : '') + '</button>'; }
+        else html += '<button class="inv-slot" data-i="' + i + '"><span class="inv-icon" style="opacity:0.18">·</span><span class="inv-name">&nbsp;</span></button>';
+      }
+      invEl.innerHTML = html;
+    }
+    function invAdd(type, count) {
+      count = count || 1;
+      if (type === 'battery' || type === 'evidence') {
+        const ex = inventory.find(it => it && it.type === type);
+        if (ex) { ex.count += count; renderInventory(); return true; }
+      } else if (inventory.some(it => it && it.type === type)) { renderInventory(); return true; }
+      const empty = inventory.indexOf(null);
+      if (empty < 0) return false;
+      inventory[empty] = { type: type, count: count };
+      renderInventory(); return true;
+    }
+    function invSyncEvidence() {
+      const ex = inventory.find(it => it && it.type === 'evidence');
+      if (prog.evidence.size > 0) { if (ex) ex.count = prog.evidence.size; else invAdd('evidence', prog.evidence.size); }
+      renderInventory();
+    }
+    invEl.addEventListener('pointerdown', e => {
+      const btn = e.target.closest ? e.target.closest('.inv-slot') : null;
+      if (!btn || !started) return;
+      e.preventDefault(); e.stopPropagation();
+      const it = inventory[parseInt(btn.dataset.i, 10)];
+      if (!it) return;
+      if (it.type === 'battery') {
+        if (player.battery >= 99) { showHint('🔋 手电电量已满，先别浪费电池', 2); return; }
+        it.count--; if (it.count <= 0) inventory[parseInt(btn.dataset.i, 10)] = null;
+        player.addBattery(); Game.Audio.jingle();
+        showHint('🔋 装上电池，手电筒满电', 2.2);
+        renderInventory(); saveGame();
+      } else if (it.type === 'evidence') showHint('📷 取证照片 ' + prog.evidence.size + '/5，集齐解锁真结局', 2.2);
+      else showHint('🔑 ' + (it.type === 'key-principal' ? '校长室钥匙：开三楼校长室' : '地下室钥匙：开南侧空地井盖'), 2.2);
+    });
+    renderInventory();
+    window.addEventListener('keydown', e => { const n = parseInt(e.key, 10); if (n >= 1 && n <= 6 && started) { const btn = invEl.children[n - 1]; if (btn) btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); } });
     // ===== 存档（localStorage，失败静默）=====
     const SAVE_KEY = 'campus_horror_save_v1';
     function saveGame() {
@@ -1212,6 +1429,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
           x: hiddenSpot ? hiddenSpot.exitX : p.x, z: hiddenSpot ? hiddenSpot.exitZ : p.z,
           floorY: player.inBasement ? -C.building.floorHeight : (player.floorY || 0),
           inBasement: player.inBasement, battery: player.battery,
+          inventory: inventory, batteriesTaken: (world.batteries || []).map(b => !!b.taken),
           yaw: player.yawObj ? player.yawObj.rotation.y : 0, t: Date.now() };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (e) {}
@@ -1265,6 +1483,10 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (prog.principalUnlocked) unlockPrincipalDoor(true);
       if (prog.hatchUnlocked) unlockHatch(true);
       if (secretFound) world.basement.folder.visible = false;
+      if (Array.isArray(d.inventory) && d.inventory.length === 6) inventory = d.inventory;
+      else { inventory = [null, null, null, null, null, null]; if (prog.principalKey) invAdd('key-principal'); if (prog.basementKey) invAdd('key-basement'); }
+      if (Array.isArray(d.batteriesTaken)) world.batteries.forEach((b, i) => { if (d.batteriesTaken[i]) { b.taken = true; b.mesh.visible = false; } });
+      invSyncEvidence(); renderInventory();
       player.teleport(d.x, d.floorY, d.z, d.yaw, d.inBasement);
       if (player.setBattery) player.setBattery(d.battery == null ? 100 : d.battery);
       started = true; updateObjective();
@@ -1355,31 +1577,116 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     // ===== 保安怪 AI（Granny 式巡逻/追击）=====
     const FH = C.building.floorHeight;
     const guardWaypoints = [
-      [0, 0, 6], [0, 0, -10], [0, 0, -22], [-0.95, 0, -24.8], [-0.95, FH / 2, -31.2], [0.95, FH / 2, -31.2], [0.95, FH, -24.8],
-      [0, FH, -14], [0, FH, 2], [0, FH, -14], [0, FH, -22], [-0.95, FH, -24.8], [-0.95, FH * 1.5, -31.2], [0.95, FH * 1.5, -31.2], [0.95, FH * 2, -24.8],
-      [0, FH * 2, -10], [0, FH * 2, 2]
+      [0, 0, 6], [0, 0, -14], [0, FH, -14], [0, FH, 2], [0, FH, -14], [0, FH * 2, -10], [0, FH * 2, 2]
     ];
     const guard = world.guard;
     const G = { x: 0, y: 0, z: 6, wp: 1, dir: 1, state: 'patrol', loseT: 0, walkT: 0, stepT: 0, heartT: 0, chaseHinted: false,
-      lastX: 0, lastY: 0, lastZ: 6, searchT: 0, searchPt: null, inv: null, invWait: 0, queue: [], hunt: null };
+      lastX: 0, lastY: 0, lastZ: 6, searchT: 0, searchPt: null, inv: null, invWait: 0, queue: [], hunt: null,
+      route: [], routeTx: 0, routeTy: 0, routeTz: 0, voiceCd: {}, lastVoiceAt: -99, whisperT: 14 + Math.random() * 14, chaseVoiceT: 0, twitchT: 3 + Math.random() * 5, twitchOn: 0 };
+    // ===== 保安语录（字幕条 + 低沉合成音，带冷却防刷屏）=====
+    const guardVoiceEl = document.getElementById('guard-voice');
+    let guardVoiceHideAt = 0;
+    function guardSay(text, cat, cooldown, power) {
+      if (gameTime - (G.voiceCd[cat] || -99) < cooldown) return;
+      if (gameTime - G.lastVoiceAt < 3.2 && cat !== 'caught') return;
+      G.voiceCd[cat] = gameTime; G.lastVoiceAt = gameTime;
+      guardVoiceEl.textContent = '保安：「' + text + '」';
+      guardVoiceEl.style.opacity = '1';
+      guardVoiceHideAt = gameTime + 3.4;
+      Game.Audio.guardVoice(text, power == null ? 0.5 : power);
+    }
+    const GUARD_WHISPERS = ['……值班表上，没有你的名字……', '夜里走廊的灯，不用开……', '七个了。还差一个……', '谁把地下室的门，动过了……', '听话的孩子，都在楼下补习……'];
+    const GUARD_CHASE_LINES = ['跑什么，记者同志？', '照片，交出来。', '这所学校，夜里不许走动。', '你跑不出去的，门都锁了。'];
     function goPatrol() {
-      G.state = 'patrol'; G.queue = []; G.inv = null; G.hunt = null;
+      G.state = 'patrol'; G.queue = []; G.inv = null; G.hunt = null; G.route = [];
       let best = 0, bd = 1e9;
       guardWaypoints.forEach((w, i) => { const d = Math.hypot(w[0] - G.x, w[2] - G.z) + Math.abs(w[1] - G.y) * 4; if (d < bd) { bd = d; best = i; } });
       G.wp = best;
     }
     function guardInvestigate(tx, ty, tz, waitSecs) {
       if (G.state === 'chase' || G.state === 'hunt') return;
-      G.state = 'investigate'; G.inv = { x: tx, y: ty, z: tz }; G.invWait = waitSecs || 3; G.queue = [];
+      G.state = 'investigate'; G.inv = { x: tx, y: ty, z: tz }; G.invWait = waitSecs || 3; G.queue = []; G.route = [];
+    }
+    // ===== 保安路径：楼梯中心线节点 + 门口节点，杜绝穿墙/穿楼板 =====
+    const DOOR_Z = [2.3, -5.8, -14.0, -20.0];
+    function nearestDoor(z) { return z > -4 ? 2.3 : (z > -12 ? -5.8 : (z > -18 ? -14.0 : -20.0)); } // 按房间分段选门，衣柜在后墙也不会选错门
+    function stairUpNodes(f) { // f 层 -> f+1 层：西跑道上半层→北平台→东跑道
+      const base = f * FH, mid = base + FH / 2, top = base + FH, nodes = [[-0.95, base, -23.0]];
+      for (let i = 0; i <= 4; i++) { const z = -24.8 - i * 1.45; nodes.push([-0.95, Math.min(mid, base + (-24.5 - z) / 6 * FH / 2), z]); }
+      nodes.push([-0.95, mid, -31.4], [0, mid, -31.4], [0.95, mid, -31.4]);
+      for (let i = 0; i <= 4; i++) { const z = -30.6 + i * 1.45; nodes.push([0.95, Math.min(top, mid + Math.max(0, z + 30.5) / 6 * FH / 2), z]); }
+      nodes.push([0.95, top, -23.6], [0, top, -23.0]);
+      return nodes;
+    }
+    function stairNodes(fromF, toF) {
+      if (fromF === toF) return [];
+      if (toF > fromF) { let n = []; for (let f = fromF; f < toF; f++) n = n.concat(stairUpNodes(f)); return n; }
+      let n = []; for (let f = toF; f < fromF; f++) n = n.concat(stairUpNodes(f));
+      return n.reverse();
+    }
+    function buildGuardRoute(tx, ty, tz) {
+      const route = [];
+      const gF = Math.max(0, Math.min(2, Math.round(G.y / FH)));
+      const tF = Math.max(0, Math.min(2, Math.round(ty / FH)));
+      const inStair = G.z < -23.4;
+      const midFlight = inStair && Math.abs(G.y - gF * FH) > 0.35;
+      if (!inStair && Math.abs(G.x) > 1.7 && G.z < 4 && G.z > -24 && (gF !== tF || Math.abs(tx) <= 1.7 || regionOf(tx, tz) !== regionOf(G.x, G.z))) {
+        const dz0 = nearestDoor(G.z), sx0 = G.x > 0 ? 1 : -1;
+        route.push([sx0 * 2.3, G.y, dz0], [0, G.y, dz0]); // 先到门内侧再出走廊，不斜穿墙
+      }
+      if (!inStair && G.z > 4 && (gF !== tF || tz <= 4)) route.push([0, G.y, 2]); // 大厅回走廊
+      if (midFlight) {
+        // 已在楼梯上：沿全程中心线节点切到目标层出口，不回头穿墙
+        const full = stairUpNodes(0).concat(stairUpNodes(1));
+        let bi = 0, bd = 1e9;
+        full.forEach((n, i) => { const d = Math.hypot(n[0] - G.x, n[2] - G.z) + Math.abs(n[1] - G.y) * 2; if (d < bd) { bd = d; bi = i; } });
+        if (tF * FH >= G.y) { for (let i = bi; i < full.length; i++) { route.push(full[i]); if (full[i][1] >= tF * FH - 0.01 && full[i][2] > -24) break; } }
+        else { for (let i = bi; i >= 0; i--) { route.push(full[i]); if (full[i][1] <= tF * FH + 0.01 && full[i][2] > -24) break; } }
+      } else if (gF !== tF) {
+        for (const n of stairNodes(gF, tF)) route.push(n);
+      }
+      const cur = route.length ? route[route.length - 1] : [G.x, G.y, G.z];
+      const fy = tF * FH;
+      if (tz > 4) { // 大厅/室外
+        if (cur[2] < 4) route.push([0, fy, 2]);
+        if (tz > 10 && cur[2] <= 10) route.push([0, fy, 11]);
+        route.push([tx, fy, tz]);
+      } else if (Math.abs(tx) > 1.7 && tz < 4 && tz > -24) { // 房间目标：走廊门口→门内侧→目标
+        if (!(Math.abs(cur[0]) > 1.7 && regionOf(cur[0], cur[2]) === regionOf(tx, tz))) {
+          const dz1 = nearestDoor(tz), sx1 = tx > 0 ? 1 : -1;
+          route.push([0, fy, dz1], [sx1 * 2.3, fy, dz1]);
+        }
+        route.push([tx, fy, tz]);
+      } else {
+        if (Math.abs(cur[0]) > 1.7 && cur[2] < 4 && cur[2] > -24) {
+          const dz2 = nearestDoor(cur[2]), sx2 = cur[0] > 0 ? 1 : -1;
+          route.push([sx2 * 2.3, fy, dz2], [0, fy, dz2]);
+        }
+        route.push([tx, ty, tz]);
+      }
+      return route;
+    }
+    function guardResolveBox(b, r) {
+      if (G.x < b.minX - r || G.x > b.maxX + r || G.z < b.minZ - r || G.z > b.maxZ + r) return;
+      const cx = Math.max(b.minX, Math.min(G.x, b.maxX)), cz = Math.max(b.minZ, Math.min(G.z, b.maxZ));
+      const dx = G.x - cx, dz = G.z - cz, d2 = dx * dx + dz * dz;
+      if (d2 >= r * r) return;
+      if (d2 > 1e-8) { const d = Math.sqrt(d2), push = r - d; G.x += dx / d * push; G.z += dz / d * push; }
+      else { const l = G.x - b.minX, rr = b.maxX - G.x, bk = G.z - b.minZ, fr = b.maxZ - G.z, m = Math.min(l, rr, bk, fr);
+        if (m === l) G.x = b.minX - r; else if (m === rr) G.x = b.maxX + r; else if (m === bk) G.z = b.minZ - r; else G.z = b.maxZ + r; }
+    }
+    function guardCollide() {
+      const r = 0.35;
+      for (const b of world.collidersAlways) guardResolveBox(b, r);
+      const f = Math.max(0, Math.min(2, Math.round(G.y / FH)));
+      for (const b of (world.collidersByFloor[f] || [])) guardResolveBox(b, r);
     }
     function guardPathTo(tx, ty, tz, speed, dt) {
-      if (Math.abs(G.y - ty) > 1.8 && G.z > -22 && tz < 10) guardMoveToward(0, G.y, -22, speed, dt);
-      else if (Math.abs(tx) > 1.7 && Math.abs(G.x) < 1.7 && tz < 4 && tz > -24) {
-        const doorZ = [2.3, -5.8, -14.0, -20.0].reduce((a, b) => Math.abs(b - tz) < Math.abs(a - tz) ? b : a);
-        if (Math.abs(G.z - doorZ) > 0.6) guardMoveToward(0, ty, doorZ, speed, dt);
-        else guardMoveToward(tx, ty, tz, speed, dt);
-      }
-      else guardMoveToward(tx, ty, tz, speed, dt);
+      const moved = Math.hypot(tx - G.routeTx, tz - G.routeTz) + Math.abs(ty - G.routeTy) * 2;
+      if (!G.route.length || moved > 1.6) { G.route = buildGuardRoute(tx, ty, tz); G.routeTx = tx; G.routeTy = ty; G.routeTz = tz; }
+      while (G.route.length && Math.hypot(G.route[0][0] - G.x, G.route[0][2] - G.z) < 0.32 && Math.abs(G.route[0][1] - G.y) < 0.45) G.route.shift();
+      const n = G.route[0] || [tx, ty, tz];
+      return guardMoveToward(n[0], n[1], n[2], speed, dt);
     }
     function regionOf(x, z) {
       if (z > 4) return 'hall';
@@ -1393,12 +1700,15 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (dist > 0.05) {
         const step = Math.min(dist, speed * dt);
         G.x += dx / dist * step; G.z += dz / dist * step;
+        G.y += (ty - G.y) * (step / dist); // y 随水平进度走楼梯高度，不穿楼板
         const targetYaw = Math.atan2(dx, dz);
         let dy = targetYaw - guard.mesh.rotation.y;
         while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
         guard.mesh.rotation.y += dy * Math.min(1, 8 * dt);
+      } else {
+        G.y += (ty - G.y) * Math.min(1, 6 * dt);
       }
-      G.y += (ty - G.y) * Math.min(1, 3.5 * dt);
+      guardCollide();
       return dist;
     }
     function updateGuard(dt, t) {
@@ -1420,17 +1730,24 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (player.hidden) seen = false;
       if (seen) { G.lastX = p.x; G.lastY = playerFloorY; G.lastZ = p.z; }
       let speed = 0;
+      if (player.inBasement && (G.state === 'chase' || G.state === 'hunt')) {
+        G.state = 'investigate'; G.hunt = null; G.route = [];
+        G.inv = { x: 0, y: 0, z: 6 }; G.invWait = 1;
+        G.queue = [{ x: 0, y: 0, z: 12.5 }, { x: 4, y: 0, z: 16 }]; G.queueWait = 6;
+        guardSay('……下面，有动静。', 'basement', 20, 0.6);
+      }
       if (seen) {
-        if (G.state !== 'chase') { showHint('⚠️ 保安发现你了！跑！', 2.5); Game.Audio.sting(); }
+        if (G.state !== 'chase') { showHint('⚠️ 保安发现你了！跑！', 2.5); Game.Audio.sting(); guardSay('找到你了。', 'found', 12, 0.95); G.chaseVoiceT = 6 + Math.random() * 5; }
+        if (G.state !== 'chase') G.route = [];
         G.state = 'chase'; G.loseT = 0; G.queue = []; G.inv = null;
       } else if (G.state === 'chase') {
         G.loseT += dt;
-        if (G.loseT > 5) { G.state = 'search'; G.searchT = 7; G.searchPt = { x: G.lastX, y: G.lastY, z: G.lastZ }; showHint('保安跟丢了，正在附近搜索……别出声', 2.5); }
+        if (G.loseT > 5) { G.state = 'search'; G.searchT = 7; G.searchPt = { x: G.lastX, y: G.lastY, z: G.lastZ }; G.route = []; showHint('保安跟丢了，正在附近搜索……别出声', 2.5); guardSay('……藏好了，别出声……', 'lost', 15, 0.55); }
       }
       if (G.state === 'hunt' && G.hunt && !player.inBasement) {
         speed = 4.0;
         guardPathTo(G.hunt.x, G.hunt.y, G.hunt.z, speed, dt);
-        if (Math.abs(G.y - G.hunt.y) < 1.8 && Math.hypot(G.x - G.hunt.x, G.z - G.hunt.z) < 1.15) { showHint('保安拉开了柜门——！', 2); onCaught(); return; }
+        if (Math.abs(G.y - G.hunt.y) < 1.8 && Math.hypot(G.x - G.hunt.x, G.z - G.hunt.z) < 1.3) { showHint('保安拉开了柜门——！', 2); guardSay('躲猫猫，结束了。', 'caught', 0, 1); onCaught(); return; }
       } else if (G.state === 'chase' && !player.inBasement) {
         speed = 4.2;
         guardPathTo(p.x, playerFloorY, p.z, speed, dt);
@@ -1458,21 +1775,44 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       } else {
         speed = 1.6;
         const w = guardWaypoints[G.wp];
-        if (guardMoveToward(w[0], w[1], w[2], speed, dt) < 0.45 && Math.abs(G.y - w[1]) < 0.5) {
+        guardPathTo(w[0], w[1], w[2], speed, dt);
+        if (Math.hypot(w[0] - G.x, w[2] - G.z) < 0.55 && Math.abs(G.y - w[1]) < 0.5) { G.route = [];
           G.wp += G.dir;
           if (G.wp >= guardWaypoints.length - 1) { G.wp = guardWaypoints.length - 1; G.dir = -1; }
           if (G.wp <= 0) { G.wp = 0; G.dir = 1; }
         }
       }
-      // 行走动画 + 脚步/心跳
-      G.walkT += dt * speed * 2.6;
-      const swing = Math.sin(G.walkT) * (speed > 3 ? 0.75 : 0.5);
+      // 语录：巡逻低语 / 追击喊话（冷却防刷屏）
+      if (G.state === 'patrol' || G.state === 'investigate' || G.state === 'search') {
+        G.whisperT -= dt;
+        if (G.whisperT <= 0) { G.whisperT = 20 + Math.random() * 18; if (dist < 16 && !player.inBasement) guardSay(GUARD_WHISPERS[Math.floor(Math.random() * GUARD_WHISPERS.length)], 'whisper', 18, 0.4); }
+      }
+      if (G.state === 'chase') {
+        G.chaseVoiceT -= dt;
+        if (G.chaseVoiceT <= 0) { G.chaseVoiceT = 8 + Math.random() * 6; guardSay(GUARD_CHASE_LINES[Math.floor(Math.random() * GUARD_CHASE_LINES.length)], 'chase', 8, 0.85); }
+      }
+      if (guardVoiceHideAt && gameTime > guardVoiceHideAt) { guardVoiceEl.style.opacity = '0'; guardVoiceHideAt = 0; }
+      // 行走动画：佝偻左右晃、长臂摆动、头随机抽搐歪斜
+      const chasing = G.state === 'chase' || G.state === 'hunt';
+      G.walkT += dt * speed * 2.4;
+      const swing = Math.sin(G.walkT) * (speed > 3 ? 0.8 : 0.52);
       guard.legL.rotation.x = swing; guard.legR.rotation.x = -swing;
-      guard.armL.rotation.x = -swing * 0.8;
-      guard.armR.rotation.x = -1.25 + Math.sin(G.walkT * 0.5) * 0.06;
-      guard.mesh.position.set(G.x, G.y + Math.abs(Math.sin(G.walkT)) * 0.04, G.z);
+      guard.armL.rotation.x = -swing * 1.05;
+      guard.armL.rotation.z = 0.14 + Math.sin(G.walkT * 0.5) * 0.08;
+      guard.armR.rotation.x = -1.18 + Math.sin(G.walkT * 0.5) * 0.07 + (chasing ? Math.sin(t * 13) * 0.03 : 0);
+      guard.torso.rotation.x = (chasing ? 0.34 : 0.17) + Math.sin(G.walkT * 2) * 0.03;
+      guard.torso.rotation.z = Math.sin(G.walkT) * (chasing ? 0.09 : 0.055);
+      guard.mesh.rotation.z = Math.sin(G.walkT) * (chasing ? 0.045 : 0.03);
+      G.twitchT -= dt;
+      if (G.twitchT <= 0) { G.twitchOn = 0.16 + Math.random() * 0.14; G.twitchT = 2.5 + Math.random() * 5; }
+      if (G.twitchOn > 0) { G.twitchOn -= dt; guard.head.rotation.z = 0.48; guard.head.rotation.y = -0.35; }
+      else { guard.head.rotation.z += (Math.sin(t * 0.7) * 0.08 - guard.head.rotation.z) * Math.min(1, 7 * dt); guard.head.rotation.y *= 0.85; }
+      guard.eyeMat.color.setRGB(chasing ? 2.4 : 1.15, 0.08, 0.08);
+      guard.eyeGlowMat.opacity = chasing ? 0.95 : 0.5 + Math.sin(t * 2.3) * 0.12;
+      guard.coneMat.opacity = chasing ? 0.085 : 0.06;
+      guard.mesh.position.set(G.x, G.y + Math.abs(Math.sin(G.walkT)) * 0.035, G.z);
       G.stepT -= dt;
-      if (G.stepT <= 0 && dist < 18 && !player.inBasement) { Game.Audio.footstep(Math.max(0.15, 1 - dist / 18)); G.stepT = speed > 3 ? 0.34 : 0.55; }
+      if (G.stepT <= 0 && speed > 0.1 && dist < 18 && !player.inBasement) { Game.Audio.guardStep(Math.max(0.15, 1 - dist / 18)); G.stepT = speed > 3 ? 0.36 : 0.58; }
       if (G.state === 'chase' || (sameFloor && dist < 7)) {
         G.heartT -= dt;
         if (G.heartT <= 0) { Game.Audio.heartbeat(Math.max(0.2, 1 - dist / 12)); G.heartT = G.state === 'chase' ? 0.55 : 0.85; }
@@ -1521,6 +1861,16 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       }
       return best;
     }
+    function nearBattery() {
+      if (player.inBasement || !world.batteries) return null;
+      for (const b of world.batteries) {
+        if (b.taken) continue;
+        const bf = Math.round((b.y - 0.78) / FH);
+        if (player.floorIndex !== bf) continue;
+        if (nearPoint(b, 1.7)) return b;
+      }
+      return null;
+    }
     function nearPrincipalDoor() {
       return !player.inBasement && player.floorIndex === 2 && nearPoint(world.principalDoor, 2.3);
     }
@@ -1529,6 +1879,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       const B = world.basement;
       if (hiddenSpot) return 'unhide';
       const k = nearKey(); if (k) return 'key:' + k.id;
+      if (nearBattery()) return 'battery';
       if (!prog.principalUnlocked && nearPrincipalDoor()) return 'principalDoor';
       if (!player.inBasement && player.floorIndex === 0 && nearPoint(B.entrance, 2.1)) return 'enter';
       if (player.inBasement && nearPoint(B.exit, 2.0)) return 'exit';
@@ -1545,7 +1896,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       Game.Audio.click();
       if (G.state === 'chase') {
         // 被亲眼看见躲进去：保安过来开柜
-        G.state = 'hunt'; G.hunt = { x: h.x, y: h.floor * FH, z: h.z };
+        G.state = 'hunt'; G.hunt = { x: h.x, y: h.floor * FH, z: h.z }; G.route = [];
         showHint('他看见你躲进去了——！', 2.5); Game.Audio.sting();
       } else {
         showHint('躲进' + h.label + '了，保安走远再按互动出来', 3);
@@ -1565,8 +1916,17 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       const target = interactTarget();
       const B = world.basement;
       if (target === 'unhide') { exitHide(); return; }
+      if (target === 'battery') {
+        const b = nearBattery(); if (!b) return;
+        if (!invAdd('battery')) { showHint('🎒 物品栏满了（6格），先用掉一节电池', 2.5); Game.Audio.click(); return; }
+        b.taken = true; b.mesh.visible = false;
+        Game.Audio.click();
+        showHint('🔋 电池已放入物品栏，点格子使用', 2.5);
+        saveGame(); return;
+      }
       if (target && target.indexOf('key:') === 0) {
         const k = world.keys.find(x => 'key:' + x.id === target);
+        if (!invAdd(k.id === 'principal' ? 'key-principal' : 'key-basement')) { showHint('🎒 物品栏满了（6格）', 2.5); return; }
         k.taken = true; k.mesh.visible = false;
         if (k.id === 'principal') prog.principalKey = true; else prog.basementKey = true;
         Game.Audio.jingle();
@@ -1650,7 +2010,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         if (dot > 0.5) { got = ev; break; }
       }
       if (got) {
-        prog.evidence.add(got.id);
+        prog.evidence.add(got.id); invSyncEvidence();
         Game.Audio.jingle();
         showHint('📷 拍到证据：' + got.name + '（' + prog.evidence.size + '/5）', 3);
         updateStatus(); if (secretFound) updateObjective();
@@ -1699,7 +2059,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     const _sb = document.getElementById('stamina-bar'), _bb = document.getElementById('battery-bar'),
           _bt = document.getElementById('battery-text'), _flashBtn = document.getElementById('btn-flashlight'),
           _bcBar = document.getElementById('broadcast-bar');
-    player.onBatteryDead = () => showHint('🔋 手电筒没电了，去教室找电池', 3);
+    player.onBatteryDead = () => showHint('🔋 手电筒没电了，点物品栏里的电池，或去教室找电池', 3);
     world.onBlackout = () => showHint('⚡ 灯光短路了…打开手电筒', 3);
     world.onPowerBack = () => showHint('灯光恢复了', 1.6);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock.getDelta(); frameAcc = 0; } });
@@ -1745,25 +2105,27 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (gameTime >= nextBroadcastAt) { triggerBroadcast(); nextBroadcastAt = gameTime + 60 + Math.random() * 60; }
       if (broadcastHideAt && gameTime > broadcastHideAt) { _bcBar.style.opacity = '0'; broadcastHideAt = 0; }
       // 远处环境音：水滴/风声/门响随机
-      if (gameTime >= nextAmbientAt) { nextAmbientAt = gameTime + 9 + Math.random() * 14; const r = Math.random(); if (r < 0.4) Game.Audio.drip(); else if (r < 0.75) Game.Audio.windGust(); else Game.Audio.doorCreak(); }
+      if (gameTime >= nextAmbientAt) { nextAmbientAt = gameTime + 9 + Math.random() * 14; const r = Math.random();
+        if (r < 0.26) Game.Audio.drip(); else if (r < 0.48) Game.Audio.windGust(); else if (r < 0.64) Game.Audio.doorCreak();
+        else if (r < 0.78) Game.Audio.deskScrape(); else if (r < 0.9) Game.Audio.chalk();
+        else { Game.Audio.thunder(); const fl = document.getElementById('camera-flash'); fl.style.transition = 'none'; fl.style.opacity = '0.16';
+          requestAnimationFrame(() => requestAnimationFrame(() => { fl.style.transition = 'opacity 0.7s'; fl.style.opacity = '0'; })); } } // 窗外闪电微光
       // 奔跑喘气
       breathT -= dt;
-      if (breathT <= 0 && (player.sprinting || player.exhausted || player.stamina < 35)) { Game.Audio.breath(player.exhausted || player.stamina < 20); breathT = player.exhausted ? 1.1 : 1.7; }
+      if (breathT <= 0 && (player.sprinting || player.exhausted || player.stamina < 45)) { Game.Audio.breath(player.exhausted || player.stamina < 26); breathT = player.exhausted ? 1.1 : 1.7; }
       // 每10秒自动存档
       if (gameTime - lastSaveT >= 10) { lastSaveT = gameTime; saveGame(); }
       hudT -= dt;
       if (hudT <= 0) { hudT = 0.12; // HUD 8次/秒足够, 避免每帧写DOM
-        const _st = Math.round(player.stamina == null ? 100 : player.stamina);
+        const _st = Math.round((player.stamina == null ? 130 : player.stamina) / 130 * 100);
         _sb.style.width = _st + '%';
-        _sb.style.background = player.exhausted ? '#e25c5c' : (player.stamina < 30 ? '#e8c15a' : '#7ee2a0');
+        _sb.style.background = player.exhausted ? '#e25c5c' : (player.stamina < 39 ? '#e8c15a' : '#7ee2a0');
         _bb.style.width = Math.round(player.battery) + '%';
         _bb.style.background = player.battery < 15 ? '#e25c5c' : (player.battery < 35 ? '#e8c15a' : '#7ee2a0');
         _bt.textContent = Math.ceil(player.battery) + '%';
         _flashBtn.classList.toggle('on', !!player.flashlightOn); }
-      if (world.batteries && player.pos) for (const b of world.batteries) { if (b.taken) continue;
-        b.mesh.rotation.y += dt * 2; b.mesh.position.y = b.y + Math.sin(t * 2.4 + b.x) * 0.04;
-        const dx = player.pos.x - b.x, dy = player.pos.y - 1.6 - (b.y - 0.78), dz = player.pos.z - b.z;
-        if (dx * dx + dz * dz < 1.44 && Math.abs(dy) < 1.6) { b.taken = true; b.mesh.visible = false; player.addBattery(); showHint('🔋 捡到电池，手电筒满电', 2.2); Game.Audio.click(); } }
+      if (world.batteries) for (const b of world.batteries) { if (b.taken) continue;
+        b.mesh.rotation.y += dt * 2; b.mesh.position.y = b.y + Math.sin(t * 2.4 + b.x) * 0.04; } // 电池不再自动吸附：走近按互动键获取进物品栏
       world.update(t); if (frameNo % 2 === 0) world.updateDust(dt * 2, t);
       updateGuard(dt, t);
       if (world.basement.redLight) world.basement.redLight.intensity = 0.95 + Math.sin(t * 2.1) * 0.3;
@@ -1771,6 +2133,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (promptT <= 0) { promptT = 0.6; const tg = interactTarget();
         if (tg === 'unhide') showHint('✋ 按互动键：从' + hiddenSpot.label + '出来', 0.7);
         else if (tg && tg.indexOf('key:') === 0) showHint('✋ 按互动键：拾取' + world.keys.find(x => 'key:' + x.id === tg).name, 0.7);
+        else if (tg === 'battery') showHint('✋ 按互动键：获取电池（放入物品栏）', 0.7);
         else if (tg === 'principalDoor') showHint(prog.principalKey ? '✋ 按互动键：打开校长室' : '🔒 校长室锁着，需要校长室钥匙', 0.7);
         else if (tg === 'enter') showHint(prog.hatchUnlocked || prog.basementKey ? '✋ 按互动键：钻进地下室' : '🔒 井盖被铁链锁住了，需要地下室钥匙', 0.7);
         else if (tg === 'exit') showHint('✋ 按互动键：爬回地面', 0.7);
