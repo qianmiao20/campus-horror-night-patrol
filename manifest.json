@@ -1,6 +1,6 @@
 {
-  "name": "校园恐怖：夜巡",
-  "short_name": "夜巡",
+  "name": "未刊稿",
+  "short_name": "未刊稿",
   "description": "记者深夜潜入教学楼，调查学生失踪案，躲避保安追踪",
   "start_url": "./index.html",
   "scope": "./",
@@ -9,7 +9,17 @@
   "background_color": "#030204",
   "theme_color": "#030204",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
