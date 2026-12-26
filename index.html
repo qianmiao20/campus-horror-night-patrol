@@ -37,6 +37,12 @@ body.touch #touch-ui { display:block; }
 #start-overlay h1 { font-size:28px; letter-spacing:2px; }
 #start-overlay p { color:#8a939c; font-size:14px; }
 #start-overlay .hint { font-size:12px; color:#5c636b; }
+#fps { position:absolute; left:12px; top:calc(10px + env(safe-area-inset-top)); color:#9fe8b0; font-size:13px; font-family:ui-monospace,monospace; background:rgba(0,0,0,0.45); padding:3px 8px; border-radius:6px; z-index:30; pointer-events:none; }
+#btn-pause { position:absolute; right:12px; top:calc(10px + env(safe-area-inset-top)); width:44px; height:44px; z-index:30; }
+#pause-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.72); display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; z-index:55; color:#cfd6dd; }
+#pause-overlay.open { display:flex; }
+#pause-overlay h2 { font-size:24px; letter-spacing:4px; }
+.pause-btn { padding:12px 44px; font-size:16px; border:1px solid #3a434c; background:rgba(255,255,255,0.06); color:#e6ebf0; border-radius:8px; min-width:200px; }
 #btn-start { padding:14px 42px; font-size:18px; border:1px solid #3a434c; background:rgba(255,255,255,0.05); color:#e6ebf0; border-radius:8px; }
 </style>
 </head>
@@ -51,6 +57,7 @@ body.touch #touch-ui { display:block; }
       <button class="btn" id="btn-crouch">蹲下</button>
       <button class="btn act" id="btn-flashlight">🔦</button>
       <button class="btn act" id="btn-interact">✋</button>
+      <button class="btn" id="btn-jump">跳跃</button>
     </div>
   </div>
   <button class="btn" id="btn-settings">⚙</button>
@@ -67,10 +74,19 @@ body.touch #touch-ui { display:block; }
     </div>
   </div>
   <div id="start-overlay">
+    <div style="font-size:44px">🏫</div>
     <h1>校园恐怖：夜巡</h1>
-    <p>第一人称恐怖原型 · 第四阶段</p>
-    <button id="btn-start" onclick="document.getElementById('start-overlay').style.display='none'">点击进入</button>
-    <p class="hint">建议横屏 · 佩戴耳机 · iPhone 14 Pro 优化</p>
+    <p>熄灯后的教学楼，你是今晚的值日生</p>
+    <button id="btn-start" onclick="document.getElementById('start-overlay').style.display='none'">开始夜巡</button>
+    <p class="hint">左手摇杆移动 · 右手滑动视角 · 建议横屏佩戴耳机</p>
+    <p class="hint">三层教学楼 · 教室 / 办公室 / 图书室都能进</p>
+  </div>
+  <div id="fps">FPS --</div>
+  <button class="btn" id="btn-pause">⏸</button>
+  <div id="pause-overlay">
+    <h2>已暂停</h2>
+    <button class="pause-btn" id="btn-resume">继续游戏</button>
+    <button class="pause-btn" id="btn-restart">重新开始</button>
   </div>
 </div>
 
@@ -100,16 +116,17 @@ Game.Config = {
 <script>
 (function () {
   const C = Game.Config;
-  const I = { move: { x: 0, y: 0 }, sprint: false, crouch: false, lookDX: 0, lookDY: 0, interact: false, flashlight: false, isTouch: false, lookSensitivityTouch: C.look.touchSensitivity, lookSensitivityDesktop: C.look.desktopSensitivity,
+  const I = { move: { x: 0, y: 0 }, sprint: false, crouch: false, lookDX: 0, lookDY: 0, interact: false, flashlight: false, jump: false, isTouch: false, lookSensitivityTouch: C.look.touchSensitivity, lookSensitivityDesktop: C.look.desktopSensitivity,
     consumeLook() { const d = { dx: this.lookDX, dy: this.lookDY }; this.lookDX = 0; this.lookDY = 0; return d; },
     consumeInteract() { const v = this.interact; this.interact = false; return v; },
     consumeFlashlight() { const v = this.flashlight; this.flashlight = false; return v; },
+    consumeJump() { const v = this.jump; this.jump = false; return v; },
     pollDesktop() {},
     setSensitivity(v) { this.lookSensitivityTouch = v; this.lookSensitivityDesktop = v * (C.look.desktopSensitivity / C.look.touchSensitivity); try { localStorage.setItem('campus_look_sens', String(v)); } catch (e) {} }
   };
   function bindDesktop() {
     const keys = {};
-    window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyF') I.flashlight = true; if (e.code === 'KeyE') I.interact = true; });
+    window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyF') I.flashlight = true; if (e.code === 'KeyE') I.interact = true; if (e.code === 'Space') { I.jump = true; e.preventDefault(); } });
     window.addEventListener('keyup', e => keys[e.code] = false);
     let lx = 0, ly = 0, init = false;
     window.addEventListener('mousemove', e => { if (document.pointerLockElement) { I.lookDX += e.movementX || 0; I.lookDY += e.movementY || 0; return; } if (!init) { init = true; lx = e.clientX; ly = e.clientY; return; } I.lookDX += e.clientX - lx; I.lookDY += e.clientY - ly; lx = e.clientX; ly = e.clientY; });
@@ -132,6 +149,7 @@ Game.Config = {
     hold('btn-crouch', v => I.crouch = v);
     document.getElementById('btn-flashlight').addEventListener('pointerdown', e => { e.preventDefault(); I.flashlight = true; });
     document.getElementById('btn-interact').addEventListener('pointerdown', e => { e.preventDefault(); I.interact = true; });
+    document.getElementById('btn-jump').addEventListener('pointerdown', e => { e.preventDefault(); I.jump = true; });
   }
   I.init = function () { I.isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0); document.body.classList.toggle('touch', I.isTouch); try { const saved = parseFloat(localStorage.getItem('campus_look_sens')); if (!isNaN(saved)) I.setSensitivity(Math.min(C.look.max, Math.max(C.look.min, saved))); } catch (e) {} if (I.isTouch) bindTouch(); else bindDesktop(); };
   Game.Input = I;
@@ -595,6 +613,7 @@ Game.Config = {
     if (crouching) speed = C.player.crouchSpeed; else if (input.sprint && my > 0.05) { speed = C.player.sprintSpeed; sprinting = true; }
     const tx = (right.x * mx + fwd.x * my) * speed; const tz = (right.z * mx + fwd.z * my) * speed;
     vel.x = moveToward(vel.x, tx, C.player.acceleration * dt); vel.z = moveToward(vel.z, tz, C.player.acceleration * dt);
+    if (input.consumeJump() && isGrounded && !crouching) { vel.y = 4.6; isGrounded = false; }
     vel.y -= C.player.gravity * dt;
     pos.x += vel.x * dt; pos.z += vel.z * dt; pos.y += vel.y * dt;
     if (pos.y <= currentEye) { pos.y = currentEye; vel.y = 0; isGrounded = true; } else isGrounded = false;
@@ -664,10 +683,21 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     function onResize() { const vv = window.visualViewport; const w = vv ? vv.width : window.innerWidth; const h = vv ? vv.height : window.innerHeight; renderer.setSize(w, h); player.camera.aspect = w / h; player.camera.fov = (w / h) < 1 ? 85 : 70; player.camera.updateProjectionMatrix(); checkOrientation(); }
     window.addEventListener('resize', onResize); window.addEventListener('orientationchange', () => setTimeout(onResize, 150));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize); onResize();
+    let paused = false;
+    const pauseOverlay = document.getElementById('pause-overlay');
+    function setPaused(v) { paused = v; pauseOverlay.classList.toggle('open', v); }
+    document.getElementById('btn-pause').addEventListener('click', () => setPaused(true));
+    document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
+    document.getElementById('btn-restart').addEventListener('click', () => location.reload());
+    window.addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') setPaused(!paused); });
+    const fpsEl = document.getElementById('fps'); let fpsFrames = 0, fpsTime = 0;
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05); const t = clock.elapsedTime;
+      const rawDt = clock.getDelta(); const dt = Math.min(rawDt, 0.05); const t = clock.elapsedTime;
+      fpsFrames++; fpsTime += rawDt;
+      if (fpsTime >= 0.5) { fpsEl.textContent = 'FPS ' + Math.round(fpsFrames / fpsTime); fpsFrames = 0; fpsTime = 0; }
+      if (paused) { renderer.render(world.scene, player.camera); return; }
       player.update(dt, input);
       if (input.consumeInteract()) showHint('互动系统将在下一批开放', 1.6);
       world.update(t); world.updateDust(dt, t);
