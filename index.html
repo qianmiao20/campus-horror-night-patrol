@@ -696,7 +696,10 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     const player = Game.Player.create({ scene: world.scene, collidersByFloor: world.collidersByFloor, collidersAlways: world.collidersAlways, stairs: world.stairs, floorHeight: C.building.floorHeight, floors: C.building.floors });
     const hintEl = document.getElementById('hint'); let hintT = 0;
     function showHint(text, secs) { hintEl.textContent = text; hintEl.style.opacity = '1'; hintT = secs; }
-    document.getElementById('btn-start').addEventListener('click', () => { Game.Audio.unlock(); document.getElementById('start-overlay').style.display = 'none'; if (!input.isTouch && canvas.requestPointerLock) canvas.requestPointerLock(); });
+    document.getElementById('btn-start').addEventListener('click', () => { Game.Audio.unlock(); document.getElementById('start-overlay').style.display = 'none';
+      // 安卓：全屏+锁定横屏（需用户手势触发，失败不影响游戏）
+      try { const el=document.documentElement; if (el.requestFullscreen) { const p=el.requestFullscreen(); if (p&&p.then) p.then(()=>{ if (screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }).catch(()=>{}); } } catch(e){}
+      if (!input.isTouch && canvas.requestPointerLock) canvas.requestPointerLock(); });
     const settingsPanel = document.getElementById('settings-panel'), sensSlider = document.getElementById('sens-slider'), sensValue = document.getElementById('sens-value'), btnDebug = document.getElementById('btn-debug');
     const defaultSens = C.look.touchSensitivity;
     sensSlider.value = String(input.lookSensitivityTouch);
