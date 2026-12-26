@@ -59,6 +59,16 @@ body.touch #touch-ui { display:block; }
 #pause-overlay.open { display:flex; }
 #pause-overlay h2 { font-size:24px; letter-spacing:4px; }
 .pause-btn { padding:12px 44px; font-size:16px; border:1px solid #3a434c; background:rgba(255,255,255,0.06); color:#e6ebf0; border-radius:8px; min-width:200px; }
+#subtitle-overlay { position:absolute; inset:0; background:#000; z-index:70; display:none; flex-direction:column; align-items:center; justify-content:center; gap:26px; padding:0 10%; text-align:center; cursor:pointer; }
+#subtitle-overlay.open { display:flex; }
+#subtitle-text { color:#e8e0d8; font-size:19px; line-height:2; letter-spacing:2px; opacity:0; transition:opacity .7s; text-shadow:0 0 12px rgba(200,40,40,0.35); }
+#subtitle-skip { color:#6a5a5a; font-size:12px; letter-spacing:3px; }
+#wake-fade { position:absolute; inset:0; background:#000; z-index:65; opacity:0; pointer-events:none; transition:opacity 3s ease; }
+#jumpscare { position:absolute; inset:0; background:radial-gradient(ellipse at center,#3a0208 0%,#000 78%); z-index:80; display:none; flex-direction:column; align-items:center; justify-content:center; gap:20px; text-align:center; }
+#jumpscare.open { display:flex; }
+#jumpscare h2 { color:#ff3a3a; font-size:34px; letter-spacing:8px; text-shadow:0 0 24px rgba(255,0,0,0.8); }
+#jumpscare p { color:#c8a8a8; font-size:15px; letter-spacing:2px; }
+#objective { position:absolute; left:50%; top:calc(10px + env(safe-area-inset-top)); transform:translateX(-50%); color:#e8d8c8; font-size:13px; letter-spacing:2px; background:rgba(10,4,6,0.55); border:1px solid rgba(180,60,60,0.35); padding:5px 14px; border-radius:6px; z-index:30; pointer-events:none; white-space:nowrap; }
 #btn-start { padding:14px 48px; font-size:18px; letter-spacing:4px; border:1px solid rgba(200,60,60,0.6); background:rgba(60,8,12,0.45); color:#f0dede; border-radius:4px; }
 </style>
 </head>
@@ -98,12 +108,12 @@ body.touch #touch-ui { display:block; }
   </div>
   <div id="start-overlay">
     <div id="start-left">
-      <div style="font-size:13px;letter-spacing:5px;color:#a04040">熄灯之后 · 不要回头</div>
+      <div style="font-size:13px;letter-spacing:5px;color:#a04040">失踪案 · 深夜潜入调查</div>
       <h1>校园恐怖：夜巡</h1>
-      <p>熄灯后的教学楼，你是今晚的值日生<br>灯光随时会短路，手电筒别离手</p>
+      <p>三年，7 名学生在这所学校莫名失踪，校方只说「转学了」。<br>你是一名记者，今晚偷偷潜入，查清真相——<br>躲开巡逻的保安，别被他抓住。</p>
       <button id="btn-start" onclick="document.getElementById('start-overlay').style.display='none'">开始夜巡</button>
       <p class="hint">左手摇杆移动 · 右手滑动视角 · 建议横屏佩戴耳机</p>
-      <p class="hint">三层教学楼 · 教室 / 办公室 / 图书室都能进</p>
+      <p class="hint">三层教学楼 + 地下室 · 找到失踪学生的档案证据</p>
     </div>
     <div id="start-right">
       <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
@@ -133,12 +143,28 @@ body.touch #touch-ui { display:block; }
         <g stroke="#7a1420" stroke-width="3" stroke-linecap="round" opacity="0.8">
           <path d="M52 60 L86 150"/><path d="M72 52 L104 142"/><path d="M92 48 L120 134"/>
         </g>
-        <text x="200" y="392" text-anchor="middle" fill="#8a4a4a" font-size="13" letter-spacing="6">它 在 走 廊 尽 头</text>
+        <text x="200" y="392" text-anchor="middle" fill="#8a4a4a" font-size="13" letter-spacing="6">保 安 在 巡 逻</text>
       </svg>
     </div>
-    <div id="version-badge">v1.0 · 恐怖灯光版</div>
+    <div id="version-badge">v1.1 · 记者潜入版</div>
   </div>
   <div id="vignette"></div>
+  <div id="objective">🎯 潜入教学楼，调查失踪案</div>
+  <div id="wake-fade"></div>
+  <div id="subtitle-overlay"><div id="subtitle-text"></div><div id="subtitle-skip">点 击 跳 过</div></div>
+  <div id="jumpscare">
+    <svg viewBox="0 0 200 200" width="220" height="220">
+      <ellipse cx="100" cy="105" rx="62" ry="78" fill="#0a0d14"/>
+      <path d="M38 62 Q100 18 162 62 L168 78 L32 78 Z" fill="#101c33"/>
+      <rect x="28" y="74" width="144" height="10" rx="4" fill="#0a1424"/>
+      <circle cx="76" cy="108" r="7" fill="#ff2222"/><circle cx="124" cy="108" r="7" fill="#ff2222"/>
+      <path d="M68 152 Q100 138 132 152 L126 168 Q100 158 74 168 Z" fill="#1a0508"/>
+      <g stroke="#c8c8c8" stroke-width="2"><path d="M80 150 L84 162"/><path d="M96 146 L98 160"/><path d="M112 146 L110 160"/><path d="M124 150 L120 162"/></g>
+    </svg>
+    <h2 id="jumpscare-title">被保安抓住了</h2>
+    <p id="jumpscare-text">「记者？你今晚……就别走了。」</p>
+    <button class="pause-btn" id="btn-jumpscare-restart">重新开始</button>
+  </div>
   <div id="fps">FPS --</div>
   <div id="battery-hud">🔋<div id="battery-wrap"><div id="battery-bar"></div></div><span id="battery-text">100%</span></div>
   <div id="stamina-wrap"><div id="stamina-bar"></div></div>
@@ -178,6 +204,8 @@ Game.Config = {
   A.unlock = function () { const ctx = ensure(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume(); if (A._ambient) return; const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4); src.loop = true; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 110; lp.Q.value = 0.6; const g = ctx.createGain(); g.gain.value = 0.05; src.connect(lp); lp.connect(g); g.connect(A.master); src.start(); const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07; const lg = ctx.createGain(); lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain); lfo.start(); A._ambient = true; };
   A.footstep = function (power) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.12); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 200 + power * 220; bp.Q.value = 0.8; const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2 + power * 0.3, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13); src.connect(bp); bp.connect(g); g.connect(A.master); src.start(t); src.stop(t + 0.15); };
   A.click = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 820; const g = ctx.createGain(); g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); o.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.06); };
+  A.heartbeat = function (power) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(58, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.16); const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25 + power * 0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.22); };
+  A.sting = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; [110, 116.5, 220, 466].forEach(f => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 2, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.5); const g = ctx.createGain(); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); o.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.95); }); const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.6); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.3, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); src.connect(hp); hp.connect(g2); g2.connect(A.master); src.start(t); };
   Game.Audio = A;
 })();
 </script>
@@ -238,6 +266,7 @@ Game.Config = {
   let scene = null, curFloor = 0, curY = 0;
   const collidersByFloor = []; for (let i = 0; i < FLOORS; i++) collidersByFloor.push([]);
   const collidersAlways = [];
+  const collidersBasement = [];
   const stairs = [];
   let flicker = null, dustGeo = null, dustCount = 0, dustSpeed = null;
 
@@ -315,7 +344,7 @@ Game.Config = {
   function addCollider(w, d, x, z, where) { const box = { minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 }; if (where === 'always') collidersAlways.push(box); else collidersByFloor[curFloor].push(box); }
   function childBox(parent, w, h, d, x, y, z, mat, cast) { const m = new THREE.Mesh(boxGeo(w, h, d), mat); m.position.set(x, y, z); m.castShadow = !!cast; parent.add(m); return m; }
   function addPipeZ(r, len, x, y, zMid) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), M.pipe); m.rotation.x = Math.PI / 2; m.position.set(x, y, zMid); scene.add(m); }
-  function addSign(x, y, z, text, dir) { const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.42), new THREE.MeshBasicMaterial({ map: makeTextTexture(text, '#1c2126', '#d8dde2', '#4a525a') })); plane.position.set(x, y, z); plane.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(plane); }
+  function addSign(x, y, z, text, dir) { const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.42), new THREE.MeshBasicMaterial({ map: makeTextTexture(text, '#1c2126', '#d8dde2', '#4a525a'), side: THREE.DoubleSide })); plane.position.set(x, y, z); plane.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(plane); }
 
   function wallZ(x, faceX, dir, z0, z1, opens, upperMat, wainMat) {
     const lo = Math.min(z0, z1), hi = Math.max(z0, z1);
@@ -642,6 +671,110 @@ Game.Config = {
       const top = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.03, 8), battTopMat); top.position.y = 0.095; g.add(top);
       g.position.set(sp[0], f * FLOOR_H + 0.78, sp[1]); g.rotation.z = Math.PI / 2; scene.add(g);
       S.batteries.push({ mesh: g, x: sp[0], y: f * FLOOR_H + 0.78, z: sp[1], taken: false }); });
+
+    // ===== 地下室入口（南侧空地 x=4,z=16）+ 地下室本体 y=-3.4, x[-6,6] z[12,24] =====
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x2c3138, roughness: 0.45, metalness: 0.85 });
+    const glowRedMat = new THREE.MeshBasicMaterial({ color: 0xff3020 });
+    addBox(1.7, 0.12, 1.7, 4, 0.02, 16, ironMat, {});
+    addBox(1.9, 0.1, 0.18, 4, 0.05, 15.05, M.frame, {}); addBox(1.9, 0.1, 0.18, 4, 0.05, 16.95, M.frame, {});
+    addBox(0.18, 0.1, 1.9, 3.05, 0.05, 16, M.frame, {}); addBox(0.18, 0.1, 1.9, 4.95, 0.05, 16, M.frame, {});
+    const hatchDoor = addBox(1.5, 0.08, 1.5, 4, 0.35, 14.9, ironMat, {}); hatchDoor.rotation.x = -0.85;
+    addBox(1.5, 0.05, 0.12, 4, 0.1, 16.72, glowRedMat, {});
+    const hatchLight = new THREE.PointLight(0xff4030, 0.8, 6, 1); hatchLight.position.set(4, 0.7, 16); hatchLight.userData.keep = true; scene.add(hatchLight);
+    addSign(4, 1.15, 17.6, '配电重地', 0);
+
+    const BY = -FLOOR_H;
+    const concreteMat = new THREE.MeshStandardMaterial({ map: terrazzoTex, color: 0x6a6d6a, roughness: 0.95 });
+    const concreteDark = new THREE.MeshStandardMaterial({ map: wallWhiteTex, color: 0x555a55, roughness: 0.98 });
+    function bBox(w, h, d, x, y, z, mat, collider) {
+      const m = addBox(w, h, d, x, y, z, mat, {});
+      if (collider) collidersBasement.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+      return m;
+    }
+    bBox(12.4, 0.2, 12.4, 0, BY - 0.1, 18, concreteMat, false);              // 地面
+    bBox(12.4, 0.2, 12.4, 0, BY + 3.3, 18, concreteDark, false);            // 天花板
+    bBox(12.4, 3.4, 0.3, 0, BY + 1.7, 11.9, concreteDark, true);            // 北墙
+    bBox(12.4, 3.4, 0.3, 0, BY + 1.7, 24.1, concreteDark, true);            // 南墙
+    bBox(0.3, 3.4, 12.4, -6.1, BY + 1.7, 18, concreteDark, true);           // 西墙
+    bBox(0.3, 3.4, 12.4, 6.1, BY + 1.7, 18, concreteDark, true);            // 东墙
+    for (const px of [-3, 3]) for (const pz of [15.5, 20.5]) bBox(0.55, 3.4, 0.55, px, BY + 1.7, pz, concreteMat, true); // 柱子
+    // 返回地面的铁梯（东北角，互动点在梯下）
+    for (let i = 0; i < 7; i++) bBox(1.1, 0.09, 0.34, 4, BY + 0.35 + i * 0.42, 13.9 - i * 0.3, ironMat, false);
+    bBox(0.06, 3.2, 0.06, 3.45, BY + 1.6, 13.2, M.frame, false); bBox(0.06, 3.2, 0.06, 4.55, BY + 1.6, 13.2, M.frame, false);
+    addBox(1.5, 0.06, 0.12, 4, BY + 3.05, 12.35, glowRedMat, {});
+    // 旧课桌椅堆（西南角）
+    for (let i = 0; i < 4; i++) { bBox(0.65, 0.06, 0.45, -4.6 + (i % 2) * 0.8, BY + 0.45 + Math.floor(i / 2) * 0.5, 22.6, M.woodDesk, i < 2); bBox(0.4, 0.5, 0.05, -4.6 + (i % 2) * 0.8, BY + 0.7 + Math.floor(i / 2) * 0.5, 22.35, M.chair, false); }
+    bBox(1.8, 0.5, 1.0, -4.2, BY + 0.25, 22.6, M.woodDesk, true);
+    // 铁柜排（东墙）
+    for (let i = 0; i < 4; i++) { bBox(0.55, 1.9, 1.0, 5.6, BY + 0.95, 17.5 + i * 1.15, M.locker, true); bBox(0.04, 0.3, 0.05, 5.3, BY + 1.0, 17.5 + i * 1.15, M.frame, false); }
+    // 失踪学生照片墙（南墙）
+    const photoTex = makeTexture(512, (ctx, sz) => {
+      ctx.fillStyle = '#23201c'; ctx.fillRect(0, 0, sz, sz);
+      ctx.fillStyle = '#c8b898'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('失 踪 学 生', 256, 48); ctx.textAlign = 'left';
+      const names = ['张小雨 14岁', '李子航 15岁', '王思琪 14岁', '刘一诺 15岁', '陈浩然 14岁', '赵欣怡 15岁', '周子墨 14岁'];
+      names.forEach((n, i) => { const x = 36 + (i % 4) * 118, y = 78 + Math.floor(i / 4) * 190;
+        ctx.fillStyle = '#d8d2c4'; ctx.fillRect(x, y, 92, 128);
+        ctx.fillStyle = '#8a929c'; ctx.fillRect(x + 8, y + 8, 76, 82);
+        ctx.fillStyle = '#2a2e36'; ctx.beginPath(); ctx.arc(x + 46, y + 42, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x + 46, y + 88, 24, 15, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#3a3630'; ctx.font = '15px sans-serif'; ctx.fillText(n, x + 4, y + 112);
+        ctx.strokeStyle = 'rgba(190,30,30,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 6, y + 6); ctx.lineTo(x + 86, y + 122); ctx.stroke(); });
+      ctx.strokeStyle = 'rgba(200,40,40,0.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(82, 140); ctx.lineTo(318, 140); ctx.lineTo(200, 330); ctx.lineTo(436, 330); ctx.stroke();
+      noise(ctx, sz, 600, 0.07);
+    });
+    const photoWall = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.3), new THREE.MeshStandardMaterial({ map: photoTex, roughness: 0.9 }));
+    photoWall.position.set(0.6, BY + 1.75, 23.9); photoWall.rotation.y = Math.PI; scene.add(photoWall);
+    // 档案桌 + 发光档案袋（秘密）
+    bBox(1.7, 0.07, 0.85, -3.5, BY + 0.74, 21.5, M.woodDesk, true);
+    bBox(0.07, 0.72, 0.07, -4.25, BY + 0.36, 21.15, M.metal, false); bBox(0.07, 0.72, 0.07, -2.75, BY + 0.36, 21.15, M.metal, false);
+    bBox(0.07, 0.72, 0.07, -4.25, BY + 0.36, 21.85, M.metal, false); bBox(0.07, 0.72, 0.07, -2.75, BY + 0.36, 21.85, M.metal, false);
+    const folderMat = new THREE.MeshStandardMaterial({ color: 0xb89a5a, emissive: 0x7a5a18, emissiveIntensity: 0.85, roughness: 0.7 });
+    const folder = bBox(0.42, 0.05, 0.3, -3.5, BY + 0.8, 21.5, folderMat, false); folder.rotation.y = 0.35;
+    bBox(0.3, 0.04, 0.22, -3.95, BY + 0.79, 21.35, M.poster, false);
+    // 地下室灯光：单盏红光 + 微弱冷光
+    const baseRed = new THREE.PointLight(0xff2818, 1.1, 13, 1); baseRed.position.set(0, BY + 2.9, 18); baseRed.userData.keep = true; scene.add(baseRed);
+    const baseCold = new THREE.PointLight(0x9fb4c8, 0.5, 9, 1); baseCold.position.set(-3.5, BY + 2.6, 21); baseCold.userData.keep = true; scene.add(baseCold);
+    bBox(0.5, 0.07, 0.22, 0, BY + 3.12, 18, glowRedMat, false);
+    S.basement = { entrance: { x: 4, z: 16 }, exit: { x: 4, z: 13.6 }, archive: { x: -3.5, z: 21.5 }, folder, redLight: baseRed, colliders: collidersBasement };
+
+    // ===== 保安怪模型（深蓝制服+帽子+手电，面朝 +Z）=====
+    const guard = new THREE.Group();
+    const uniformMat = new THREE.MeshStandardMaterial({ color: 0x14264a, roughness: 0.85 });
+    const uniformDark = new THREE.MeshStandardMaterial({ color: 0x0c1830, roughness: 0.9 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0x8a7460, roughness: 0.95 });
+    const legL = new THREE.Group(); legL.position.set(-0.13, 0.92, 0); guard.add(legL);
+    const legR = new THREE.Group(); legR.position.set(0.13, 0.92, 0); guard.add(legR);
+    childBox(legL, 0.17, 0.88, 0.2, 0, -0.44, 0, uniformDark, true);
+    childBox(legR, 0.17, 0.88, 0.2, 0, -0.44, 0, uniformDark, true);
+    childBox(legL, 0.18, 0.09, 0.3, 0, -0.88, 0.05, M.base, false);
+    childBox(legR, 0.18, 0.09, 0.3, 0, -0.88, 0.05, M.base, false);
+    childBox(guard, 0.52, 0.72, 0.3, 0, 1.28, 0, uniformMat, true);                    // 躯干
+    childBox(guard, 0.54, 0.1, 0.32, 0, 0.96, 0, M.base, false);                      // 腰带
+    childBox(guard, 0.16, 0.12, 0.03, -0.15, 1.45, 0.16, M.frame, false);             // 胸牌
+    childBox(guard, 0.3, 0.34, 0.3, 0, 1.82, 0, skinMat, true);                       // 头
+    childBox(guard, 0.34, 0.14, 0.34, 0, 2.03, 0, uniformMat, false);                 // 帽子
+    childBox(guard, 0.36, 0.04, 0.22, 0, 1.97, 0.24, uniformDark, false);             // 帽檐
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2222 });
+    childBox(guard, 0.045, 0.045, 0.02, -0.08, 1.86, 0.16, eyeMat, false);
+    childBox(guard, 0.045, 0.045, 0.02, 0.08, 1.86, 0.16, eyeMat, false);
+    childBox(guard, 0.16, 0.05, 0.02, 0, 1.7, 0.16, M.base, false);                   // 嘴部阴影
+    const armL = new THREE.Group(); armL.position.set(-0.33, 1.56, 0); guard.add(armL);
+    const armR = new THREE.Group(); armR.position.set(0.33, 1.56, 0); guard.add(armR);
+    childBox(armL, 0.14, 0.68, 0.16, 0, -0.32, 0, uniformMat, true);
+    childBox(armR, 0.14, 0.68, 0.16, 0, -0.32, 0, uniformMat, true);
+    armR.rotation.x = -1.25;                                                          // 右臂前举手电
+    const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.18, 8), M.metal);
+    torch.position.set(0, -0.66, 0.1); torch.rotation.x = Math.PI / 2; armR.add(torch);
+    const guardSpot = new THREE.SpotLight(0xfff0d0, 2.6, 16, 0.42, 0.6, 1);
+    guardSpot.position.set(0.33, 1.45, 0.35); guard.add(guardSpot);
+    guardSpot.target.position.set(0.33, 1.0, 8); guard.add(guardSpot.target);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 6.5, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffeec0, transparent: true, opacity: 0.055, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    cone.position.set(0.33, 1.32, 3.6); cone.rotation.x = -Math.PI / 2 - 0.06; guard.add(cone);
+    guard.position.set(0, 0, 6); scene.add(guard);
+    S.guard = { mesh: guard, legL, legR, armL, armR, spot: guardSpot };
+
     S.pointLights = [stairLight, l1, flicker, l2, l3, l4]; S.pointLights.forEach(l => l.userData.base = l.intensity); S.scene = scene; S.collidersByFloor = collidersByFloor; S.collidersAlways = collidersAlways; S.stairs = stairs;
     return S;
   };
@@ -674,12 +807,13 @@ Game.Config = {
   let bobT = 0, bob = 0, stepTimer = 0, isGrounded = true, sprinting = false, crouching = false;
   let stamina = 100, exhausted = false, staminaDelay = 0;
   let battery = 100; P.battery = 100; P.flashlightOn = false;
-  let currentFY = 0, FLOOR_H, FLOORS, stairs = [], colByFloor = [], colAlways = [];
+  let currentFY = 0, FLOOR_H, FLOORS, stairs = [], colByFloor = [], colAlways = [], colBasement = [];
+  P.inBasement = false; P.sprinting = false; P.crouching = false;
   P.floorIndex = 0;
   function makeFlashlightCookie() { const c = document.createElement('canvas'); c.width = c.height = 256; const ctx = c.getContext('2d'); const g = ctx.createRadialGradient(128, 128, 16, 128, 128, 120); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.5, 'rgba(255,255,255,0.7)'); g.addColorStop(0.78, 'rgba(255,255,255,0.25)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256); for (let i = 0; i < 40; i++) { ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.05) + ')'; ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 256, 5 + Math.random() * 40, 0, Math.PI * 2); ctx.fill(); } return new THREE.CanvasTexture(c); }
   P.create = function (o) {
-    colByFloor = o.collidersByFloor; colAlways = o.collidersAlways; stairs = o.stairs; FLOOR_H = o.floorHeight; FLOORS = o.floors;
-    yaw = new THREE.Object3D(); currentEye = C.player.eyeHeight; yaw.position.set(0, currentEye, 0); o.scene.add(yaw);
+    colByFloor = o.collidersByFloor; colAlways = o.collidersAlways; colBasement = o.collidersBasement || []; stairs = o.stairs; FLOOR_H = o.floorHeight; FLOORS = o.floors;
+    yaw = new THREE.Object3D(); currentEye = C.player.eyeHeight; yaw.position.set(-2.6, currentEye, -14.0); yaw.rotation.y = -Math.PI / 2; o.scene.add(yaw);
     camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 80); yaw.add(camera); P.camera = camera;
     const spot = new THREE.SpotLight(C.lighting.flashlight.color, C.lighting.flashlight.intensity, C.lighting.flashlight.distance, C.lighting.flashlight.angle, C.lighting.flashlight.penumbra, 1);
     spot.position.set(0.18, -0.12, 0.05); spot.target.position.set(0, 0, -1); spot.map = makeFlashlightCookie();
@@ -687,6 +821,13 @@ Game.Config = {
     if (C.quality.shadows) { spot.castShadow = true; spot.shadow.mapSize.set(C.quality.shadowMapSize, C.quality.shadowMapSize); spot.shadow.camera.near = 0.1; spot.shadow.camera.far = 22; spot.shadow.bias = -0.0006; }
     P.spot = spot; spot.visible = false; pos = yaw.position; P.pos = pos; vel = new THREE.Vector3();
     return P;
+  };
+  P.teleport = function (x, floorY, z, yawAngle, basement) {
+    P.inBasement = !!basement; currentFY = floorY;
+    currentEye = floorY + C.player.eyeHeight;
+    pos.set(x, currentEye, z); vel.set(0, 0, 0);
+    if (yawAngle != null) yaw.rotation.y = yawAngle;
+    pitch = 0;
   };
   function moveToward(a, b, maxDelta) { if (b > a) return Math.min(b, a + maxDelta); return Math.max(b, a - maxDelta); }
   function resolveBox(p, r, b) {
@@ -706,18 +847,19 @@ Game.Config = {
     pitch -= look.dy * ls * inv; pitch = Math.max(-1.45, Math.min(1.45, pitch)); camera.rotation.x = pitch;
 
     let targetFY = currentFY, onStair = false;
-    for (const st of stairs) {
+    if (P.inBasement) { targetFY = -FLOOR_H; }
+    else for (const st of stairs) {
       if (pos.x >= st.x0 && pos.x <= st.x1 && pos.z >= Math.min(st.z0, st.z1) && pos.z <= Math.max(st.z0, st.z1)) {
         const prog = (pos.z - st.z0) / (st.z1 - st.z0);
         const fy = st.y0 + (st.y1 - st.y0) * prog;
         if (currentFY >= Math.min(st.y0, st.y1) - 0.4 && currentFY <= Math.max(st.y0, st.y1) + 0.4) { targetFY = fy; onStair = true; break; }
       }
     }
-    if (!onStair) targetFY = Math.max(0, Math.min((FLOORS - 1) * FLOOR_H, Math.round(currentFY / FLOOR_H) * FLOOR_H));
+    if (!onStair && !P.inBasement) targetFY = Math.max(0, Math.min((FLOORS - 1) * FLOOR_H, Math.round(currentFY / FLOOR_H) * FLOOR_H));
     currentFY += (targetFY - currentFY) * Math.min(1, 12 * dt);
     if (!onStair && Math.abs(currentFY - targetFY) < 0.02) currentFY = targetFY;
-    const floorIdx = Math.max(0, Math.min(FLOORS - 1, Math.round(currentFY / FLOOR_H)));
-    P.floorIndex = floorIdx;
+    const floorIdx = P.inBasement ? -1 : Math.max(0, Math.min(FLOORS - 1, Math.round(currentFY / FLOOR_H)));
+    P.floorIndex = floorIdx; P.floorY = currentFY;
 
     crouching = input.crouch;
     const targetEye = currentFY + (crouching ? C.player.crouchEyeHeight : C.player.eyeHeight);
@@ -740,7 +882,8 @@ Game.Config = {
     if (pos.y <= currentEye) { pos.y = currentEye; vel.y = 0; isGrounded = true; } else isGrounded = false;
 
     resolve(pos, C.player.radius, colAlways);
-    resolve(pos, C.player.radius, colByFloor[floorIdx] || []);
+    resolve(pos, C.player.radius, P.inBasement ? colBasement : (colByFloor[floorIdx] || []));
+    P.sprinting = sprinting; P.crouching = crouching;
 
     const planar = Math.hypot(vel.x, vel.z);
     if (isGrounded && planar > 0.5) { bobT += dt * (planar / C.player.walkSpeed) * 9; bob = Math.sin(bobT) * 0.018 * Math.min(1, planar / C.player.walkSpeed); } else bob *= 0.9;
@@ -773,10 +916,41 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     renderer.setPixelRatio(C.quality.pixelRatio); renderer.setSize(window.innerWidth, window.innerHeight); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25; renderer.shadowMap.autoUpdate = false;
     if (C.quality.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
     const world = Game.Scene.build(); const input = Game.Input; input.init();
-    const player = Game.Player.create({ scene: world.scene, collidersByFloor: world.collidersByFloor, collidersAlways: world.collidersAlways, stairs: world.stairs, floorHeight: C.building.floorHeight, floors: C.building.floors });
+    const player = Game.Player.create({ scene: world.scene, collidersByFloor: world.collidersByFloor, collidersAlways: world.collidersAlways, collidersBasement: world.basement.colliders, stairs: world.stairs, floorHeight: C.building.floorHeight, floors: C.building.floors });
     const hintEl = document.getElementById('hint'); let hintT = 0;
     function showHint(text, secs) { hintEl.textContent = text; hintEl.style.opacity = '1'; hintT = secs; }
+    const objectiveEl = document.getElementById('objective');
+    function setObjective(text) { objectiveEl.textContent = '🎯 ' + text; }
+    let started = false, storyMode = false, caught = false, secretFound = false, won = false;
+    const subOverlay = document.getElementById('subtitle-overlay'), subText = document.getElementById('subtitle-text');
+    let subTimer = null;
+    function showSubtitles(lines, done) {
+      storyMode = true; subOverlay.classList.add('open');
+      let i = 0;
+      function finish() { if (subTimer) clearTimeout(subTimer); subOverlay.classList.remove('open'); storyMode = false; subOverlay.onclick = null; if (done) done(); }
+      function next() {
+        if (i >= lines.length) { finish(); return; }
+        subText.style.opacity = '0';
+        setTimeout(() => { subText.textContent = lines[i++]; subText.style.opacity = '1'; }, 350);
+        subTimer = setTimeout(next, 3000);
+      }
+      subOverlay.onclick = finish;
+      next();
+    }
     document.getElementById('btn-start').addEventListener('click', () => { Game.Audio.unlock(); document.getElementById('start-overlay').style.display = 'none';
+      showSubtitles([
+        '三年里，这所学校有 7 名学生莫名失踪。',
+        '校方的说法只有一句：「他们转学了。」家长闹过，媒体问过，最后都不了了之。',
+        '你是一名记者。今晚，你翻墙潜入这所学校，要查清失踪案的真相。',
+        '教学楼里只有一个保安在巡逻。他抓到过两个想进来的人——之后，再没人见过他们。',
+        '别被他发现。找到证据，活着出去。'
+      ], () => {
+        started = true;
+        const fade = document.getElementById('wake-fade');
+        fade.style.transition = 'none'; fade.style.opacity = '1';
+        requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = 'opacity 3s ease'; fade.style.opacity = '0'; }));
+        setTimeout(() => showHint('你在女卫生间里醒来……头好痛。先出去看看', 4), 1800);
+      });
       // 安卓：全屏+锁定横屏（需用户手势触发，失败不影响游戏）
       try { const el=document.documentElement; if (el.requestFullscreen) { const p=el.requestFullscreen(); if (p&&p.then) p.then(()=>{ if (screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }).catch(()=>{}); } } catch(e){}
       if (!input.isTouch && canvas.requestPointerLock) canvas.requestPointerLock(); });
@@ -847,13 +1021,147 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (player.spot) { player.spot.castShadow = cfg.shadows; if (cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
       world.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
       let lightIdx = 0;
-      world.scene.traverse(o => { if (o.isPointLight) { o.visible = (q !== 'low') || (lightIdx < 2); lightIdx++; } });
+      world.scene.traverse(o => { if (o.isPointLight) { o.visible = o.userData.keep || (q !== 'low') || (lightIdx < 2); lightIdx++; } });
       document.querySelectorAll('.quality-btn').forEach(b => { b.style.borderColor = b.dataset.q === q ? '#7ee2a0' : '#3a434c'; b.style.color = b.dataset.q === q ? '#7ee2a0' : '#e6ebf0'; });
       const hint = document.getElementById('quality-hint'); if (hint) hint.textContent = cfg.label;
       try { localStorage.setItem('campus_quality', q); } catch (e) {}
     }
     document.querySelectorAll('.quality-btn').forEach(b => b.addEventListener('click', () => applyQuality(b.dataset.q)));
     applyQuality(currentQuality);
+
+    // ===== 保安怪 AI（Granny 式巡逻/追击）=====
+    const FH = C.building.floorHeight;
+    const guardWaypoints = [
+      [0, 0, 6], [0, 0, -10], [0, 0, -22], [-0.95, 0, -24.8], [-0.95, FH / 2, -31.2], [0.95, FH / 2, -31.2], [0.95, FH, -24.8],
+      [0, FH, -14], [0, FH, 2], [0, FH, -14], [0, FH, -22], [-0.95, FH, -24.8], [-0.95, FH * 1.5, -31.2], [0.95, FH * 1.5, -31.2], [0.95, FH * 2, -24.8],
+      [0, FH * 2, -10], [0, FH * 2, 2]
+    ];
+    const guard = world.guard;
+    const G = { x: 0, y: 0, z: 6, wp: 1, dir: 1, state: 'patrol', loseT: 0, walkT: 0, stepT: 0, heartT: 0, chaseHinted: false };
+    function regionOf(x, z) {
+      if (z > 4) return 'hall';
+      if (z < -24) return 'stair';
+      if (Math.abs(x) < 1.7) return 'corridor';
+      const seg = z > -4 ? 0 : (z > -12 ? 1 : (z > -18 ? 2 : 3));
+      return (x < 0 ? 'W' : 'E') + seg;
+    }
+    function guardMoveToward(tx, ty, tz, speed, dt) {
+      const dx = tx - G.x, dz = tz - G.z, dist = Math.hypot(dx, dz);
+      if (dist > 0.05) {
+        const step = Math.min(dist, speed * dt);
+        G.x += dx / dist * step; G.z += dz / dist * step;
+        const targetYaw = Math.atan2(dx, dz);
+        let dy = targetYaw - guard.mesh.rotation.y;
+        while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+        guard.mesh.rotation.y += dy * Math.min(1, 8 * dt);
+      }
+      G.y += (ty - G.y) * Math.min(1, 3.5 * dt);
+      return dist;
+    }
+    function updateGuard(dt, t) {
+      if (caught || won) return;
+      const p = player.pos;
+      const playerFloorY = player.inBasement ? -FH : (player.floorY || 0);
+      const dx = p.x - G.x, dz = p.z - G.z;
+      const dist = Math.hypot(dx, dz);
+      const sameFloor = !player.inBasement && Math.abs(G.y - playerFloorY) < 1.8;
+      let seen = false;
+      if (sameFloor) {
+        const gr = regionOf(G.x, G.z), pr = regionOf(p.x, p.z);
+        const openArea = r => r === 'corridor' || r === 'hall' || r === 'stair';
+        const sameRegion = gr === pr || (openArea(gr) && openArea(pr)) || dist < 3.2;
+        if (dist < 9 && sameRegion && !(player.crouching && dist > 4)) seen = true;
+        if (player.sprinting && dist < 12) seen = true;
+        if (player.flashlightOn && dist < 7 && sameRegion) seen = true;
+      }
+      let speed = 0;
+      if (seen) {
+        if (G.state !== 'chase') { showHint('⚠️ 保安发现你了！跑！', 2.5); Game.Audio.sting(); }
+        G.state = 'chase'; G.loseT = 0;
+      } else if (G.state === 'chase') {
+        G.loseT += dt;
+        if (G.loseT > 5) { G.state = 'patrol'; showHint('保安跟丢了……', 2);
+          let best = 0, bd = 1e9;
+          guardWaypoints.forEach((w, i) => { const d = Math.hypot(w[0] - G.x, w[2] - G.z) + Math.abs(w[1] - G.y) * 4; if (d < bd) { bd = d; best = i; } });
+          G.wp = best;
+        }
+      }
+      if (G.state === 'chase' && !player.inBasement) {
+        speed = 4.2;
+        if (Math.abs(G.y - playerFloorY) > 1.8 && G.z > -22) guardMoveToward(0, G.y, -22, speed, dt); // 先去楼梯间上/下楼
+        else if (Math.abs(p.x) > 1.7 && Math.abs(G.x) < 1.7 && p.z < 4 && p.z > -24) {
+          const doorZ = [2.3, -5.8, -14.0, -20.0].reduce((a, b) => Math.abs(b - p.z) < Math.abs(a - p.z) ? b : a);
+          if (Math.abs(G.z - doorZ) > 0.6) guardMoveToward(0, playerFloorY, doorZ, speed, dt);
+          else guardMoveToward(p.x, playerFloorY, p.z, speed, dt);
+        }
+        else guardMoveToward(p.x, playerFloorY, p.z, speed, dt);
+        if (sameFloor && dist < 0.9) { onCaught(); return; }
+      } else {
+        speed = 1.6;
+        const w = guardWaypoints[G.wp];
+        if (guardMoveToward(w[0], w[1], w[2], speed, dt) < 0.45 && Math.abs(G.y - w[1]) < 0.5) {
+          G.wp += G.dir;
+          if (G.wp >= guardWaypoints.length - 1) { G.wp = guardWaypoints.length - 1; G.dir = -1; }
+          if (G.wp <= 0) { G.wp = 0; G.dir = 1; }
+        }
+      }
+      // 行走动画 + 脚步/心跳
+      G.walkT += dt * speed * 2.6;
+      const swing = Math.sin(G.walkT) * (speed > 3 ? 0.75 : 0.5);
+      guard.legL.rotation.x = swing; guard.legR.rotation.x = -swing;
+      guard.armL.rotation.x = -swing * 0.8;
+      guard.armR.rotation.x = -1.25 + Math.sin(G.walkT * 0.5) * 0.06;
+      guard.mesh.position.set(G.x, G.y + Math.abs(Math.sin(G.walkT)) * 0.04, G.z);
+      G.stepT -= dt;
+      if (G.stepT <= 0 && dist < 18 && !player.inBasement) { Game.Audio.footstep(Math.max(0.15, 1 - dist / 18)); G.stepT = speed > 3 ? 0.34 : 0.55; }
+      if (G.state === 'chase' || (sameFloor && dist < 7)) {
+        G.heartT -= dt;
+        if (G.heartT <= 0) { Game.Audio.heartbeat(Math.max(0.2, 1 - dist / 12)); G.heartT = G.state === 'chase' ? 0.55 : 0.85; }
+      }
+    }
+    function onCaught() {
+      caught = true; Game.Audio.sting();
+      document.getElementById('jumpscare').classList.add('open');
+      if (document.exitPointerLock) document.exitPointerLock();
+    }
+    document.getElementById('btn-jumpscare-restart').addEventListener('click', () => location.reload());
+
+    // ===== 互动：地下室入口/出口/档案 =====
+    function nearPoint(pt, r) { const p = player.pos; return Math.hypot(p.x - pt.x, p.z - pt.z) < r; }
+    let promptT = 0;
+    function interactTarget() {
+      const B = world.basement;
+      if (!player.inBasement && player.floorIndex === 0 && nearPoint(B.entrance, 2.1)) return 'enter';
+      if (player.inBasement && nearPoint(B.exit, 2.0)) return 'exit';
+      if (player.inBasement && !secretFound && nearPoint(B.archive, 2.2)) return 'archive';
+      return null;
+    }
+    function doInteract() {
+      const target = interactTarget();
+      if (target === 'enter') {
+        player.teleport(4, -FH, 13.6, Math.PI, true);
+        showHint('你钻进了地下室……这里有股铁锈和消毒水的味道', 3.5);
+        setObjective('在地下室找到失踪学生的档案');
+        Game.Audio.click();
+      } else if (target === 'exit') {
+        player.teleport(4, 0, 17.8, Math.PI, false);
+        showHint(secretFound ? '带着证据，离开学校！别被保安抓住' : '回到地面了', 3);
+        if (secretFound) setObjective('带着档案逃出学校（往南跑）');
+        Game.Audio.click();
+      } else if (target === 'archive') {
+        secretFound = true;
+        world.basement.folder.visible = false;
+        showSubtitles([
+          '档案袋里是 7 名失踪学生的学籍卡，最后一页盖着校长的私章。',
+          '「地下补习班」——学校把成绩最差的学生关在地下室，整夜刷题，对外只说转学。',
+          '最后一张纸上只有一行字：「第 8 个，记者。今晚。」',
+          '他早就知道你会来。跑！'
+        ], () => { setObjective('带着档案逃出学校（往南跑）'); showHint('拿到证据了！从铁梯上去，往南逃出学校', 4); });
+      } else {
+        showHint('附近没有可互动的东西', 1.4);
+      }
+    }
+
     const clock = new THREE.Clock(); let frameNo = 0;
     function animate() {
       requestAnimationFrame(animate);
@@ -865,12 +1173,12 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         if (fps < 42 && cur > 0.75) { renderer.setPixelRatio(Math.max(0.75, cur - 0.25)); renderer.setSize(window.innerWidth, window.innerHeight); }
         else if (fps > 85 && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.25)); renderer.setSize(window.innerWidth, window.innerHeight); } }
       frameNo++; renderer.shadowMap.needsUpdate = (frameNo % 2 === 0);
-      if (paused) { renderer.render(world.scene, player.camera); return; }
+      if (paused || !started || storyMode || caught) { renderer.render(world.scene, player.camera); return; }
       const sb = document.getElementById('stamina-bar');
       sb.style.width = (player.stamina == null ? 100 : player.stamina) + '%';
       sb.style.background = player.exhausted ? '#e25c5c' : (player.stamina < 30 ? '#e8c15a' : '#7ee2a0');
       player.update(dt, input);
-      if (input.consumeInteract()) showHint('互动系统将在下一批开放', 1.6);
+      if (input.consumeInteract()) doInteract();
       player.onBatteryDead = () => showHint('🔋 手电筒没电了，去教室找电池', 3);
       const bb = document.getElementById('battery-bar'), bt = document.getElementById('battery-text');
       bb.style.width = player.battery + '%'; bb.style.background = player.battery < 15 ? '#e25c5c' : (player.battery < 35 ? '#e8c15a' : '#7ee2a0');
@@ -880,6 +1188,20 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         const dx = player.pos.x - b.x, dy = player.pos.y - 1.6 - (b.y - 0.78), dz = player.pos.z - b.z;
         if (dx * dx + dz * dz < 1.44 && Math.abs(dy) < 1.6) { b.taken = true; b.mesh.visible = false; player.addBattery(); showHint('🔋 捡到电池，手电筒满电', 2.2); Game.Audio.click(); } }
       world.onBlackout = () => showHint('⚡ 灯光短路了…打开手电筒', 3); world.onPowerBack = () => showHint('灯光恢复了', 1.6); world.update(t); world.updateDust(dt, t);
+      updateGuard(dt, t);
+      if (world.basement.redLight) world.basement.redLight.intensity = 0.95 + Math.sin(t * 2.1) * 0.3;
+      promptT -= dt;
+      if (promptT <= 0) { promptT = 0.6; const tg = interactTarget();
+        if (tg === 'enter') showHint('✋ 按互动键：钻进地下室', 0.7);
+        else if (tg === 'exit') showHint('✋ 按互动键：爬回地面', 0.7);
+        else if (tg === 'archive') showHint('✋ 按互动键：翻看档案袋', 0.7); }
+      if (secretFound && !won && !player.inBasement && player.pos.z > 24) {
+        won = true; Game.Audio.sting();
+        document.getElementById('jumpscare-title').textContent = '你逃出来了';
+        document.getElementById('jumpscare-text').textContent = '天亮前，档案照片传遍全网。这所学校的秘密，藏不住了。';
+        document.getElementById('jumpscare').classList.add('open');
+        if (document.exitPointerLock) document.exitPointerLock();
+      }
       refreshDebug();
       if (hintT > 0) { hintT -= dt; if (hintT <= 0) hintEl.style.opacity = '0'; }
       renderer.render(world.scene, player.camera);
