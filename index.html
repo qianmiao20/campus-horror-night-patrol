@@ -122,12 +122,24 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
 .hud-div { width:1px; height:14px; background:rgba(255,255,255,0.28); }
 #broadcast-bar { position:absolute; left:50%; top:calc(46px + env(safe-area-inset-top)); transform:translateX(-50%); max-width:86%; color:#ffd8d8; font-size:14px; letter-spacing:2px; background:rgba(40,4,8,0.72); border:1px solid rgba(220,60,60,0.55); padding:7px 16px; border-radius:6px; z-index:45; pointer-events:none; opacity:0; transition:opacity .4s; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #camera-flash { position:absolute; inset:0; background:#fff; opacity:0; z-index:66; pointer-events:none; }
-#hide-mask { position:absolute; inset:0; z-index:25; pointer-events:none; display:none;
-  background:
-    linear-gradient(to bottom, rgba(0,0,0,0.96) 0 16%, rgba(0,0,0,0.55) 26%, transparent 38%, transparent 62%, rgba(0,0,0,0.55) 74%, rgba(0,0,0,0.96) 84% 100%),
-    repeating-linear-gradient(to right, rgba(0,0,0,0.88) 0 26px, transparent 26px 58px);
-  box-shadow:inset 0 0 120px 60px rgba(0,0,0,0.9); }
+#hide-mask { position:absolute; inset:-24px; z-index:25; pointer-events:none; display:none; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.72) 46%, rgba(0,0,0,0.97) 82%, #000 100%);
+  box-shadow:inset 0 0 160px 70px rgba(0,0,0,0.95); }
 #hide-mask.open { display:block; }
+#hide-slit { position:absolute; top:-4%; bottom:-4%; left:50%; width:26px; transform:translateX(-50%);
+  background:linear-gradient(to right, rgba(0,0,0,0.92), rgba(190,205,190,0.20) 30%, rgba(235,242,225,0.34) 50%, rgba(190,205,190,0.20) 70%, rgba(0,0,0,0.92));
+  filter:blur(1.5px); mix-blend-mode:screen; }
+#hide-mask.wide #hide-slit { width:58px; }
+#hide-shadow { position:absolute; top:6%; bottom:0; left:50%; width:110px; transform:translateX(-50%); opacity:0;
+  background:radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0.96) 0 34%, rgba(0,0,0,0.75) 55%, transparent 78%); filter:blur(7px); }
+#boot-overlay { position:absolute; inset:0; z-index:95; background:#030204; color:#e8d8d8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; padding:24px; }
+#boot-overlay.hidden { display:none; }
+#boot-title { font-size:20px; letter-spacing:5px; }
+#boot-step { color:#9a8a8a; font-size:14px; letter-spacing:2px; max-width:88%; line-height:1.8; word-break:break-word; }
+#boot-bar-wrap { width:min(320px,70%); height:5px; background:rgba(255,255,255,0.14); border-radius:99px; overflow:hidden; }
+#boot-bar { height:100%; width:8%; background:#c84040; border-radius:99px; transition:width .35s ease; }
+#boot-retry { display:none; padding:12px 40px; font-size:16px; letter-spacing:3px; border:1px solid rgba(220,80,80,0.7); background:rgba(70,10,14,0.55); color:#ffe8e8; border-radius:6px; }
+#btn-start:disabled, #btn-continue:disabled { opacity:0.45; }
 #inventory { position:absolute; left:calc(50% - 44px); bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:6px; z-index:36; pointer-events:auto; }
 .inv-slot { width:46px; height:46px; border-radius:10px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
   background:linear-gradient(145deg, rgba(255,255,255,0.12), rgba(14,12,16,0.55)); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
@@ -189,7 +201,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
       <div style="font-size:13px;letter-spacing:5px;color:#a04040">失踪案 · 深夜潜入调查</div>
       <h1>校园恐怖：夜巡</h1>
       <p>三年，7 名学生在这所学校莫名失踪，校方只说「转学了」。<br>你是一名记者，今晚偷偷潜入，查清真相——<br>躲开巡逻的保安，别被他抓住。</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap"><button id="btn-start" onclick="document.getElementById('start-overlay').style.display='none'">开始夜巡</button><button id="btn-continue" style="display:none;padding:14px 36px;font-size:18px;letter-spacing:4px;border:1px solid rgba(126,226,160,0.6);background:rgba(10,40,20,0.45);color:#dfffe9;border-radius:4px">继续游戏</button></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><button id="btn-start" disabled>加载中…</button><button id="btn-continue" disabled style="display:none;padding:14px 36px;font-size:18px;letter-spacing:4px;border:1px solid rgba(126,226,160,0.6);background:rgba(10,40,20,0.45);color:#dfffe9;border-radius:4px">继续游戏</button></div>
       <p class="hint">左手摇杆移动 · 右手滑动视角 · 建议横屏佩戴耳机</p>
       <p class="hint">三层教学楼 + 地下室 · 找到失踪学生的档案证据</p>
     </div>
@@ -230,7 +242,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   <div id="film-grain"></div>
   <div id="objective">🎯 去一楼储物间找校长室钥匙</div>
   <div id="broadcast-bar"></div>
-  <div id="hide-mask"></div>
+  <div id="hide-mask"><div id="hide-slit"></div><div id="hide-shadow"></div></div>
   <div id="camera-flash"></div>
   <div id="wake-fade"></div>
   <div id="subtitle-overlay"><div id="subtitle-text"></div><div id="subtitle-skip">点 击 跳 过</div></div>
@@ -254,6 +266,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   <div id="guard-voice"></div>
   <div id="inventory"></div>
   <button class="btn top-btn" id="btn-pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg></button>
+  <div id="boot-overlay"><div id="boot-title">校园恐怖：夜巡</div><div id="boot-step">加载中…正在准备教学楼</div><div id="boot-bar-wrap"><div id="boot-bar"></div></div><button id="boot-retry">点击重试</button></div>
   <div id="pause-overlay">
     <h2>已暂停</h2>
     <button class="pause-btn" id="btn-resume">继续游戏</button>
@@ -261,6 +274,31 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   </div>
 </div>
 
+<script>
+(function(){
+  var ready=false, failed=false;
+  function el(id){return document.getElementById(id);}
+  function retry(){ try{sessionStorage.removeItem('campus_boot_retry');}catch(e){} location.reload(); }
+  window.BootUI={
+    step:function(text,pct){ if(ready||failed)return; var s=el('boot-step'),b=el('boot-bar'); if(s)s.textContent='加载中…'+text; if(b&&pct)b.style.width=pct+'%'; },
+    ready:function(){ ready=true; try{sessionStorage.removeItem('campus_boot_retry');}catch(e){}
+      var o=el('boot-overlay'); if(o)o.classList.add('hidden');
+      var bs=el('btn-start'); if(bs){bs.disabled=false; bs.textContent='开始夜巡';}
+      var bc=el('btn-continue'); if(bc)bc.disabled=false; },
+    fail:function(err,force){ if(ready&&!force)return; failed=true;
+      var msg=(err&&err.message)?err.message:String(err||'未知错误');
+      var s=el('boot-step'),r=el('boot-retry'),o=el('boot-overlay'),b=el('boot-bar');
+      if(o)o.classList.remove('hidden'); if(b)b.style.width='100%';
+      if(s)s.textContent='游戏没能启动：'+msg+'。请点下面重试；若反复出现，把画质调低或换系统浏览器。';
+      if(r){r.style.display='block'; r.onclick=retry;}
+      var auto=false; try{ if(!sessionStorage.getItem('campus_boot_retry')){sessionStorage.setItem('campus_boot_retry','1'); auto=true;} }catch(e){}
+      if(auto) setTimeout(function(){location.reload();},1800); },
+    isReady:function(){return ready;}
+  };
+  window.addEventListener('error',function(e){ if(!ready) window.BootUI.fail(e.message||'脚本加载失败'); });
+  setTimeout(function(){ if(!ready&&!failed) window.BootUI.fail('加载超时（超过15秒），可能是缓存版本不一致或设备太慢'); },15000);
+})();
+</script>
 <script>
 /**
  * @license
@@ -3915,7 +3953,7 @@ Game.Config = {
 };
 /* 强制横屏判定与逻辑尺寸: 竖屏触控设备时CSS旋转#app,逻辑宽高与屏幕交换 */
 Game.forcedLandscape = function () { return (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && window.innerHeight > window.innerWidth; };
-Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? vv.width : window.innerWidth; const h = vv ? vv.height : window.innerHeight; return Game.forcedLandscape() ? { w: h, h: w, forced: true } : { w: w, h: h, forced: false }; };
+Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && vv.width) || window.innerWidth || 0; let h = (vv && vv.height) || window.innerHeight || 0; if (!(w > 0) || !(h > 0)) { w = 1280; h = 720; } w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h)); return Game.forcedLandscape() ? { w: h, h: w, forced: true } : { w: w, h: h, forced: false }; };
 </script>
 <script>
 (function () {
@@ -4792,7 +4830,7 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
     S.guard.modelReady = false;
     S.guard.updateModel = function () {};
     try {
-      new THREE.GLTFLoader().load('guard.glb', function (gltf) {
+      let _glbDone = false; setTimeout(function () { _glbDone = true; }, 15000); new THREE.GLTFLoader().load('guard.glb?v=3', function (gltf) { if (_glbDone) return; _glbDone = true;
         try {
           const model = gltf.scene;
           const box = new THREE.Box3().setFromObject(model);
@@ -4988,13 +5026,16 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
 <script>
 (function () {
   const C = Game.Config;
-  function init() {
+  function init() { try { initInner(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }
+  function initInner() {
+    if (window.BootUI) BootUI.step('正在启动画面引擎', 20);
     const canvas = document.getElementById('game');
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: C.quality.antialias, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); }
-    catch (e) { document.querySelector('#start-overlay p').textContent = '这台设备开不了 WebGL，请换浏览器（Chrome/系统浏览器）再试：' + e.message; return; }
+    catch (e) { throw new Error('这台设备开不了 WebGL，请换浏览器（Chrome/系统浏览器）再试：' + e.message); }
     renderer.setPixelRatio(C.quality.pixelRatio); const _vs1 = Game.viewSize(); renderer.setSize(_vs1.w, _vs1.h); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25; renderer.shadowMap.autoUpdate = false;
     if (C.quality.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+    if (window.BootUI) BootUI.step('正在搭建三层教学楼', 45);
     const world = Game.Scene.build(); const input = Game.Input; input.init();
     try {
       const _savedQ = (() => { try { return localStorage.getItem('campus_quality'); } catch (e) { return null; } })();
@@ -5012,6 +5053,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       world.scene.environment = world.envTex;
       pmrem.dispose(); envScene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     } catch (e) { world.envTex = null; }
+    if (window.BootUI) BootUI.step('正在准备玩家与保安', 70);
     const player = Game.Player.create({ scene: world.scene, collidersByFloor: world.collidersByFloor, collidersAlways: world.collidersAlways, collidersBasement: world.basement.colliders, stairs: world.stairs, floorHeight: C.building.floorHeight, floors: C.building.floors });
     // 静态场景冻结矩阵: 数千个静态mesh不再每帧重算matrix, 大幅降CPU
     try {
@@ -5030,7 +5072,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     let started = false, storyMode = false, caught = false, secretFound = false, won = false;
     // ===== 剧情进度状态 =====
     const prog = { principalKey: false, basementKey: false, principalUnlocked: false, hatchUnlocked: false, evidence: new Set() };
-    let hiddenSpot = null, gameTime = 0, lastSaveT = 0, nextAmbientAt = 7, breathT = 0;
+    let hiddenSpot = null, hideGraceUntil = -1, renderedFrames = 0, watchdogStage = 0, gameTime = 0, lastSaveT = 0, nextAmbientAt = 7, breathT = 0;
     const statusEl = document.getElementById('status-hud');
     function keyCount() { return (prog.principalKey ? 1 : 0) + (prog.basementKey ? 1 : 0); }
     function updateStatus() { document.getElementById('status-keys').textContent = keyCount(); document.getElementById('status-evidence').textContent = prog.evidence.size + '/5'; }
@@ -5129,6 +5171,15 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       subOverlay.onclick = finish;
       next();
     }
+    function armFirstFrameWatchdog() {
+      const atStart = renderedFrames; watchdogStage = 1;
+      setTimeout(() => {
+        if (renderedFrames > atStart || caught || won) return;
+        try { applyQuality('low', false); onResize(); renderer.render(world.scene, player.camera); renderedFrames++; showHint('⚙ 画面已自动降画质恢复', 3); } catch (e) {}
+        const atRetry = renderedFrames;
+        setTimeout(() => { if (renderedFrames <= atRetry && started && !caught && !won && window.BootUI) { document.getElementById('boot-overlay').classList.remove('hidden'); BootUI.fail(new Error('进入游戏后画面没有成功渲染'), true); } }, 2000);
+      }, 3000);
+    }
     document.getElementById('btn-start').addEventListener('click', () => { clearSave(); Game.Audio.unlock(); document.getElementById('start-overlay').style.display = 'none';
       showSubtitles([
         '三年里，这所学校有 7 名学生莫名失踪。',
@@ -5137,7 +5188,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         '教学楼里只有一个保安在巡逻。他抓到过两个想进来的人——之后，再没人见过他们。',
         '别被他发现。找到证据，活着出去。'
       ], () => {
-        started = true;
+        started = true; armFirstFrameWatchdog();
         const fade = document.getElementById('wake-fade');
         fade.style.transition = 'none'; fade.style.opacity = '1';
         requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = 'opacity 3s ease'; fade.style.opacity = '0'; }));
@@ -5166,7 +5217,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       invSyncEvidence(); renderInventory();
       player.teleport(d.x, d.floorY, d.z, d.yaw, d.inBasement);
       if (player.setBattery) player.setBattery(d.battery == null ? 100 : d.battery);
-      started = true; updateObjective();
+      started = true; armFirstFrameWatchdog(); updateObjective();
       showHint('已恢复进度，继续调查……小心保安', 3.5);
       try { const el = document.documentElement; if (el.requestFullscreen) { const p = el.requestFullscreen(); if (p && p.then) p.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {}); } } catch (e) {}
       if (!input.isTouch && canvas.requestPointerLock) canvas.requestPointerLock();
@@ -5204,7 +5255,9 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     window.addEventListener('keydown', e => { if (e.code === 'KeyV') { debugMode = !debugMode; btnDebug.textContent = '碰撞体显示：' + (debugMode ? '开' : '关'); refreshDebug(); } });
     let hintTimer = null;
     function checkOrientation() { const el = document.getElementById('rotate-hint'); if (Game.forcedLandscape()) { el.style.display = 'flex'; clearTimeout(hintTimer); hintTimer = setTimeout(() => { el.style.display = 'none'; }, 3500); } else el.style.display = 'none'; }
-    function onResize() { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); player.camera.aspect = vs.w / vs.h; player.camera.fov = (vs.w / vs.h) < 1 ? 85 : 70; player.camera.updateProjectionMatrix(); checkOrientation(); }
+    function onResize() { const vs = Game.viewSize(); const w = Math.max(1, vs.w || window.innerWidth || 1280), h = Math.max(1, vs.h || window.innerHeight || 720);
+      renderer.setSize(w, h); player.camera.aspect = w / h; player.camera.fov = hiddenSpot ? 58 : ((w / h) < 1 ? 85 : 70); player.camera.updateProjectionMatrix(); checkOrientation();
+      try { renderer.render(world.scene, player.camera); renderedFrames++; } catch (e) {} }
     let _resizeTimer = null;
     function scheduleResize() { if (_resizeTimer) clearTimeout(_resizeTimer); _resizeTimer = setTimeout(() => { _resizeTimer = null; onResize(); }, 120); }
     window.addEventListener('resize', scheduleResize); window.addEventListener('orientationchange', () => setTimeout(onResize, 150));
@@ -5281,7 +5334,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       G.wp = best;
     }
     function guardInvestigate(tx, ty, tz, waitSecs) {
-      if (G.state === 'chase' || G.state === 'hunt') return;
+      if (G.state === 'chase') return;
       G.state = 'investigate'; G.inv = { x: tx, y: ty, z: tz }; G.invWait = waitSecs || 3; G.queue = []; G.route = [];
     }
     // ===== 保安路径：楼梯中心线节点 + 门口节点，杜绝穿墙/穿楼板 =====
@@ -5404,7 +5457,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         if (player.sprinting && dist < 12) seen = true;
         if (player.flashlightOn && dist < 7 && sameRegion) seen = true;
       }
-      if (player.hidden) seen = false;
+      if (player.hidden || gameTime < hideGraceUntil) seen = false;
+      if (player.hidden && (G.state === 'chase' || G.state === 'hunt')) { G.state = 'search'; G.searchT = Math.max(G.searchT || 0, 7); G.hunt = null; G.route = []; G.searchPt = { x: G.lastX, y: G.lastY, z: G.lastZ }; }
       if (seen) { G.lastX = p.x; G.lastY = playerFloorY; G.lastZ = p.z; }
       let speed = 0;
       if (player.inBasement && (G.state === 'chase' || G.state === 'hunt')) {
@@ -5421,14 +5475,10 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         G.loseT += dt;
         if (G.loseT > 5) { G.state = 'search'; G.searchT = 7; G.searchPt = { x: G.lastX, y: G.lastY, z: G.lastZ }; G.route = []; showHint('保安跟丢了，正在附近搜索……别出声', 2.5); guardSay('……藏好了，别出声……', 'lost', 15, 0.55); }
       }
-      if (G.state === 'hunt' && G.hunt && !player.inBasement) {
-        speed = 4.0;
-        guardPathTo(G.hunt.x, G.hunt.y, G.hunt.z, speed, dt);
-        if (Math.abs(G.y - G.hunt.y) < 1.8 && Math.hypot(G.x - G.hunt.x, G.z - G.hunt.z) < 1.3) { showHint('保安拉开了柜门——！', 2); guardSay('躲猫猫，结束了。', 'caught', 0, 1); onCaught(); return; }
-      } else if (G.state === 'chase' && !player.inBasement) {
+      if (G.state === 'chase' && !player.inBasement) {
         speed = 4.2;
         guardPathTo(p.x, playerFloorY, p.z, speed, dt);
-        if (sameFloor && dist < 0.9 && !player.hidden) { onCaught(); return; }
+        if (sameFloor && dist < 0.9 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
       } else if (G.state === 'investigate' && G.inv) {
         const idist = Math.hypot(G.inv.x - G.x, G.inv.z - G.z);
         if (idist < 0.8 && Math.abs(G.y - G.inv.y) < 1.0) {
@@ -5440,14 +5490,14 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
             else { G.state = 'search'; G.searchT = 5; G.searchPt = { x: G.inv.x, y: G.inv.y, z: G.inv.z }; G.inv = null; }
           }
         } else { speed = 3.4; guardPathTo(G.inv.x, G.inv.y, G.inv.z, speed, dt); }
-        if (sameFloor && dist < 0.9 && !player.hidden) { onCaught(); return; }
+        if (sameFloor && dist < 0.9 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
       } else if (G.state === 'search') {
         speed = 2.3; G.searchT -= dt;
         if (!G.searchPt || Math.hypot(G.searchPt.x - G.x, G.searchPt.z - G.z) < 0.7) {
           G.searchPt = { x: Math.max(-7, Math.min(7, G.lastX + (Math.random() - 0.5) * 7)), y: G.lastY, z: Math.max(-23, Math.min(6, G.lastZ + (Math.random() - 0.5) * 9)) };
         }
         guardPathTo(G.searchPt.x, G.searchPt.y, G.searchPt.z, speed, dt);
-        if (sameFloor && dist < 0.9 && !player.hidden) { onCaught(); return; }
+        if (sameFloor && dist < 0.9 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
         if (G.searchT <= 0) goPatrol();
       } else {
         speed = 1.6;
@@ -5470,7 +5520,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       }
       if (guardVoiceHideAt && gameTime > guardVoiceHideAt) { guardVoiceEl.style.opacity = '0'; guardVoiceHideAt = 0; }
       // 行走动画：佝偻左右晃、长臂摆动、头随机抽搐歪斜
-      const chasing = G.state === 'chase' || G.state === 'hunt';
+      const chasing = G.state === 'chase';
       G.walkT += dt * speed * 2.4;
       const swing = Math.sin(G.walkT) * (speed > 3 ? 0.8 : 0.52);
       guard.legL.rotation.x = swing; guard.legR.rotation.x = -swing;
@@ -5497,6 +5547,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       }
     }
     function onCaught() {
+      if (player.hidden) return; // 躲藏中绝对不能被抓
       caught = true; clearSave(); Game.Audio.sting();
       document.getElementById('jumpscare').classList.add('open');
       if (document.exitPointerLock) document.exitPointerLock();
@@ -5570,15 +5621,19 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       player.hidden = true; player.locked = true;
       player.lockPos = { x: h.x, z: h.z };
       player.teleport(h.x, h.floor * FH, h.z, h.yaw, false);
-      document.getElementById('hide-mask').classList.add('open');
+      const mask = document.getElementById('hide-mask');
+      mask.classList.add('open');
+      mask.classList.toggle('wide', h.label.indexOf('隔间') >= 0);
+      player.camera.fov = 58; player.camera.updateProjectionMatrix();
       Game.Audio.click();
-      if (G.state === 'chase') {
-        // 被亲眼看见躲进去：保安过来开柜
-        G.state = 'hunt'; G.hunt = { x: h.x, y: h.floor * FH, z: h.z }; G.route = [];
-        showHint('他看见你躲进去了——！', 2.5); Game.Audio.sting();
+      if (G.state === 'chase' || G.state === 'hunt') {
+        // 躲进去绝对安全：保安跟丢，在最后目击点附近搜索后离开，绝不来开柜抓人
+        G.state = 'search'; G.searchT = 7; G.hunt = null; G.route = [];
+        G.searchPt = { x: G.lastX, y: G.lastY, z: G.lastZ };
+        showHint('躲进' + h.label + '了……屏住呼吸，他找不到你', 3);
+        guardSay('……藏好了，别出声……', 'lost', 15, 0.55);
       } else {
         showHint('躲进' + h.label + '了，保安走远再按互动出来', 3);
-        if (G.state === 'investigate' || G.state === 'search') { /* 保安没看见，继续搜 */ }
       }
     }
     function exitHide() {
@@ -5586,9 +5641,10 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       player.hidden = false; player.locked = false; player.lockPos = null;
       document.getElementById('hide-mask').classList.remove('open');
       player.teleport(h.exitX, h.floor * FH, h.exitZ, h.yaw, false);
+      hideGraceUntil = gameTime + 1; // 出来1秒宽限，保安不会瞬间抓人
+      onResize();
       Game.Audio.click();
-      if (G.state === 'hunt') { G.state = 'chase'; G.loseT = 0; G.hunt = null; showHint('⚠️ 保安发现你了！跑！', 2.5); }
-      else showHint('出来了，小心保安', 1.8);
+      showHint('出来了，小心保安', 1.8);
     }
     function doInteract() {
       const target = interactTarget();
@@ -5659,7 +5715,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     let cameraCooldown = 0;
     function attractGuardToPlayer(waitSecs) {
       if (player.inBasement) {
-        if (G.state === 'chase' || G.state === 'hunt') return;
+        if (G.state === 'chase') return;
         G.state = 'investigate'; G.inv = { x: 0, y: 0, z: 6 }; G.invWait = 1;
         G.queue = [{ x: 0, y: 0, z: 12.5 }, { x: 4, y: 0, z: 16 }];
         // 在井盖口守一会儿由 investigate 的等待实现（队列最后一站等待加长）
@@ -5718,7 +5774,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       world.broadcastFlickerUntil = clock.elapsedTime + 3.2;
       // 保安前往玩家所在楼层巡逻（地下室则守井盖口）
       if (player.inBasement) attractGuardToPlayer(8);
-      else if (G.state !== 'chase' && G.state !== 'hunt' && !player.hidden) {
+      else if (G.state !== 'chase' && !player.hidden) {
         guardInvestigate(0, player.floorY || 0, Math.max(-22, Math.min(4, player.pos.z)), 4);
       }
     }
@@ -5832,7 +5888,24 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       }
       refreshDebug();
       if (hintT > 0) { hintT -= dt; if (hintT <= 0) hintEl.style.opacity = '0'; }
-      renderer.render(world.scene, player.camera);
+      if (hiddenSpot) { // 柜内真实感：门缝视差+呼吸+保安影子掠过
+        const mask = document.getElementById('hide-mask'), slit = document.getElementById('hide-slit'), shadow = document.getElementById('hide-shadow');
+        let yawOff = player.yawObj.rotation.y - hiddenSpot.yaw;
+        while (yawOff > Math.PI) yawOff -= Math.PI * 2; while (yawOff < -Math.PI) yawOff += Math.PI * 2;
+        const breathe = Math.sin(t * 1.9) * 3;
+        slit.style.transform = 'translateX(calc(-50% + ' + (yawOff * -46).toFixed(1) + 'px)) translateY(' + breathe.toFixed(1) + 'px)';
+        mask.style.transform = 'translateY(' + (Math.sin(t * 1.9) * 2.2).toFixed(1) + 'px)';
+        const gdx = G.x - player.pos.x, gdz = G.z - player.pos.z, gdist = Math.hypot(gdx, gdz);
+        const sameFl = Math.abs(G.y - hiddenSpot.floor * FH) < 1.8;
+        if (sameFl && gdist < 7) {
+          let bearing = Math.atan2(-gdx, -gdz) - player.yawObj.rotation.y;
+          while (bearing > Math.PI) bearing -= Math.PI * 2; while (bearing < -Math.PI) bearing += Math.PI * 2;
+          const sx = Math.max(-160, Math.min(160, bearing * 150));
+          shadow.style.transform = 'translateX(calc(-50% + ' + sx.toFixed(0) + 'px))';
+          shadow.style.opacity = String(Math.max(0, Math.min(0.92, (1 - gdist / 7) * (1 - Math.min(1, Math.abs(bearing) / 1.4)))));
+        } else shadow.style.opacity = '0';
+      }
+      renderer.render(world.scene, player.camera); renderedFrames++;
       if (errCount > 0 && frameNo % 300 === 0) errCount = 0;
       } catch (e) {
         // 单帧报错不冻结: 继续下一帧, 反复报错自动降画质
@@ -5842,11 +5915,14 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       }
     }
     animate();
+    if (window.BootUI) BootUI.step('正在渲染第一帧', 92);
+    onResize(); // 强制尺寸+渲染首帧，成功后才允许点开始
+    if (window.BootUI) BootUI.ready();
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel')) return; e.preventDefault(); }, { passive: false });
   }
-  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
-  function bootInit() { requestAnimationFrame(() => setTimeout(init, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+  function bootInit() { requestAnimationFrame(() => setTimeout(() => { try { init(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
 })();
 </script>
 </body>
