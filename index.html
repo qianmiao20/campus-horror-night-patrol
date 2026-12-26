@@ -11,6 +11,10 @@
 * { margin:0; padding:0; box-sizing:border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 html, body { width:100%; height:100%; overflow:hidden; background:#000; font-family:-apple-system,"PingFang SC",sans-serif; }
 #app { position:fixed; inset:0; }
+/* 强制横屏: 手机竖屏(旋转锁定/微信浏览器不旋转)时整个游戏旋转90度,横握即可玩;真横屏/桌面不旋转 */
+@media (orientation:portrait) and (pointer:coarse) {
+  #app { inset:auto; left:50%; top:50%; width:100vh; height:100vw; transform:translate(-50%,-50%) rotate(90deg); transform-origin:center center; }
+}
 #game { position:absolute; width:100%; height:100%; display:block; touch-action:none; }
 #touch-ui { position:absolute; inset:0; display:none; pointer-events:none; }
 body.touch #touch-ui { display:block; }
@@ -40,9 +44,6 @@ body.touch #touch-ui { display:block; }
 #version-badge { position:absolute; left:14px; bottom:12px; color:#7a5a5a; font-size:12px; font-family:ui-monospace,monospace; letter-spacing:1px; }
 @keyframes figureFlicker { 0%,88%,100% { opacity:0.92; } 90%,94% { opacity:0.25; } 92% { opacity:0.7; } }
 #horror-figure { animation:figureFlicker 7s infinite; }
-@media (orientation:portrait) {
-  #start-overlay { width:100vh; height:100vw; inset:auto; left:50%; top:50%; transform:translate(-50%,-50%) rotate(90deg); }
-}
 #start-overlay h1 { font-size:32px; letter-spacing:6px; color:#e8d8d8; text-shadow:0 0 18px rgba(200,30,30,0.55); }
 #start-overlay p { color:#8a939c; font-size:14px; }
 #start-overlay .hint { font-size:12px; color:#5c636b; }
@@ -89,7 +90,7 @@ body.touch #touch-ui { display:block; }
   <button class="btn" id="btn-settings">⚙</button>
   <div id="crosshair"></div>
   <div id="hint"></div>
-  <div id="rotate-hint"><div>↻ 横屏体验最佳，竖屏也能玩</div></div>
+  <div id="rotate-hint"><div>↻ 已强制横屏，请横握手机游玩</div></div>
   <div id="settings-panel">
     <div class="settings-box">
       <h2>设置</h2>
@@ -195,6 +196,9 @@ Game.Config = {
   lighting: { ambient: { sky: 0x141e28, ground: 0x03050a, intensity: 0.22 }, moon: { color: 0x3a5a7a, intensity: 0.14 }, flashlight: { color: 0xfff2d8, intensity: 3.2, distance: 20, angle: 0.5, penumbra: 0.55 }, flicker: { color: 0xa8c8b8, intensity: 0.9 } },
   fog: { color: 0x0a0e14, density: 0.026 }
 };
+/* 强制横屏判定与逻辑尺寸: 竖屏触控设备时CSS旋转#app,逻辑宽高与屏幕交换 */
+Game.forcedLandscape = function () { return (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && window.innerHeight > window.innerWidth; };
+Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? vv.width : window.innerWidth; const h = vv ? vv.height : window.innerHeight; return Game.forcedLandscape() ? { w: h, h: w, forced: true } : { w: w, h: h, forced: false }; };
 </script>
 <script>
 (function () {
@@ -231,13 +235,16 @@ Game.Config = {
   function bindTouch() {
     const joyZone = document.getElementById('joystick-zone'), joyBase = document.getElementById('joystick-base'), joyKnob = document.getElementById('joystick-knob');
     const R = 55, HALF = 60; let joyId = null, joyX = 0, joyY = 0;
+    // 强制横屏(CSS rotate90)时: 屏幕增量(dx,dy)->逻辑增量(dy,-dx); 屏幕点(x,y)->逻辑点(y, innerWidth-x)
+    function toLogicalDelta(dx, dy) { return Game.forcedLandscape() ? { dx: dy, dy: -dx } : { dx: dx, dy: dy }; }
+    function toLogicalPoint(x, y) { return Game.forcedLandscape() ? { x: y, y: window.innerWidth - x } : { x: x, y: y }; }
     function endJoy(e) { if (e.pointerId === joyId) { joyId = null; I.move.x = 0; I.move.y = 0; joyBase.style.display = 'none'; } }
-    joyZone.addEventListener('pointerdown', e => { if (joyId !== null) return; joyId = e.pointerId; joyX = e.clientX; joyY = e.clientY; joyBase.style.display = 'block'; joyBase.style.left = joyX + 'px'; joyBase.style.top = joyY + 'px'; joyKnob.style.left = HALF + 'px'; joyKnob.style.top = HALF + 'px'; joyZone.setPointerCapture(e.pointerId); });
-    joyZone.addEventListener('pointermove', e => { if (e.pointerId !== joyId) return; let dx = e.clientX - joyX, dy = e.clientY - joyY; const len = Math.hypot(dx, dy); if (len > R) { dx = dx / len * R; dy = dy / len * R; } joyKnob.style.left = (HALF + dx) + 'px'; joyKnob.style.top = (HALF + dy) + 'px'; I.move.x = dx / R; I.move.y = -dy / R; });
+    joyZone.addEventListener('pointerdown', e => { if (joyId !== null) return; joyId = e.pointerId; joyX = e.clientX; joyY = e.clientY; const lp = toLogicalPoint(joyX, joyY); joyBase.style.display = 'block'; joyBase.style.left = lp.x + 'px'; joyBase.style.top = lp.y + 'px'; joyKnob.style.left = HALF + 'px'; joyKnob.style.top = HALF + 'px'; joyZone.setPointerCapture(e.pointerId); });
+    joyZone.addEventListener('pointermove', e => { if (e.pointerId !== joyId) return; const ld = toLogicalDelta(e.clientX - joyX, e.clientY - joyY); let dx = ld.dx, dy = ld.dy; const len = Math.hypot(dx, dy); if (len > R) { dx = dx / len * R; dy = dy / len * R; } joyKnob.style.left = (HALF + dx) + 'px'; joyKnob.style.top = (HALF + dy) + 'px'; I.move.x = dx / R; I.move.y = -dy / R; });
     joyZone.addEventListener('pointerup', endJoy); joyZone.addEventListener('pointercancel', endJoy);
     const lookZone = document.getElementById('look-zone'); let lookId = null, lx = 0, ly = 0;
     lookZone.addEventListener('pointerdown', e => { if (lookId !== null) return; lookId = e.pointerId; lx = e.clientX; ly = e.clientY; lookZone.setPointerCapture(e.pointerId); });
-    lookZone.addEventListener('pointermove', e => { if (e.pointerId !== lookId) return; I.lookDX += e.clientX - lx; I.lookDY += e.clientY - ly; lx = e.clientX; ly = e.clientY; });
+    lookZone.addEventListener('pointermove', e => { if (e.pointerId !== lookId) return; const ld = toLogicalDelta(e.clientX - lx, e.clientY - ly); I.lookDX += ld.dx; I.lookDY += ld.dy; lx = e.clientX; ly = e.clientY; });
     lookZone.addEventListener('pointerup', e => { if (e.pointerId === lookId) lookId = null; });
     lookZone.addEventListener('pointercancel', e => { if (e.pointerId === lookId) lookId = null; });
     function hold(id, set) { const el = document.getElementById(id); el.addEventListener('pointerdown', e => { e.preventDefault(); set(true); }); el.addEventListener('pointerup', e => { e.preventDefault(); set(false); }); el.addEventListener('pointercancel', e => set(false)); }
@@ -814,7 +821,7 @@ Game.Config = {
   P.create = function (o) {
     colByFloor = o.collidersByFloor; colAlways = o.collidersAlways; colBasement = o.collidersBasement || []; stairs = o.stairs; FLOOR_H = o.floorHeight; FLOORS = o.floors;
     yaw = new THREE.Object3D(); currentEye = C.player.eyeHeight; yaw.position.set(-2.6, currentEye, -14.0); yaw.rotation.y = -Math.PI / 2; o.scene.add(yaw);
-    camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 80); yaw.add(camera); P.camera = camera;
+    const _vs0 = Game.viewSize(); camera = new THREE.PerspectiveCamera(70, _vs0.w / _vs0.h, 0.1, 80); yaw.add(camera); P.camera = camera;
     const spot = new THREE.SpotLight(C.lighting.flashlight.color, C.lighting.flashlight.intensity, C.lighting.flashlight.distance, C.lighting.flashlight.angle, C.lighting.flashlight.penumbra, 1);
     spot.position.set(0.18, -0.12, 0.05); spot.target.position.set(0, 0, -1); spot.map = makeFlashlightCookie();
     camera.add(spot); camera.add(spot.target);
@@ -913,7 +920,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: C.quality.antialias, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); }
     catch (e) { document.querySelector('#start-overlay p').textContent = '这台设备开不了 WebGL，请换浏览器（Chrome/系统浏览器）再试：' + e.message; return; }
-    renderer.setPixelRatio(C.quality.pixelRatio); renderer.setSize(window.innerWidth, window.innerHeight); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25; renderer.shadowMap.autoUpdate = false;
+    renderer.setPixelRatio(C.quality.pixelRatio); const _vs1 = Game.viewSize(); renderer.setSize(_vs1.w, _vs1.h); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25; renderer.shadowMap.autoUpdate = false;
     if (C.quality.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
     const world = Game.Scene.build(); const input = Game.Input; input.init();
     const player = Game.Player.create({ scene: world.scene, collidersByFloor: world.collidersByFloor, collidersAlways: world.collidersAlways, collidersBasement: world.basement.colliders, stairs: world.stairs, floorHeight: C.building.floorHeight, floors: C.building.floors });
@@ -985,8 +992,9 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     }
     btnDebug.addEventListener('click', () => { debugMode = !debugMode; btnDebug.textContent = '碰撞体显示：' + (debugMode ? '开' : '关'); refreshDebug(); });
     window.addEventListener('keydown', e => { if (e.code === 'KeyV') { debugMode = !debugMode; btnDebug.textContent = '碰撞体显示：' + (debugMode ? '开' : '关'); refreshDebug(); } });
-    function checkOrientation() { const portrait = input.isTouch && window.innerHeight > window.innerWidth; document.getElementById('rotate-hint').style.display = portrait ? 'flex' : 'none'; }
-    function onResize() { const vv = window.visualViewport; const w = vv ? vv.width : window.innerWidth; const h = vv ? vv.height : window.innerHeight; renderer.setSize(w, h); player.camera.aspect = w / h; player.camera.fov = (w / h) < 1 ? 85 : 70; player.camera.updateProjectionMatrix(); checkOrientation(); }
+    let hintTimer = null;
+    function checkOrientation() { const el = document.getElementById('rotate-hint'); if (Game.forcedLandscape()) { el.style.display = 'flex'; clearTimeout(hintTimer); hintTimer = setTimeout(() => { el.style.display = 'none'; }, 3500); } else el.style.display = 'none'; }
+    function onResize() { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); player.camera.aspect = vs.w / vs.h; player.camera.fov = (vs.w / vs.h) < 1 ? 85 : 70; player.camera.updateProjectionMatrix(); checkOrientation(); }
     window.addEventListener('resize', onResize); window.addEventListener('orientationchange', () => setTimeout(onResize, 150));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize); onResize();
     let paused = false;
@@ -1016,7 +1024,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       currentQuality = q;
       const cfg = QUALITY[q];
       renderer.setPixelRatio(cfg.pixelRatio);
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
       renderer.shadowMap.enabled = cfg.shadows;
       if (player.spot) { player.spot.castShadow = cfg.shadows; if (cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
       world.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
@@ -1170,8 +1178,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (fpsTime >= 0.5) { const fps = fpsFrames / fpsTime; fpsEl.textContent = 'FPS ' + Math.round(fps); fpsFrames = 0; fpsTime = 0;
         // 动态分辨率: 卡顿时自动降,流畅后恢复,防楼梯间掉帧
         const base = QUALITY[currentQuality].pixelRatio; const cur = renderer.getPixelRatio();
-        if (fps < 42 && cur > 0.75) { renderer.setPixelRatio(Math.max(0.75, cur - 0.25)); renderer.setSize(window.innerWidth, window.innerHeight); }
-        else if (fps > 85 && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.25)); renderer.setSize(window.innerWidth, window.innerHeight); } }
+        if (fps < 42 && cur > 0.75) { renderer.setPixelRatio(Math.max(0.75, cur - 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); } }
+        else if (fps > 85 && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); } } }
       frameNo++; renderer.shadowMap.needsUpdate = (frameNo % 2 === 0);
       if (paused || !started || storyMode || caught) { renderer.render(world.scene, player.camera); return; }
       const sb = document.getElementById('stamina-bar');
