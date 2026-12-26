@@ -118,7 +118,7 @@ Game.Config = {
   look: { touchSensitivity: 0.007, desktopSensitivity: 0.0024, min: 0.003, max: 0.014, step: 0.0005 },
   building: { floorHeight: 3.4, floors: 3 },
   lighting: { ambient: { sky: 0x1b2733, ground: 0x05070a, intensity: 0.55 }, moon: { color: 0x4a6a8a, intensity: 0.28 }, flashlight: { color: 0xdfe8ff, intensity: 2.4, distance: 17, angle: 0.55, penumbra: 0.6 }, flicker: { color: 0xb8d8c8, intensity: 1.6 } },
-  fog: { color: 0x0a0d12, density: 0.038 }
+  fog: { color: 0x0a0e14, density: 0.026 }
 };
 </script>
 <script>
@@ -192,19 +192,19 @@ Game.Config = {
   const stairs = [];
   let flicker = null, dustGeo = null, dustCount = 0, dustSpeed = null;
 
-  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 4; return tex; }
+  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 8; tex.encoding = THREE.sRGBEncoding; return tex; }
   function makeTextTexture(text, bg, fg, border) { return makeTexture(128, (ctx, s) => { ctx.fillStyle = bg; ctx.fillRect(0, 0, s, s); if (border) { ctx.strokeStyle = border; ctx.lineWidth = 4; ctx.strokeRect(4, 4, s - 8, s - 8); } ctx.fillStyle = fg; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 64, 64); ctx.textAlign = 'left'; }); }
   function noise(ctx, s, n, a) { for (let i = 0; i < n; i++) { ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * a) + ')'; ctx.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2); } }
   function stains(ctx, s, n, color, minR, maxR, a) { for (let i = 0; i < n; i++) { ctx.fillStyle = color.replace('{A}', (a * (0.4 + Math.random() * 0.6)).toFixed(3)); ctx.beginPath(); const x = Math.random() * s, y = Math.random() * s, r = minR + Math.random() * (maxR - minR); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); } }
 
-  const terrazzoTex = makeTexture(256, (ctx, s) => { ctx.fillStyle = '#92938f'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 2200; i++) { ctx.fillStyle = ['#6a6d68', '#b8b7b0', '#4a4d48', '#d8d4c8', '#7a7d78'][i % 5]; ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2); } stains(ctx, s, 6, 'rgba(30,30,28,{A})', 6, 22, 0.2); }, 14, 14);
-  const tileFloorTex = makeTexture(256, (ctx, s) => { ctx.fillStyle = '#b9b7b0'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = '#7a7a76'; ctx.lineWidth = 3; for (let i = 0; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(0, i * 64); ctx.lineTo(s, i * 64); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i * 64, 0); ctx.lineTo(i * 64, s); ctx.stroke(); } stains(ctx, s, 8, 'rgba(40,40,38,{A})', 5, 18, 0.18); noise(ctx, s, 700, 0.04); }, 8, 8);
-  const wallWhiteTex = makeTexture(256, (ctx, s) => { ctx.fillStyle = '#dcd9d0'; ctx.fillRect(0, 0, s, s); stains(ctx, s, 16, 'rgba(80,78,72,{A})', 8, 30, 0.14); stains(ctx, s, 8, 'rgba(60,58,52,{A})', 4, 12, 0.2); noise(ctx, s, 500, 0.04); const g = ctx.createLinearGradient(0, s, 0, s * 0.5); g.addColorStop(0, 'rgba(70,68,60,0.32)'); g.addColorStop(1, 'rgba(70,68,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, s, s); }, 5, 5);
+  const terrazzoTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#92938f'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 2200; i++) { ctx.fillStyle = ['#6a6d68', '#b8b7b0', '#4a4d48', '#d8d4c8', '#7a7d78'][i % 5]; ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2); } stains(ctx, s, 6, 'rgba(30,30,28,{A})', 6, 22, 0.2); }, 14, 14);
+  const tileFloorTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#b9b7b0'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = '#7a7a76'; ctx.lineWidth = 3; for (let i = 0; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(0, i * 64); ctx.lineTo(s, i * 64); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i * 64, 0); ctx.lineTo(i * 64, s); ctx.stroke(); } stains(ctx, s, 8, 'rgba(40,40,38,{A})', 5, 18, 0.18); noise(ctx, s, 700, 0.04); }, 8, 8);
+  const wallWhiteTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#dcd9d0'; ctx.fillRect(0, 0, s, s); stains(ctx, s, 16, 'rgba(80,78,72,{A})', 8, 30, 0.14); stains(ctx, s, 8, 'rgba(60,58,52,{A})', 4, 12, 0.2); noise(ctx, s, 500, 0.04); const g = ctx.createLinearGradient(0, s, 0, s * 0.5); g.addColorStop(0, 'rgba(70,68,60,0.32)'); g.addColorStop(1, 'rgba(70,68,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, s, s); }, 5, 5);
   const wainGreenTex = makeTexture(128, (ctx, s) => { ctx.fillStyle = '#5f7d5f'; ctx.fillRect(0, 0, s, s); stains(ctx, s, 8, 'rgba(30,40,30,{A})', 6, 18, 0.22); noise(ctx, s, 400, 0.05); }, 5, 5);
   const wainBlueTex = makeTexture(128, (ctx, s) => { ctx.fillStyle = '#5a7a8a'; ctx.fillRect(0, 0, s, s); stains(ctx, s, 8, 'rgba(30,40,48,{A})', 6, 18, 0.22); noise(ctx, s, 400, 0.05); }, 5, 5);
   const wallTileWhiteTex = makeTexture(128, (ctx, s) => { ctx.fillStyle = '#c8c6be'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = '#8a8a84'; ctx.lineWidth = 2; for (let i = 0; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(0, i * 32); ctx.lineTo(s, i * 32); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i * 32, 0); ctx.lineTo(i * 32, s); ctx.stroke(); } stains(ctx, s, 5, 'rgba(60,60,56,{A})', 4, 12, 0.2); }, 6, 6);
   const woodDoorTex = makeTexture(128, (ctx, s) => { ctx.fillStyle = '#6a4a2f'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 10; i++) { ctx.strokeStyle = 'rgba(40,25,15,' + (0.2 + Math.random() * 0.3) + ')'; ctx.lineWidth = 1 + Math.random() * 2; const y = Math.random() * s; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); } noise(ctx, s, 400, 0.05); });
-  const blackTex = makeTexture(256, (ctx, s) => { ctx.fillStyle = '#0e1512'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = 'rgba(225,232,228,0.8)'; ctx.font = '20px sans-serif'; ['y = ax² + bx + c', 'Δ = b² − 4ac', 'x = (−b ± √Δ) / 2a', '值日表：周一 张伟', '作业：练习册 P52'].forEach((t, i) => ctx.fillText(t, 18, 46 + i * 42)); noise(ctx, s, 500, 0.06); });
+  const blackTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#0e1512'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = 'rgba(225,232,228,0.8)'; ctx.font = '20px sans-serif'; ['y = ax² + bx + c', 'Δ = b² − 4ac', 'x = (−b ± √Δ) / 2a', '值日表：周一 张伟', '作业：练习册 P52'].forEach((t, i) => ctx.fillText(t, 18, 46 + i * 42)); noise(ctx, s, 500, 0.06); });
   const newsTex = makeTexture(256, (ctx, s) => { ctx.fillStyle = '#243024'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#e8d8b0'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('黑板报', 128, 46); const cols = ['#7a9a7a', '#9a7a5a', '#5a7a9a', '#9a5a5a']; for (let i = 0; i < 6; i++) { ctx.fillStyle = cols[i % 4]; ctx.fillRect(18 + i * 38, 70, 32, 32); } ctx.fillStyle = 'rgba(230,230,222,0.75)'; ctx.font = '14px sans-serif'; ctx.fillText('学习园地 · 新学期', 128, 140); ctx.textAlign = 'left'; noise(ctx, s, 300, 0.06); });
   const certTex = makeTextTexture('奖状', '#b03a2e', '#f0dc9a', '#e8c86a');
   const schedTex = makeTexture(128, (ctx, s) => { ctx.fillStyle = '#ece9e0'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = '#6a6a64'; ctx.lineWidth = 2; for (let i = 0; i <= 5; i++) { ctx.beginPath(); ctx.moveTo(0, i * 22); ctx.lineTo(s, i * 22); ctx.stroke(); } for (let i = 0; i <= 5; i++) { ctx.beginPath(); ctx.moveTo(i * 24, 0); ctx.lineTo(i * 24, 110); ctx.stroke(); } ctx.fillStyle = '#2a2a26'; ctx.font = '13px sans-serif'; ctx.fillText('课 程 表', 8, 16); });
@@ -213,19 +213,19 @@ Game.Config = {
   const groundTex = makeTexture(256, (ctx, s) => { ctx.fillStyle = '#1a211a'; ctx.fillRect(0, 0, s, s); noise(ctx, s, 3200, 0.08); stains(ctx, s, 10, 'rgba(8,10,8,{A})', 6, 24, 0.3); }, 30, 30);
 
   const M = {
-    terrazzo: new THREE.MeshStandardMaterial({ map: terrazzoTex, roughness: 0.4, metalness: 0.05 }),
+    terrazzo: new THREE.MeshStandardMaterial({ map: terrazzoTex, bumpMap: terrazzoTex, bumpScale: 0.015, roughness: 0.32, metalness: 0.08 }),
     tileFloor: new THREE.MeshStandardMaterial({ map: tileFloorTex, roughness: 0.45, metalness: 0.05 }),
-    wallWhite: new THREE.MeshStandardMaterial({ map: wallWhiteTex, roughness: 0.9, metalness: 0 }),
+    wallWhite: new THREE.MeshStandardMaterial({ map: wallWhiteTex, bumpMap: wallWhiteTex, bumpScale: 0.02, roughness: 0.92, metalness: 0 }),
     wainGreen: new THREE.MeshStandardMaterial({ map: wainGreenTex, roughness: 0.7, metalness: 0 }),
     wainBlue: new THREE.MeshStandardMaterial({ map: wainBlueTex, roughness: 0.7, metalness: 0 }),
     wallTileWhite: new THREE.MeshStandardMaterial({ map: wallTileWhiteTex, roughness: 0.5, metalness: 0.05 }),
-    ceiling: new THREE.MeshStandardMaterial({ color: 0xcfd0c8, roughness: 0.95 }),
+    ceiling: new THREE.MeshStandardMaterial({ map: wallTileWhiteTex, color: 0xd8d8d0, roughness: 0.95 }),
     base: new THREE.MeshStandardMaterial({ color: 0x3a3f43, roughness: 0.5, metalness: 0.4 }),
     frame: new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: 0.3, metalness: 0.8 }),
     aluminum: new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: 0.25, metalness: 0.9 }),
     pipe: new THREE.MeshStandardMaterial({ color: 0x8a8d90, roughness: 0.4, metalness: 0.7 }),
     woodDoor: new THREE.MeshStandardMaterial({ map: woodDoorTex, roughness: 0.7, metalness: 0.02 }),
-    woodDesk: new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.7, metalness: 0.02 }),
+    woodDesk: new THREE.MeshStandardMaterial({ map: woodDoorTex, color: 0xc8a878, roughness: 0.55, metalness: 0.02 }),
     chair: new THREE.MeshStandardMaterial({ color: 0x7a5a3f, roughness: 0.7, metalness: 0.02 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: 0.4, metalness: 0.7 }),
     blackboard: new THREE.MeshStandardMaterial({ map: blackTex, roughness: 0.6 }),
@@ -239,19 +239,21 @@ Game.Config = {
     fixture: new THREE.MeshBasicMaterial({ color: 0xdfe6ee }),
     fixtureOff: new THREE.MeshBasicMaterial({ color: 0x14171b }),
     red: new THREE.MeshStandardMaterial({ color: 0x8c2f2f, roughness: 0.4, metalness: 0.3 }),
-    book: new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.8 }),
+    book: new THREE.MeshStandardMaterial({ map: posterTex, color: 0x9a6a4a, roughness: 0.75 }),
     ground: new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1 }),
     locker: new THREE.MeshStandardMaterial({ color: 0x3f4a52, roughness: 0.4, metalness: 0.6 }),
     treeTrunk: new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 1 }),
     treeLeaf: new THREE.MeshStandardMaterial({ color: 0x1e2b20, roughness: 1 }),
     windowLit: new THREE.MeshBasicMaterial({ color: 0xffe9b0, fog: false }),
     partition: new THREE.MeshStandardMaterial({ color: 0x8a9298, roughness: 0.6, metalness: 0.3 }),
-    stair: new THREE.MeshStandardMaterial({ color: 0x8f8f8b, roughness: 0.9 })
+    stair: new THREE.MeshStandardMaterial({ map: terrazzoTex, color: 0xb8b8b2, roughness: 0.6, metalness: 0.05 })
   };
 
+  const _geoCache = {};
+  function boxGeo(w, h, d) { const k = w.toFixed(3) + '|' + h.toFixed(3) + '|' + d.toFixed(3); if (!_geoCache[k]) _geoCache[k] = new THREE.BoxGeometry(w, h, d); return _geoCache[k]; }
   function addBox(w, h, d, x, y, z, mat, opts) {
     opts = opts || {};
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const mesh = new THREE.Mesh(boxGeo(w, h, d), mat);
     mesh.position.set(x, y, z);
     mesh.castShadow = !!opts.castShadow;
     mesh.receiveShadow = !!opts.receiveShadow;
@@ -262,7 +264,7 @@ Game.Config = {
     return mesh;
   }
   function addCollider(w, d, x, z, where) { const box = { minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 }; if (where === 'always') collidersAlways.push(box); else collidersByFloor[curFloor].push(box); }
-  function childBox(parent, w, h, d, x, y, z, mat, cast) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = !!cast; parent.add(m); return m; }
+  function childBox(parent, w, h, d, x, y, z, mat, cast) { const m = new THREE.Mesh(boxGeo(w, h, d), mat); m.position.set(x, y, z); m.castShadow = !!cast; parent.add(m); return m; }
   function addPipeZ(r, len, x, y, zMid) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), M.pipe); m.rotation.x = Math.PI / 2; m.position.set(x, y, zMid); scene.add(m); }
   function addSign(x, y, z, text, dir) { const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.42), new THREE.MeshBasicMaterial({ map: makeTextTexture(text, '#1c2126', '#d8dde2', '#4a525a') })); plane.position.set(x, y, z); plane.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(plane); }
 
@@ -276,8 +278,8 @@ Game.Config = {
       const aa = Math.max(lo, a - EPS), bb = Math.min(hi, b + EPS);
       const len = bb - aa, hh = y1 - y0;
       if (len <= 0.001 || hh <= 0.001) return;
-      if (y0 < WAIN_H && y1 > 0.001) { const wh = Math.min(WAIN_H, y1) - y0; if (wh > 0.001) addBox(0.2, wh, len, x, curY + y0 + wh / 2, (aa + bb) / 2, wainMat || upperMat, { castShadow: true, collider: true }); }
-      if (y1 > WAIN_H) { const uh = y1 - Math.max(y0, WAIN_H); if (uh > 0.001) addBox(0.2, uh, len, x, curY + Math.max(y0, WAIN_H) + uh / 2, (aa + bb) / 2, upperMat, { castShadow: true, collider: y0 < 1.7 }); }
+      if (y0 < WAIN_H && y1 > 0.001) { const wh = Math.min(WAIN_H, y1) - y0; if (wh > 0.001) addBox(0.2, wh, len, x, curY + y0 + wh / 2, (aa + bb) / 2, wainMat || upperMat, { collider: true }); }
+      if (y1 > WAIN_H) { const uh = y1 - Math.max(y0, WAIN_H); if (uh > 0.001) addBox(0.2, uh, len, x, curY + Math.max(y0, WAIN_H) + uh / 2, (aa + bb) / 2, upperMat, { collider: y0 < 1.7 }); }
       if (y0 <= 0.01) addBox(0.04, 0.12, len, faceX + dir * 0.03, curY + 0.06, (aa + bb) / 2, M.base, {});
     }
   }
@@ -291,8 +293,8 @@ Game.Config = {
       const aa = Math.max(lo, a - EPS), bb = Math.min(hi, b + EPS);
       const len = bb - aa, hh = y1 - y0;
       if (len <= 0.001 || hh <= 0.001) return;
-      if (y0 < WAIN_H && y1 > 0.001) { const wh = Math.min(WAIN_H, y1) - y0; if (wh > 0.001) addBox(len, wh, 0.2, (aa + bb) / 2, curY + y0 + wh / 2, z, wainMat || upperMat, { castShadow: true, collider: true }); }
-      if (y1 > WAIN_H) { const uh = y1 - Math.max(y0, WAIN_H); if (uh > 0.001) addBox(len, uh, 0.2, (aa + bb) / 2, curY + Math.max(y0, WAIN_H) + uh / 2, z, upperMat, { castShadow: true, collider: y0 < 1.7 }); }
+      if (y0 < WAIN_H && y1 > 0.001) { const wh = Math.min(WAIN_H, y1) - y0; if (wh > 0.001) addBox(len, wh, 0.2, (aa + bb) / 2, curY + y0 + wh / 2, z, wainMat || upperMat, { collider: true }); }
+      if (y1 > WAIN_H) { const uh = y1 - Math.max(y0, WAIN_H); if (uh > 0.001) addBox(len, uh, 0.2, (aa + bb) / 2, curY + Math.max(y0, WAIN_H) + uh / 2, z, upperMat, { collider: y0 < 1.7 }); }
       if (y0 <= 0.01) addBox(len, 0.12, 0.04, (aa + bb) / 2, curY + 0.06, faceZ + dir * 0.03, M.base, {});
     }
   }
@@ -339,7 +341,7 @@ Game.Config = {
     for (let i = 0; i < steps; i++) {
       const z = z0 + dz * (i + 0.5);
       const top = y0 + rise * (i + 1);
-      addBox(w, 0.14, Math.abs(dz) + 0.04, cx, top - 0.07, z, M.stair, { castShadow: true, receiveShadow: true });
+      addBox(w, 0.14, Math.abs(dz) + 0.04, cx, top - 0.07, z, M.stair, { receiveShadow: true });
       addBox(w, Math.abs(rise), 0.05, cx, top - Math.abs(rise) / 2, z + dz / 2, M.stair, {});
     }
     const len = Math.hypot(z1 - z0, y1 - y0);
@@ -381,8 +383,8 @@ Game.Config = {
     addBox(0.4, 1.0, 0.35, x0 + 0.8, y + 0.5, z0 - 2.8, M.locker, { collider: true });
     addBox(0.25, 0.3, 0.2, x0 + 0.8, y + 1.1, z0 - 2.8, M.base, {});
     for (let i = 0; i < 5; i++) addBox(0.2, 0.006, 0.28, cx + (Math.random() - 0.5) * 5, y + 0.005, cz + (Math.random() - 0.5) * 6, M.poster, { receiveShadow: true });
-    addBox(0.3, 0.06, 0.22, cx - 1.5, y + 0.03, cz - 2.5, M.book, {});
-    addBox(0.26, 0.05, 0.2, cx + 1.8, y + 0.025, cz + 2.8, M.book, {});
+    addBox(0.3, 0.06, 0.22, cx + (cx < 0 ? -2.2 : 2.2), y + 0.03, cz - 2.5, M.book, {});
+    addBox(0.26, 0.05, 0.2, cx + (cx < 0 ? -2.4 : 2.4), y + 0.025, cz + 2.8, M.book, {});
   }
   function office(x0, x1, z0, z1, y) {
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -557,7 +559,6 @@ Game.Config = {
         post(-1.85, z, yb + (ym - yb) * t); post(-0.05, z, yb + (ym - yb) * t);
         post(0.05, z, yt - (yt - ym) * t); post(1.85, z, yt - (yt - ym) * t);
       }
-      const ll = new THREE.PointLight(0xcfd8e0, 0.9, 10, 1); ll.position.set(0, ym + 2.4, -31.4); scene.add(ll);
     }
     addCollider(0.12, 6.0, 0, -27.5, 'always');
     addCollider(0.15, 8.2, -1.95, -28.2, 'always');
@@ -690,7 +691,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: C.quality.antialias, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); }
     catch (e) { document.querySelector('#start-overlay p').textContent = '这台设备开不了 WebGL，请换浏览器（Chrome/系统浏览器）再试：' + e.message; return; }
-    renderer.setPixelRatio(C.quality.pixelRatio); renderer.setSize(window.innerWidth, window.innerHeight); renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.setPixelRatio(C.quality.pixelRatio); renderer.setSize(window.innerWidth, window.innerHeight); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25; renderer.shadowMap.autoUpdate = false;
     if (C.quality.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
     const world = Game.Scene.build(); const input = Game.Input; input.init();
     const player = Game.Player.create({ scene: world.scene, collidersByFloor: world.collidersByFloor, collidersAlways: world.collidersAlways, stairs: world.stairs, floorHeight: C.building.floorHeight, floors: C.building.floors });
@@ -774,12 +775,17 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     }
     document.querySelectorAll('.quality-btn').forEach(b => b.addEventListener('click', () => applyQuality(b.dataset.q)));
     applyQuality(currentQuality);
-    const clock = new THREE.Clock();
+    const clock = new THREE.Clock(); let frameNo = 0;
     function animate() {
       requestAnimationFrame(animate);
       const rawDt = clock.getDelta(); const dt = Math.min(rawDt, 0.05); const t = clock.elapsedTime;
       fpsFrames++; fpsTime += rawDt;
-      if (fpsTime >= 0.5) { fpsEl.textContent = 'FPS ' + Math.round(fpsFrames / fpsTime); fpsFrames = 0; fpsTime = 0; }
+      if (fpsTime >= 0.5) { const fps = fpsFrames / fpsTime; fpsEl.textContent = 'FPS ' + Math.round(fps); fpsFrames = 0; fpsTime = 0;
+        // 动态分辨率: 卡顿时自动降,流畅后恢复,防楼梯间掉帧
+        const base = QUALITY[currentQuality].pixelRatio; const cur = renderer.getPixelRatio();
+        if (fps < 42 && cur > 0.75) { renderer.setPixelRatio(Math.max(0.75, cur - 0.25)); renderer.setSize(window.innerWidth, window.innerHeight); }
+        else if (fps > 85 && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.25)); renderer.setSize(window.innerWidth, window.innerHeight); } }
+      frameNo++; renderer.shadowMap.needsUpdate = (frameNo % 2 === 0);
       if (paused) { renderer.render(world.scene, player.camera); return; }
       const sb = document.getElementById('stamina-bar');
       sb.style.width = (player.stamina == null ? 100 : player.stamina) + '%';
