@@ -69,6 +69,13 @@ body.touch #touch-ui { display:block; }
       <h2>设置</h2>
       <label>视角灵敏度 <span id="sens-value">1.0x</span></label>
       <input type="range" id="sens-slider" min="0.003" max="0.014" step="0.0005">
+      <label>画质（低端安卓选低，流畅优先）</label>
+      <div style="display:flex;gap:8px">
+        <button class="pause-btn quality-btn" data-q="low" style="min-width:0;flex:1;padding:10px 0">低</button>
+        <button class="pause-btn quality-btn" data-q="mid" style="min-width:0;flex:1;padding:10px 0">中</button>
+        <button class="pause-btn quality-btn" data-q="high" style="min-width:0;flex:1;padding:10px 0">高</button>
+      </div>
+      <p class="hint" id="quality-hint" style="color:#5c636b;font-size:12px"></p>
       <button id="btn-debug">碰撞体显示：关</button>
       <button id="btn-close-settings">关闭</button>
     </div>
@@ -691,6 +698,37 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     document.getElementById('btn-restart').addEventListener('click', () => location.reload());
     window.addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') setPaused(!paused); });
     const fpsEl = document.getElementById('fps'); let fpsFrames = 0, fpsTime = 0;
+    const QUALITY = {
+      low:  { pixelRatio: 1.0, shadows: false, label: '低：关阴影、降分辨率，红米K50/nova11 这类机器优先流畅' },
+      mid:  { pixelRatio: 1.25, shadows: true, shadowSize: 512, label: '中：阴影开、分辨率适中，大多数安卓可跑' },
+      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.75), shadows: true, shadowSize: 1024, label: '高：全阴影高分辨率，旗舰机/苹果用' }
+    };
+    function detectQuality() {
+      try { const saved = localStorage.getItem('campus_quality'); if (saved && QUALITY[saved]) return saved; } catch (e) {}
+      const ua = navigator.userAgent || '';
+      const cores = navigator.hardwareConcurrency || 8;
+      const mem = navigator.deviceMemory || 8;
+      if (/iPhone|iPad/.test(ua)) return 'high';
+      if (cores <= 4 || mem <= 4) return 'low';
+      return 'mid';
+    }
+    let currentQuality = detectQuality();
+    function applyQuality(q) {
+      currentQuality = q;
+      const cfg = QUALITY[q];
+      renderer.setPixelRatio(cfg.pixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = cfg.shadows;
+      if (player.spot) { player.spot.castShadow = cfg.shadows; if (cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
+      world.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+      let lightIdx = 0;
+      world.scene.traverse(o => { if (o.isPointLight) { o.visible = (q !== 'low') || (lightIdx < 2); lightIdx++; } });
+      document.querySelectorAll('.quality-btn').forEach(b => { b.style.borderColor = b.dataset.q === q ? '#7ee2a0' : '#3a434c'; b.style.color = b.dataset.q === q ? '#7ee2a0' : '#e6ebf0'; });
+      const hint = document.getElementById('quality-hint'); if (hint) hint.textContent = cfg.label;
+      try { localStorage.setItem('campus_quality', q); } catch (e) {}
+    }
+    document.querySelectorAll('.quality-btn').forEach(b => b.addEventListener('click', () => applyQuality(b.dataset.q)));
+    applyQuality(currentQuality);
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
