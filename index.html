@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#030204">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="夜巡">
+<meta name="apple-mobile-web-app-title" content="未刊稿">
 <meta name="mobile-web-app-capable" content="yes">
 <title>未刊稿</title>
 <style>
@@ -283,7 +283,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
     step:function(text,pct){ if(ready||failed)return; var s=el('boot-step'),b=el('boot-bar'); if(s)s.textContent='加载中…'+text; if(b&&pct)b.style.width=pct+'%'; },
     ready:function(){ ready=true; try{sessionStorage.removeItem('campus_boot_retry');}catch(e){}
       var o=el('boot-overlay'); if(o)o.classList.add('hidden');
-      var bs=el('btn-start'); if(bs){bs.disabled=false; bs.textContent='开始夜巡';}
+      var bs=el('btn-start'); if(bs){bs.disabled=false; bs.textContent='开始调查';}
       var bc=el('btn-continue'); if(bc)bc.disabled=false; },
     fail:function(err,force){ if(ready&&!force)return; failed=true;
       var msg=(err&&err.message)?err.message:String(err||'未知错误');
