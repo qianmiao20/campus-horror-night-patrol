@@ -250,7 +250,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
         <text x="200" y="392" text-anchor="middle" fill="#8a4a4a" font-size="13" letter-spacing="6">保 安 在 巡 逻</text>
       </svg>
     </div>
-    <div id="version-badge">v1.4 · 动态事件版</div>
+    <div id="version-badge">v2.0 · 电影画质版</div>
   </div>
   <div id="vignette"></div>
   <div id="film-grain"></div>
@@ -3964,7 +3964,7 @@ Game.Config = {
   player: { walkSpeed: 3.0, sprintSpeed: 5.5, crouchSpeed: 1.6, acceleration: 14, gravity: 20, eyeHeight: 1.62, crouchEyeHeight: 1.0, radius: 0.3, invertY: false },
   look: { touchSensitivity: 0.007, desktopSensitivity: 0.0024, min: 0.003, max: 0.014, step: 0.0005 },
   building: { floorHeight: 3.4, floors: 3 },
-  lighting: { ambient: { sky: 0x10161f, ground: 0x020408, intensity: 0.104 }, moon: { color: 0x3a5a7a, intensity: 0.072 }, flashlight: { color: 0xfff2d8, intensity: 3.8, distance: 22, angle: 0.52, penumbra: 0.65 }, flicker: { color: 0xa8c8b8, intensity: 0.44 } },
+  lighting: { ambient: { sky: 0x10161f, ground: 0x020408, intensity: 0.085 }, moon: { color: 0x4a6f96, intensity: 0.12 }, flashlight: { color: 0xffe7bd, intensity: 2.25, distance: 24, angle: 0.5, penumbra: 0.82 }, flicker: { color: 0xa8c8b8, intensity: 0.95 } },
   fog: { color: 0x05070c, density: 0.052 }
 };
 /* 强制横屏判定与逻辑尺寸: 竖屏触控设备时CSS旋转#app,逻辑宽高与屏幕交换 */
@@ -4168,9 +4168,42 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
   const stairs = [];
   let flicker = null, dustGeo = null, dustCount = 0, dustSpeed = null;
 
-  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 4; tex.encoding = THREE.sRGBEncoding; return tex; }
+  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 8; tex.encoding = THREE.sRGBEncoding; return tex; }
+  function makeDataTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 8; tex.encoding = THREE.LinearEncoding; return tex; }
+  // 高度图 -> 法线贴图 (Sobel)，程序化生成，无外部资源
+  function makeNormalTexture(size, painter, strength, rx, ry) {
+    const c = document.createElement('canvas'); c.width = c.height = size; const ctx = c.getContext('2d');
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, size, size); painter(ctx, size);
+    const src = ctx.getImageData(0, 0, size, size).data;
+    const out = ctx.createImageData(size, size); const h = (x, y) => src[(((y + size) % size) * size + ((x + size) % size)) * 4] / 255;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const dx = (h(x - 1, y) - h(x + 1, y)) * strength, dy = (h(x, y - 1) - h(x, y + 1)) * strength;
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1), i = (y * size + x) * 4;
+      out.data[i] = (dx * inv * 0.5 + 0.5) * 255; out.data[i + 1] = (dy * inv * 0.5 + 0.5) * 255; out.data[i + 2] = inv * 255; out.data[i + 3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 8; tex.encoding = THREE.LinearEncoding; return tex;
+  }
+  function grayStains(ctx, s, n, base, spread, minR, maxR, a) { for (let i = 0; i < n; i++) { const v = Math.max(0, Math.min(255, base + (Math.random() - 0.5) * spread)) | 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (a * (0.4 + Math.random() * 0.6)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(Math.random() * s, Math.random() * s, minR + Math.random() * (maxR - minR), 0, Math.PI * 2); ctx.fill(); } }
+  function grayNoise(ctx, s, n, base, spread) { for (let i = 0; i < n; i++) { const v = Math.max(0, Math.min(255, base + (Math.random() - 0.5) * spread)) | 0; ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; ctx.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2); } }
   function makeTextTexture(text, bg, fg, border) { return makeTexture(128, (ctx, s) => { ctx.fillStyle = bg; ctx.fillRect(0, 0, s, s); if (border) { ctx.strokeStyle = border; ctx.lineWidth = 4; ctx.strokeRect(4, 4, s - 8, s - 8); } ctx.fillStyle = fg; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 64, 64); ctx.textAlign = 'left'; }); }
   let _glowTex = null;
+  function makeVolumetricCone(colorHex, opacity) {
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(colorHex) }, uOpacity: { value: opacity }, uTime: { value: 0 } },
+      vertexShader: 'varying vec3 vN; varying vec3 vW; varying float vAxial; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vAxial = clamp(position.y / 7.5 + 0.5, 0.0, 1.0); gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'uniform vec3 uColor; uniform float uOpacity; uniform float uTime; varying vec3 vN; varying vec3 vW; varying float vAxial;' +
+        'float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }' +
+        'void main(){ vec3 V = normalize(cameraPosition - vW); float rim = abs(dot(normalize(vN), V)); float body = pow(rim, 1.6);' +
+        'float axial = (1.0 - smoothstep(0.72, 1.0, vAxial)) * smoothstep(0.0, 0.38, vAxial);' +
+        'float dust = 0.82 + 0.36 * hash(floor(vW * 14.0) + floor(uTime * 2.0));' +
+        'float a = uOpacity * body * axial * dust; gl_FragColor = vec4(uColor, a); }',
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false
+    });
+    mat.userData.isVolumetric = true;
+    return mat;
+  }
+  S.makeVolumetricCone = makeVolumetricCone;
   function glowTexture() { if (_glowTex) return _glowTex; const c = document.createElement('canvas'); c.width = c.height = 128; const ctx = c.getContext('2d'); const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.35, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128); _glowTex = new THREE.CanvasTexture(c); return _glowTex; }
   function noise(ctx, s, n, a) { for (let i = 0; i < n; i++) { ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * a) + ')'; ctx.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2); } }
   function stains(ctx, s, n, color, minR, maxR, a) { for (let i = 0; i < n; i++) { ctx.fillStyle = color.replace('{A}', (a * (0.4 + Math.random() * 0.6)).toFixed(3)); ctx.beginPath(); const x = Math.random() * s, y = Math.random() * s, r = minR + Math.random() * (maxR - minR); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); } }
@@ -4189,9 +4222,9 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     for (let i = 0; i < 26; i++) { ctx.fillStyle = 'rgba(70,68,60,' + (0.05 + Math.random() * 0.1) + ')'; const x = Math.random() * s; ctx.fillRect(x, Math.random() * s * 0.4, 2 + Math.random() * 5, 90 + Math.random() * 260); }
     for (let i = 0; i < 7; i++) { ctx.strokeStyle = 'rgba(52,50,46,0.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); let x = Math.random() * s, y = Math.random() * s * 0.5; ctx.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (Math.random() - 0.5) * 46; y += 22 + Math.random() * 40; ctx.lineTo(x, y); } ctx.stroke(); }
     noise(ctx, s, 4200, 0.045);
-    const g = ctx.createLinearGradient(0, s, 0, s * 0.45); g.addColorStop(0, 'rgba(62,60,52,0.42)'); g.addColorStop(1, 'rgba(62,60,52,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, s, s); }, 5, 5);
-  const wainGreenTex = makeTexture(256, (ctx, s) => { ctx.fillStyle = '#5f7d5f'; ctx.fillRect(0, 0, s, s); stains(ctx, s, 8, 'rgba(30,40,30,{A})', 6, 18, 0.22); noise(ctx, s, 400, 0.05); }, 5, 5);
-  const wainBlueTex = makeTexture(256, (ctx, s) => { ctx.fillStyle = '#5a7a8a'; ctx.fillRect(0, 0, s, s); stains(ctx, s, 8, 'rgba(30,40,48,{A})', 6, 18, 0.22); noise(ctx, s, 400, 0.05); }, 5, 5);
+    const g = ctx.createLinearGradient(0, s, 0, s * 0.45); g.addColorStop(0, 'rgba(62,60,52,0.13)'); g.addColorStop(1, 'rgba(62,60,52,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, s, s); }, 4, 2);
+  const wainGreenTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#557052'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = 'rgba(24,34,24,0.5)'; ctx.lineWidth = 3; for (let i = 0; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(i * 128, 0); ctx.lineTo(i * 128, s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * 128); ctx.lineTo(s, i * 128); ctx.stroke(); } stains(ctx, s, 22, 'rgba(26,36,26,{A})', 8, 42, 0.26); stains(ctx, s, 10, 'rgba(150,160,140,{A})', 4, 16, 0.14); for (let i = 0; i < 30; i++) { ctx.strokeStyle = 'rgba(20,26,20,' + (0.15 + Math.random() * 0.3) + ')'; ctx.lineWidth = 1; ctx.beginPath(); const x = Math.random() * s, y = s * 0.55 + Math.random() * s * 0.45; ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 70, y + (Math.random() - 0.5) * 14); ctx.stroke(); } noise(ctx, s, 2400, 0.05); }, 6, 1);
+  const wainBlueTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#4f6d7d'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = 'rgba(22,34,42,0.55)'; ctx.lineWidth = 3; for (let i = 0; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(i * 128, 0); ctx.lineTo(i * 128, s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * 128); ctx.lineTo(s, i * 128); ctx.stroke(); } stains(ctx, s, 22, 'rgba(24,36,42,{A})', 8, 42, 0.26); stains(ctx, s, 10, 'rgba(160,180,190,{A})', 4, 16, 0.12); noise(ctx, s, 2400, 0.05); }, 6, 1);
   const wallTileWhiteTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#bcbab2'; ctx.fillRect(0, 0, s, s);
     for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) { ctx.fillStyle = 'rgba(255,255,250,' + (Math.random() * 0.14) + ')'; ctx.fillRect(tx * 128, ty * 128, 128, 128); }
     ctx.strokeStyle = '#74746e'; ctx.lineWidth = 4; for (let i = 0; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(0, i * 128); ctx.lineTo(s, i * 128); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i * 128, 0); ctx.lineTo(i * 128, s); ctx.stroke(); }
@@ -4214,41 +4247,61 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
   const posterTex = makeTexture(128, (ctx, s) => { ctx.fillStyle = '#c9c2b0'; ctx.fillRect(0, 0, s, s); noise(ctx, s, 300, 0.08); ctx.fillStyle = 'rgba(60,58,50,0.7)'; for (let i = 0; i < 8; i++) ctx.fillRect(10, 14 + i * 13, s - 20, 2); });
   const groundTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#1a211a'; ctx.fillRect(0, 0, s, s); noise(ctx, s, 3200, 0.08); stains(ctx, s, 10, 'rgba(8,10,8,{A})', 6, 24, 0.3); }, 30, 30);
 
+  // ===== PBR 数据贴图：粗糙度 + 法线（全部程序化）=====
+  const floorRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#4d4d4d'; ctx.fillRect(0, 0, s, s); grayStains(ctx, s, 26, 70, 50, 20, 90, 0.28); grayStains(ctx, s, 18, 140, 55, 10, 50, 0.26); grayNoise(ctx, s, 5000, 90, 90); for (let i = 0; i < 60; i++) { ctx.fillStyle = 'rgba(190,190,190,' + (0.08 + Math.random() * 0.18) + ')'; ctx.fillRect(Math.random() * s, Math.random() * s, 10 + Math.random() * 50, 1.5); } }, 14, 14);
+  const floorNormalTex = makeNormalTexture(512, (ctx, s) => { grayNoise(ctx, s, 9000, 128, 70); grayStains(ctx, s, 20, 100, 60, 14, 60, 0.4); for (let i = 0; i < 40; i++) { ctx.strokeStyle = 'rgba(70,70,70,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); const x = Math.random() * s, y = Math.random() * s; ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 120, y + (Math.random() - 0.5) * 30); ctx.stroke(); } }, 1.6, 14, 14);
+  const tileRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#3f3f3f'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#b8b8b8'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 3, 0, 6, s); ctx.fillRect(0, i * 128 - 3, s, 6); } grayStains(ctx, s, 22, 120, 80, 12, 60, 0.4); grayNoise(ctx, s, 3600, 80, 80); }, 8, 8);
+  const tileNormalTex = makeNormalTexture(512, (ctx, s) => { ctx.fillStyle = '#a8a8a8'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#3a3a3a'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 3, 0, 6, s); ctx.fillRect(0, i * 128 - 3, s, 6); } grayNoise(ctx, s, 5000, 150, 50); }, 2.2, 8, 8);
+  const wallRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#e2e2e2'; ctx.fillRect(0, 0, s, s); grayStains(ctx, s, 30, 205, 50, 16, 80, 0.5); grayStains(ctx, s, 14, 165, 40, 8, 36, 0.4); grayNoise(ctx, s, 6000, 220, 45); }, 4, 2);
+  const wallNormalTex = makeNormalTexture(512, (ctx, s) => { grayNoise(ctx, s, 12000, 128, 42); grayStains(ctx, s, 24, 105, 45, 12, 60, 0.35); for (let i = 0; i < 8; i++) { ctx.strokeStyle = 'rgba(60,60,60,0.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); let x = Math.random() * s, y = Math.random() * s * 0.5; ctx.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (Math.random() - 0.5) * 40; y += 20 + Math.random() * 36; ctx.lineTo(x, y); } ctx.stroke(); } for (let i = 0; i < 18; i++) { ctx.fillStyle = 'rgba(96,96,96,0.35)'; ctx.fillRect(Math.random() * s, Math.random() * s * 0.35, 3 + Math.random() * 6, 70 + Math.random() * 180); } }, 1.35, 4, 2);
+  const wainRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#7a7a7a'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#c4c4c4'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 2, 0, 4, s); ctx.fillRect(0, i * 128 - 2, s, 4); } grayStains(ctx, s, 20, 150, 80, 10, 48, 0.45); grayNoise(ctx, s, 4000, 130, 80); }, 6, 1);
+  const wainNormalTex = makeNormalTexture(512, (ctx, s) => { ctx.fillStyle = '#a0a0a0'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#404040'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 2, 0, 4, s); ctx.fillRect(0, i * 128 - 2, s, 4); } grayNoise(ctx, s, 6000, 150, 55); }, 1.8, 6, 1);
+  const ceilTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#b9b7ae'; ctx.fillRect(0, 0, s, s); for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) { ctx.fillStyle = 'rgba(255,255,248,' + (Math.random() * 0.1) + ')'; ctx.fillRect(tx * 256, ty * 256, 256, 256); } ctx.strokeStyle = '#6d6d66'; ctx.lineWidth = 5; for (let i = 0; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 256, 0); ctx.lineTo(i * 256, s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * 256); ctx.lineTo(s, i * 256); ctx.stroke(); } stains(ctx, s, 12, 'rgba(110,92,58,{A})', 14, 60, 0.2); stains(ctx, s, 10, 'rgba(70,70,64,{A})', 8, 34, 0.18); noise(ctx, s, 5200, 0.05); }, 6, 6);
+  const ceilNormalTex = makeNormalTexture(512, (ctx, s) => { ctx.fillStyle = '#9a9a9a'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#484848'; for (let i = 0; i <= 2; i++) { ctx.fillRect(i * 256 - 3, 0, 6, s); ctx.fillRect(0, i * 256 - 3, s, 6); } grayNoise(ctx, s, 9000, 145, 60); }, 1.7, 6, 6);
+  const woodRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#9a9a9a'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 110; i++) { const v = 110 + (Math.random() * 80) | 0; ctx.strokeStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.5)'; ctx.lineWidth = 0.8 + Math.random() * 2.4; ctx.beginPath(); const y = Math.random() * s; ctx.moveTo(0, y); for (let x = 0; x <= s; x += 64) ctx.lineTo(x, y + Math.sin(x * 0.02 + i) * 3); ctx.stroke(); } grayStains(ctx, s, 12, 175, 60, 12, 48, 0.4); grayNoise(ctx, s, 3000, 150, 60); });
+  const woodNormalTex = makeNormalTexture(512, (ctx, s) => { for (let i = 0; i < 130; i++) { const v = 92 + (Math.random() * 72) | 0; ctx.strokeStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.75)'; ctx.lineWidth = 0.8 + Math.random() * 2.6; ctx.beginPath(); const y = Math.random() * s; ctx.moveTo(0, y); for (let x = 0; x <= s; x += 64) ctx.lineTo(x, y + Math.sin(x * 0.02 + i) * 3); ctx.stroke(); } grayNoise(ctx, s, 4200, 128, 48); }, 1.5);
+  const metalTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#565d63'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 420; i++) { ctx.fillStyle = 'rgba(' + (150 + Math.random() * 70) + ',' + (158 + Math.random() * 70) + ',' + (165 + Math.random() * 70) + ',' + (0.04 + Math.random() * 0.1) + ')'; ctx.fillRect(0, Math.random() * s, s, 1); } stains(ctx, s, 16, 'rgba(122,74,40,{A})', 5, 30, 0.3); stains(ctx, s, 12, 'rgba(30,34,38,{A})', 8, 40, 0.28); for (let i = 0; i < 26; i++) { ctx.strokeStyle = 'rgba(190,198,205,' + (0.1 + Math.random() * 0.22) + ')'; ctx.lineWidth = 1; ctx.beginPath(); const x = Math.random() * s, y = Math.random() * s; ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 90, y + (Math.random() - 0.5) * 12); ctx.stroke(); } noise(ctx, s, 2600, 0.05); });
+  const metalRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#5c5c5c'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 420; i++) { const v = 70 + (Math.random() * 70) | 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.35)'; ctx.fillRect(0, Math.random() * s, s, 1); } grayStains(ctx, s, 18, 215, 40, 5, 32, 0.65); grayNoise(ctx, s, 3600, 105, 80); });
+  const metalNormalTex = makeNormalTexture(512, (ctx, s) => { for (let i = 0; i < 460; i++) { const v = 108 + (Math.random() * 44) | 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.5)'; ctx.fillRect(0, Math.random() * s, s, 1); } grayStains(ctx, s, 16, 88, 50, 5, 30, 0.55); grayNoise(ctx, s, 3200, 128, 46); }, 1.1);
+  const boardRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#8c8c8c'; ctx.fillRect(0, 0, s, s); grayStains(ctx, s, 30, 120, 70, 18, 80, 0.45); grayNoise(ctx, s, 5200, 140, 70); });
+  const boardNormalTex = makeNormalTexture(512, (ctx, s) => { grayNoise(ctx, s, 10000, 128, 36); grayStains(ctx, s, 22, 112, 40, 16, 70, 0.3); }, 0.8);
+  const glassNormalTex = makeNormalTexture(256, (ctx, s) => { for (let i = 0; i < 26; i++) { ctx.fillStyle = 'rgba(150,150,150,0.4)'; ctx.fillRect(Math.random() * s, 0, 2 + Math.random() * 5, s); } grayStains(ctx, s, 10, 140, 30, 10, 44, 0.3); }, 0.45, 2, 2);
+
   const M = {
-    terrazzo: new THREE.MeshStandardMaterial({ map: terrazzoTex, bumpMap: terrazzoTex, bumpScale: 0.02, roughness: 0.24, metalness: 0.12, envMapIntensity: 0.9 }),
-    tileFloor: new THREE.MeshStandardMaterial({ map: tileFloorTex, bumpMap: tileFloorTex, bumpScale: 0.012, roughness: 0.3, metalness: 0.08, envMapIntensity: 0.8 }),
-    wallWhite: new THREE.MeshStandardMaterial({ map: wallWhiteTex, bumpMap: wallWhiteTex, bumpScale: 0.025, roughness: 0.94, metalness: 0, envMapIntensity: 0.25 }),
-    wainGreen: new THREE.MeshStandardMaterial({ map: wainGreenTex, roughness: 0.7, metalness: 0 }),
-    wainBlue: new THREE.MeshStandardMaterial({ map: wainBlueTex, roughness: 0.7, metalness: 0 }),
-    wallTileWhite: new THREE.MeshStandardMaterial({ map: wallTileWhiteTex, roughness: 0.5, metalness: 0.05 }),
-    ceiling: new THREE.MeshStandardMaterial({ map: wallTileWhiteTex, color: 0xd8d8d0, roughness: 0.95 }),
-    base: new THREE.MeshStandardMaterial({ color: 0x3a3f43, roughness: 0.5, metalness: 0.4 }),
-    frame: new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: 0.3, metalness: 0.8 }),
-    aluminum: new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: 0.25, metalness: 0.9 }),
-    pipe: new THREE.MeshStandardMaterial({ color: 0x8a8d90, roughness: 0.4, metalness: 0.7 }),
-    woodDoor: new THREE.MeshStandardMaterial({ map: woodDoorTex, roughness: 0.7, metalness: 0.02 }),
-    woodDesk: new THREE.MeshStandardMaterial({ map: woodDoorTex, color: 0xc8a878, roughness: 0.55, metalness: 0.02 }),
-    chair: new THREE.MeshStandardMaterial({ color: 0x7a5a3f, roughness: 0.7, metalness: 0.02 }),
-    metal: new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: 0.4, metalness: 0.7 }),
-    blackboard: new THREE.MeshStandardMaterial({ map: blackTex, roughness: 0.6 }),
+    terrazzo: new THREE.MeshStandardMaterial({ map: terrazzoTex, roughnessMap: floorRoughTex, normalMap: floorNormalTex, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 1, metalness: 0.04, envMapIntensity: 0.7 }),
+    tileFloor: new THREE.MeshStandardMaterial({ map: tileFloorTex, roughnessMap: tileRoughTex, normalMap: tileNormalTex, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 1, metalness: 0.03, envMapIntensity: 1.2 }),
+    wallWhite: new THREE.MeshStandardMaterial({ map: wallWhiteTex, roughnessMap: wallRoughTex, normalMap: wallNormalTex, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 1, metalness: 0, envMapIntensity: 0.32 }),
+    wainGreen: new THREE.MeshStandardMaterial({ map: wainGreenTex, roughnessMap: wainRoughTex, normalMap: wainNormalTex, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 1, metalness: 0, envMapIntensity: 0.55 }),
+    wainBlue: new THREE.MeshStandardMaterial({ map: wainBlueTex, roughnessMap: wainRoughTex, normalMap: wainNormalTex, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 1, metalness: 0, envMapIntensity: 0.55 }),
+    wallTileWhite: new THREE.MeshStandardMaterial({ map: wallTileWhiteTex, roughnessMap: tileRoughTex, normalMap: tileNormalTex, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.85, metalness: 0.02, envMapIntensity: 0.8 }),
+    ceiling: new THREE.MeshStandardMaterial({ map: ceilTex, normalMap: ceilNormalTex, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.96, metalness: 0, envMapIntensity: 0.22 }),
+    base: new THREE.MeshStandardMaterial({ map: metalTex, color: 0x777d82, roughnessMap: metalRoughTex, normalMap: metalNormalTex, roughness: 1, metalness: 0.55, envMapIntensity: 0.8 }),
+    frame: new THREE.MeshStandardMaterial({ map: metalTex, color: 0xd2d6da, roughnessMap: metalRoughTex, normalMap: metalNormalTex, roughness: 0.85, metalness: 0.85, envMapIntensity: 1.1 }),
+    aluminum: new THREE.MeshStandardMaterial({ map: metalTex, color: 0xe2e6ea, roughnessMap: metalRoughTex, normalMap: metalNormalTex, roughness: 0.7, metalness: 0.9, envMapIntensity: 0.95 }),
+    pipe: new THREE.MeshStandardMaterial({ map: metalTex, color: 0xb9bcbe, roughnessMap: metalRoughTex, normalMap: metalNormalTex, roughness: 1, metalness: 0.78, envMapIntensity: 0.95 }),
+    woodDoor: new THREE.MeshStandardMaterial({ map: woodDoorTex, roughnessMap: woodRoughTex, normalMap: woodNormalTex, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 1, metalness: 0, envMapIntensity: 0.45 }),
+    woodDesk: new THREE.MeshStandardMaterial({ map: woodDoorTex, color: 0xd8b888, roughnessMap: woodRoughTex, normalMap: woodNormalTex, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.92, metalness: 0, envMapIntensity: 0.6 }),
+    chair: new THREE.MeshStandardMaterial({ map: woodDoorTex, color: 0xa87c55, roughnessMap: woodRoughTex, normalMap: woodNormalTex, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 1, metalness: 0, envMapIntensity: 0.45 }),
+    metal: new THREE.MeshStandardMaterial({ map: metalTex, color: 0x9aa0a6, roughnessMap: metalRoughTex, normalMap: metalNormalTex, roughness: 1, metalness: 0.82, envMapIntensity: 1.0 }),
+    blackboard: new THREE.MeshStandardMaterial({ map: blackTex, roughnessMap: boardRoughTex, normalMap: boardNormalTex, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 1, metalness: 0, envMapIntensity: 0.5 }),
     boardNews: new THREE.MeshStandardMaterial({ map: newsTex, roughness: 0.8 }),
     cert: new THREE.MeshStandardMaterial({ map: certTex, roughness: 0.8 }),
     sched: new THREE.MeshStandardMaterial({ map: schedTex, roughness: 0.8 }),
     quote: new THREE.MeshStandardMaterial({ map: quoteTex, roughness: 0.8 }),
     poster: new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.9 }),
-    glassClear: new THREE.MeshStandardMaterial({ color: 0x9fb8c8, transparent: true, opacity: 0.22, roughness: 0.06, metalness: 0.4, envMapIntensity: 1.4, side: THREE.DoubleSide }),
+    glassClear: new THREE.MeshPhysicalMaterial({ color: 0xaec6d4, transparent: true, opacity: 0.18, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, normalMap: glassNormalTex, normalScale: new THREE.Vector2(0.22, 0.22), envMapIntensity: 1.7, side: THREE.DoubleSide }),
     exit: new THREE.MeshBasicMaterial({ color: 0x39ff6a }),
     fixture: new THREE.MeshBasicMaterial({ color: 0xdfe6ee }),
     fixtureOff: new THREE.MeshBasicMaterial({ color: 0x14171b }),
     red: new THREE.MeshStandardMaterial({ color: 0x8c2f2f, roughness: 0.4, metalness: 0.3 }),
     book: new THREE.MeshStandardMaterial({ map: posterTex, color: 0x9a6a4a, roughness: 0.75 }),
     ground: new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1 }),
-    locker: new THREE.MeshStandardMaterial({ color: 0x3f4a52, roughness: 0.4, metalness: 0.6 }),
+    locker: new THREE.MeshStandardMaterial({ map: metalTex, color: 0x7d8b94, roughnessMap: metalRoughTex, normalMap: metalNormalTex, roughness: 1, metalness: 0.72, envMapIntensity: 0.95 }),
     treeTrunk: new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 1 }),
     treeLeaf: new THREE.MeshStandardMaterial({ color: 0x1e2b20, roughness: 1 }),
     windowLit: new THREE.MeshBasicMaterial({ color: 0xffe9b0, fog: false }),
-    partition: new THREE.MeshStandardMaterial({ color: 0x8a9298, roughness: 0.6, metalness: 0.3 }),
-    stair: new THREE.MeshStandardMaterial({ map: terrazzoTex, color: 0xb8b8b2, roughness: 0.6, metalness: 0.05 })
+    partition: new THREE.MeshStandardMaterial({ map: metalTex, color: 0xc2c9cd, roughnessMap: metalRoughTex, normalMap: metalNormalTex, roughness: 1, metalness: 0.45, envMapIntensity: 0.75 }),
+    stair: new THREE.MeshStandardMaterial({ map: terrazzoTex, color: 0xc4c4bc, roughnessMap: floorRoughTex, normalMap: floorNormalTex, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 1, metalness: 0.03, envMapIntensity: 0.9 })
   };
 
   const _geoCache = {};
@@ -4300,8 +4353,8 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       if (y0 <= 0.01) addBox(len, 0.12, 0.04, (aa + bb) / 2, curY + 0.06, faceZ + dir * 0.03, M.base, {});
     }
   }
-  function addDoorZ(x, a, b) { addBox(0.2, DOOR_H, 0.06, x, curY + DOOR_H / 2, a + 0.05, M.frame, {}); addBox(0.2, DOOR_H, 0.06, x, curY + DOOR_H / 2, b - 0.05, M.frame, {}); }
-  function addDoorX(z, a, b) { addBox(0.06, DOOR_H, 0.2, a + 0.05, curY + DOOR_H / 2, z, M.frame, {}); addBox(0.06, DOOR_H, 0.2, b - 0.05, curY + DOOR_H / 2, z, M.frame, {}); }
+  function addDoorZ(x, a, b) { addBox(0.24, DOOR_H, 0.09, x, curY + DOOR_H / 2, a + 0.05, M.frame, {}); addBox(0.24, DOOR_H, 0.09, x, curY + DOOR_H / 2, b - 0.05, M.frame, {}); addBox(0.24, 0.1, Math.abs(b - a), x, curY + DOOR_H + 0.03, (a + b) / 2, M.frame, {}); addBox(0.3, 0.025, Math.abs(b - a), x, curY + 0.012, (a + b) / 2, M.metal, {}); }
+  function addDoorX(z, a, b) { addBox(0.09, DOOR_H, 0.24, a + 0.05, curY + DOOR_H / 2, z, M.frame, {}); addBox(0.09, DOOR_H, 0.24, b - 0.05, curY + DOOR_H / 2, z, M.frame, {}); addBox(Math.abs(b - a), 0.1, 0.24, (a + b) / 2, curY + DOOR_H + 0.03, z, M.frame, {}); addBox(Math.abs(b - a), 0.025, 0.3, (a + b) / 2, curY + 0.012, z, M.metal, {}); }
   function addWindowZ(wallCX, faceX, a, b, y0, y1) {
     const ww = b - a, wh = y1 - y0, cy = (y0 + y1) / 2, cz = (a + b) / 2;
     const dir = (faceX > wallCX) ? 1 : -1;
@@ -4313,7 +4366,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     addBox(0.12, wh, 0.06, wallCX, curY + cy, b - 0.04, M.aluminum, {});
     addBox(0.12, 0.06, ww, wallCX, curY + y0 + 0.03, cz, M.aluminum, {});
     addBox(0.12, 0.06, ww, wallCX, curY + y1 - 0.03, cz, M.aluminum, {});
-    addBox(0.12, wh, 0.04, wallCX, curY + cy, cz, M.aluminum, {});
+    addBox(0.12, wh, 0.04, wallCX, curY + cy, cz, M.aluminum, {}); addBox(0.12, 0.04, ww, wallCX, curY + cy, cz, M.aluminum, {}); addBox(0.26, 0.05, ww + 0.12, wallCX, curY + y0 - 0.025, cz, M.base, {});
   }
   function buildRoom(x0, x1, z0, z1, opts) {
     opts = opts || {};
@@ -4328,8 +4381,8 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     return { cx, cz };
   }
 
-  function addDesk(x, z, y, rotY) { const g = new THREE.Object3D(); g.position.set(x, y, z); g.rotation.y = rotY || 0; childBox(g, 0.65, 0.05, 0.45, 0, 0.72, 0, M.woodDesk, true); childBox(g, 0.05, 0.7, 0.05, -0.28, 0.35, -0.18, M.metal, true); childBox(g, 0.05, 0.7, 0.05, 0.28, 0.35, -0.18, M.metal, true); childBox(g, 0.05, 0.7, 0.05, -0.28, 0.35, 0.18, M.metal, true); childBox(g, 0.05, 0.7, 0.05, 0.28, 0.35, 0.18, M.metal, true); scene.add(g); collidersByFloor[curFloor].push({ minX: x - 0.35, maxX: x + 0.35, minZ: z - 0.25, maxZ: z + 0.25 }); }
-  function addChair(x, z, y, rotY, fallen) { const g = new THREE.Object3D(); g.position.set(x, fallen ? y + 0.15 : y, z); if (fallen) g.rotation.x = Math.PI / 2; else g.rotation.y = rotY || 0; childBox(g, 0.4, 0.05, 0.4, 0, 0.45, 0, M.chair, true); childBox(g, 0.4, 0.5, 0.05, 0, 0.72, -0.18, M.chair, true); childBox(g, 0.04, 0.44, 0.04, -0.16, 0.22, -0.16, M.metal, true); childBox(g, 0.04, 0.44, 0.04, 0.16, 0.22, -0.16, M.metal, true); childBox(g, 0.04, 0.44, 0.04, -0.16, 0.22, 0.16, M.metal, true); childBox(g, 0.04, 0.44, 0.04, 0.16, 0.22, 0.16, M.metal, true); scene.add(g); if (!fallen) collidersByFloor[curFloor].push({ minX: x - 0.25, maxX: x + 0.25, minZ: z - 0.25, maxZ: z + 0.25 }); }
+  function addDesk(x, z, y, rotY) { const g = new THREE.Object3D(); g.position.set(x, y, z); g.rotation.y = rotY || 0; childBox(g, 0.65, 0.05, 0.45, 0, 0.72, 0, M.woodDesk, true); childBox(g, 0.67, 0.018, 0.47, 0, 0.695, 0, M.woodDoor, false); childBox(g, 0.52, 0.13, 0.36, 0, 0.6, 0.01, M.woodDoor, true); childBox(g, 0.16, 0.025, 0.03, 0, 0.6, 0.21, M.frame, false); childBox(g, 0.05, 0.7, 0.05, -0.28, 0.35, -0.18, M.metal, true); childBox(g, 0.05, 0.7, 0.05, 0.28, 0.35, -0.18, M.metal, true); childBox(g, 0.05, 0.7, 0.05, -0.28, 0.35, 0.18, M.metal, true); childBox(g, 0.05, 0.7, 0.05, 0.28, 0.35, 0.18, M.metal, true); childBox(g, 0.52, 0.04, 0.04, 0, 0.14, -0.18, M.metal, false); childBox(g, 0.52, 0.04, 0.04, 0, 0.14, 0.18, M.metal, false); scene.add(g); collidersByFloor[curFloor].push({ minX: x - 0.35, maxX: x + 0.35, minZ: z - 0.25, maxZ: z + 0.25 }); }
+  function addChair(x, z, y, rotY, fallen) { const g = new THREE.Object3D(); g.position.set(x, fallen ? y + 0.15 : y, z); if (fallen) g.rotation.x = Math.PI / 2; else g.rotation.y = rotY || 0; childBox(g, 0.4, 0.05, 0.4, 0, 0.45, 0, M.chair, true); childBox(g, 0.4, 0.13, 0.045, 0, 0.9, -0.18, M.chair, true); childBox(g, 0.4, 0.1, 0.04, 0, 0.68, -0.18, M.chair, true); childBox(g, 0.05, 0.48, 0.045, -0.17, 0.7, -0.18, M.metal, true); childBox(g, 0.05, 0.48, 0.045, 0.17, 0.7, -0.18, M.metal, true); childBox(g, 0.04, 0.44, 0.04, -0.16, 0.22, -0.16, M.metal, true); childBox(g, 0.04, 0.44, 0.04, 0.16, 0.22, -0.16, M.metal, true); childBox(g, 0.04, 0.44, 0.04, -0.16, 0.22, 0.16, M.metal, true); childBox(g, 0.04, 0.44, 0.04, 0.16, 0.22, 0.16, M.metal, true); scene.add(g); if (!fallen) collidersByFloor[curFloor].push({ minX: x - 0.25, maxX: x + 0.25, minZ: z - 0.25, maxZ: z + 0.25 }); }
   function addShelf(x, z, y, rotY) { const g = new THREE.Object3D(); g.position.set(x, y, z); g.rotation.y = rotY || 0; childBox(g, 1.2, 0.05, 0.35, 0, 0.03, 0, M.woodDesk, false); childBox(g, 0.05, 1.8, 0.35, -0.55, 0.95, 0, M.woodDesk, false); childBox(g, 0.05, 1.8, 0.35, 0.55, 0.95, 0, M.woodDesk, false); for (let s = 0; s < 3; s++) childBox(g, 1.1, 0.04, 0.32, 0, 0.55 + s * 0.55, 0, M.woodDesk, false); for (let i = 0; i < 12; i++) childBox(g, 0.08, 0.3, 0.22, (Math.random() - 0.5) * 0.9, 0.6 + (i % 3) * 0.55, 0, M.book, false); scene.add(g); if (rotY) collidersByFloor[curFloor].push({ minX: x - 0.2, maxX: x + 0.2, minZ: z - 0.6, maxZ: z + 0.6 }); else collidersByFloor[curFloor].push({ minX: x - 0.6, maxX: x + 0.6, minZ: z - 0.2, maxZ: z + 0.2 }); }
   function addTable(x, z, y, w, d) { addBox(w, 0.05, d, x, y + 0.72, z, M.woodDesk, { castShadow: true }); addBox(0.06, 0.7, 0.06, x - w / 2 + 0.1, y + 0.35, z - d / 2 + 0.1, M.metal, { castShadow: true }); addBox(0.06, 0.7, 0.06, x + w / 2 - 0.1, y + 0.35, z - d / 2 + 0.1, M.metal, { castShadow: true }); addBox(0.06, 0.7, 0.06, x - w / 2 + 0.1, y + 0.35, z + d / 2 - 0.1, M.metal, { castShadow: true }); addBox(0.06, 0.7, 0.06, x + w / 2 - 0.1, y + 0.35, z + d / 2 - 0.1, M.metal, { castShadow: true }); collidersByFloor[curFloor].push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 }); }
   function addStall(x, z, y) { addBox(0.05, 1.8, 1.4, x - 0.5, y + 0.9, z, M.partition, { castShadow: true }); addBox(0.05, 1.8, 1.4, x + 0.5, y + 0.9, z, M.partition, { castShadow: true }); addBox(0.9, 1.6, 0.04, x, y + 0.85, z + 0.7, M.partition, { castShadow: true }); addBox(0.35, 0.4, 0.45, x, y + 0.2, z - 0.3, M.base, { castShadow: true }); addBox(0.3, 0.35, 0.2, x, y + 0.5, z - 0.5, M.base, {}); collidersByFloor[curFloor].push({ minX: x - 0.5, maxX: x + 0.5, minZ: z - 0.75, maxZ: z + 0.75 }); }
@@ -4365,7 +4418,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     addBox(2.8, 1.3, 0.06, cx, y + 1.9, z0 - 0.03, M.blackboard, {});
     addBox(3.0, 0.08, 0.1, cx, y + 1.28, z0 - 0.05, M.aluminum, {});
     addBox(2.8, 1.3, 0.06, cx, y + 1.9, z1 + 0.03, M.boardNews, {});
-    addBox(0.9, 1.0, 0.6, cx, y + 0.5, z0 - 1.7, M.woodDesk, { collider: true });
+    addBox(0.9, 1.0, 0.6, cx, y + 0.5, z0 - 1.7, M.woodDesk, { collider: true }); addBox(0.98, 0.05, 0.68, cx, y + 1.02, z0 - 1.7, M.woodDoor, {}); addBox(0.7, 0.16, 0.04, cx, y + 0.78, z0 - 1.38, M.woodDoor, {}); addBox(0.18, 0.03, 0.04, cx, y + 0.78, z0 - 1.35, M.frame, {});
     addBox(0.2, 0.08, 0.12, cx - 0.15, y + 1.04, z0 - 1.7, M.book, {});
     addBox(0.12, 0.03, 0.06, cx + 0.2, y + 1.02, z0 - 1.7, M.quote, {});
     addBox(0.06, 0.05, 0.1, cx + 0.05, y + 1.03, z0 - 1.7, M.poster, {});
@@ -4393,7 +4446,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     addBox(0.05, 1.85, 0.52, wx + 0.37, y + 1.0, wz - 0.28, M.woodDesk, {});
     addBox(0.05, 1.85, 0.52, wx + 0.37, y + 1.0, wz + 0.28, M.woodDesk, {});
     addBox(0.06, 0.22, 0.04, wx + 0.42, y + 1.05, wz - 0.06, M.frame, {});
-    addBox(0.06, 0.22, 0.04, wx + 0.42, y + 1.05, wz + 0.06, M.frame, {});
+    addBox(0.06, 0.22, 0.04, wx + 0.42, y + 1.05, wz + 0.06, M.frame, {}); addBox(0.78, 0.07, 1.23, wx, y + 2.08, wz, M.woodDoor, {}); addBox(0.78, 0.09, 1.23, wx, y + 0.045, wz, M.woodDoor, {}); addBox(0.04, 0.12, 0.05, wx + 0.41, y + 1.72, wz - 0.5, M.frame, {}); addBox(0.04, 0.12, 0.05, wx + 0.41, y + 0.34, wz - 0.5, M.frame, {}); addBox(0.04, 0.12, 0.05, wx + 0.41, y + 1.72, wz + 0.5, M.frame, {}); addBox(0.04, 0.12, 0.05, wx + 0.41, y + 0.34, wz + 0.5, M.frame, {});
     if (S.hideSpots) S.hideSpots.push({ x: wx, z: wz, floor: curFloor, exitX: wx + 1.15, exitZ: wz, yaw: -Math.PI / 2, label: '衣柜' });
   }
   function office(x0, x1, z0, z1, y) {
@@ -4447,8 +4500,8 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     addPipeZ(0.05, 4 - corrNorth, 0.35, y + H - 0.22, (4 + corrNorth) / 2);
     addPipeZ(0.03, 4 - corrNorth, 0.6, y + H - 0.32, (4 + corrNorth) / 2);
     for (let i = 0; i < 5; i++) { const z = 0 - i * 6; addBox(1.3, 0.05, 0.3, 0, y + H - 0.08, z, (i === 2) ? M.fixtureOff : M.fixture, {});
-      if (i !== 2 && S.lightGlows) { const gm = new THREE.SpriteMaterial({ map: glowTexture(), color: 0xcfe0ee, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false });
-        const spr = new THREE.Sprite(gm); spr.scale.set(2.6, 1.5, 1); spr.position.set(0, y + H - 0.25, z); scene.add(spr); S.lightGlows.push(gm); } }
+      if (i !== 2 && S.lightGlows) { const gm = new THREE.SpriteMaterial({ map: glowTexture(), color: [0xd8e6f2, 0xffe4ba, 0xcfe0ee, 0xbfe6cc, 0xd8e6f2][i % 5], transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }); gm.userData.base = 0.4;
+        const spr = new THREE.Sprite(gm); spr.scale.set(3.1, 1.8, 1); spr.position.set(0, y + H - 0.25, z); scene.add(spr); S.lightGlows.push(gm); } }
     addBox(0.05, 0.7, 1.0, 1.47, y + 1.6, -8, M.poster, {});
     addBox(0.02, 0.7, 0.5, 1.49, y + 1.7, -12, M.cert, {});
     addBox(0.02, 0.7, 0.5, -1.49, y + 1.7, -9, M.sched, {});
@@ -4519,7 +4572,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     S.envTex = null; // 环境反射由主循环用主 renderer 生成 PMREM 后挂载
     S.lightGlows = [];
     const moon = new THREE.DirectionalLight(C.lighting.moon.color, C.lighting.moon.intensity);
-    moon.position.set(-10, 12, -6); scene.add(moon);
+    moon.position.set(-18, 24, -10); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); moon.shadow.camera.left = -26; moon.shadow.camera.right = 26; moon.shadow.camera.top = 30; moon.shadow.camera.bottom = -30; moon.shadow.camera.near = 2; moon.shadow.camera.far = 70; moon.shadow.bias = -0.00035; moon.shadow.normalBias = 0.03; moon.target.position.set(0, 0, -8); scene.add(moon); scene.add(moon.target); S.moon = moon;
 
     addBox(200, 0.2, 200, 0, -0.3, 0, M.ground, {});
     addTree(-14, 2, 1.2); addTree(-16, -10, 1.4); addTree(-13, -20, 1.1); addTree(-15, -42, 1.5);
@@ -4530,7 +4583,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     addBox(0.2, 2, 34, -35, 1, 17, fenceMat, { collider: 'always' });
     addBox(0.2, 2, 34, 35, 1, 17, fenceMat, { collider: 'always' });
     addCollider(70, 0.2, 0, -45, 'always'); addCollider(0.2, 90, -35, -5, 'always'); addCollider(0.2, 90, 35, -5, 'always');
-    const moonDisc = new THREE.Mesh(new THREE.CircleGeometry(3, 16), new THREE.MeshBasicMaterial({ color: 0xa8bcd0, fog: false }));
+    const moonDisc = new THREE.Mesh(new THREE.CircleGeometry(3, 32), new THREE.MeshBasicMaterial({ color: 0xd7e6f2, fog: false })); { const mg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0x9fc2e0, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); mg.scale.set(17, 17, 1); mg.position.set(-49, 30, -20); scene.add(mg); }
     moonDisc.position.set(-50, 30, -20); moonDisc.rotation.y = Math.PI / 2; scene.add(moonDisc);
 
     buildFloor(0, 0);
@@ -4588,21 +4641,34 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     addSign(1.49, 2.35, -23.5, '楼梯间', -1);
     addSign(1.49, FLOOR_H + 2.35, -23.5, '楼梯间', -1);
     addSign(1.49, 2 * FLOOR_H + 2.35, -23.5, '楼梯间', -1);
-    const stairLight = new THREE.PointLight(0xbfcbd8, 0.30, 8, 1); stairLight.position.set(0, FLOOR_H + 2.6, -28); scene.add(stairLight);
+    const stairLight = new THREE.PointLight(0xb9c9d8, 0.85, 10, 2); stairLight.position.set(0, FLOOR_H + 2.6, -28); scene.add(stairLight);
 
-    const l1 = new THREE.PointLight(0xbfcbd8, 0.36, 9, 1); l1.position.set(0, 2.7, -4); scene.add(l1);
-    flicker = new THREE.PointLight(C.lighting.flicker.color, C.lighting.flicker.intensity, 12, 1); flicker.position.set(0, 2.7, -16); scene.add(flicker);
-    const l2 = new THREE.PointLight(0xbfcbd8, 0.32, 9, 1); l2.position.set(0, FLOOR_H + 2.7, -10); scene.add(l2);
-    const l3 = new THREE.PointLight(0x8fa8b8, 0.24, 7, 1); l3.position.set(-5, 2.7, 0); scene.add(l3);
-    const l4 = new THREE.PointLight(0xbfcbd8, 0.30, 9, 1); l4.position.set(0, 2 * FLOOR_H + 2.7, -10); scene.add(l4);
+    const l1 = new THREE.PointLight(0xd8e4ee, 1.05, 11, 2); l1.position.set(0, 2.7, -4); scene.add(l1);
+    flicker = new THREE.PointLight(C.lighting.flicker.color, C.lighting.flicker.intensity, 13, 2); flicker.position.set(0, 2.7, -16); scene.add(flicker);
+    const l2 = new THREE.PointLight(0xffe2b8, 0.95, 11, 2); l2.position.set(0, FLOOR_H + 2.7, -10); scene.add(l2);
+    const l3 = new THREE.PointLight(0x9fd8b8, 0.7, 9, 2); l3.position.set(-5, 2.7, 0); scene.add(l3);
+    const l4 = new THREE.PointLight(0xc4d4e4, 0.9, 11, 2); l4.position.set(0, 2 * FLOOR_H + 2.7, -10); scene.add(l4);
 
-    dustCount = 200;
+    dustCount = 460;
     const dustPos = new Float32Array(dustCount * 3);
     dustSpeed = new Float32Array(dustCount);
     for (let i = 0; i < dustCount; i++) { dustPos[i * 3] = -8.5 + Math.random() * 17; dustPos[i * 3 + 1] = Math.random() * (2 * FLOOR_H + 3); dustPos[i * 3 + 2] = -36 + Math.random() * 46; dustSpeed[i] = 0.05 + Math.random() * 0.15; }
     dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-    const dustMat = new THREE.PointsMaterial({ color: 0xbfc9d2, size: 0.018, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false });
+    const dustMat = new THREE.ShaderMaterial({
+      uniforms: { uCamPos: { value: new THREE.Vector3() }, uCamDir: { value: new THREE.Vector3(0, 0, -1) }, uFlash: { value: 0 }, uTime: { value: 0 }, uPixelRatio: { value: 1 } },
+      vertexShader: 'uniform vec3 uCamPos; uniform vec3 uCamDir; uniform float uFlash; uniform float uPixelRatio; varying float vGlow; varying float vFade;' +
+        'void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vec3 toP = wp.xyz - uCamPos; float dist = length(toP);' +
+        'float cone = smoothstep(0.86, 0.985, dot(normalize(toP), normalize(uCamDir)));' +
+        'vGlow = uFlash * cone * (1.0 - smoothstep(2.0, 11.0, dist)); vFade = (1.0 - smoothstep(7.0, 26.0, dist));' +
+        'vec4 mv = viewMatrix * wp; gl_PointSize = clamp((1.6 + vGlow * 2.6) * uPixelRatio * 2.2 / max(0.4, -mv.z), 1.0, 7.0 * uPixelRatio);' +
+        'gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'varying float vGlow; varying float vFade; void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q); float a = (1.0 - smoothstep(0.05, 0.5, d));' +
+        'vec3 col = mix(vec3(0.55, 0.62, 0.7), vec3(1.0, 0.9, 0.72), vGlow);' +
+        'gl_FragColor = vec4(col, a * (0.05 + vGlow * 0.75) * vFade); }',
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    S.dustMat = dustMat;
     scene.add(new THREE.Points(dustGeo, dustMat));
 
     S.batteries = [];
@@ -4623,7 +4689,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     addBox(0.18, 0.1, 1.9, 3.05, 0.05, 16, M.frame, {}); addBox(0.18, 0.1, 1.9, 4.95, 0.05, 16, M.frame, {});
     const hatchDoor = addBox(1.5, 0.08, 1.5, 4, 0.35, 14.9, ironMat, {}); hatchDoor.rotation.x = -0.85;
     addBox(1.5, 0.05, 0.12, 4, 0.1, 16.72, glowRedMat, {});
-    const hatchLight = new THREE.PointLight(0xff4030, 0.8, 6, 1); hatchLight.position.set(4, 0.7, 16); hatchLight.userData.keep = true; scene.add(hatchLight);
+    const hatchLight = new THREE.PointLight(0xff4030, 1.7, 7, 2); hatchLight.position.set(4, 0.7, 16); hatchLight.userData.keep = true; scene.add(hatchLight);
     addSign(4, 1.15, 17.6, '配电重地', 0);
 
     const BY = -FLOOR_H;
@@ -4676,8 +4742,8 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     const folder = bBox(0.42, 0.05, 0.3, -3.5, BY + 0.8, 21.5, folderMat, false); folder.rotation.y = 0.35;
     bBox(0.3, 0.04, 0.22, -3.95, BY + 0.79, 21.35, M.poster, false);
     // 地下室灯光：单盏红光 + 微弱冷光
-    const baseRed = new THREE.PointLight(0xff2818, 1.1, 13, 1); baseRed.position.set(0, BY + 2.9, 18); baseRed.userData.keep = true; scene.add(baseRed);
-    const baseCold = new THREE.PointLight(0x9fb4c8, 0.5, 9, 1); baseCold.position.set(-3.5, BY + 2.6, 21); baseCold.userData.keep = true; scene.add(baseCold);
+    const baseRed = new THREE.PointLight(0xff2818, 2.6, 15, 2); baseRed.position.set(0, BY + 2.9, 18); baseRed.userData.keep = true; scene.add(baseRed);
+    const baseCold = new THREE.PointLight(0x9fb4c8, 1.25, 11, 2); baseCold.position.set(-3.5, BY + 2.6, 21); baseCold.userData.keep = true; scene.add(baseCold);
     bBox(0.5, 0.07, 0.22, 0, BY + 3.12, 18, glowRedMat, false);
     S.basement = { entrance: { x: 4, z: 16 }, exit: { x: 4, z: 13.6 }, archive: { x: -3.5, z: 21.5 }, folder, redLight: baseRed, colliders: collidersBasement };
 
@@ -4689,7 +4755,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.24, 8), goldMat); shaft.position.y = -0.02; g.add(shaft);
       childBox(g, 0.09, 0.035, 0.03, 0.05, -0.1, 0, goldMat, false);
       childBox(g, 0.07, 0.035, 0.03, 0.04, -0.16, 0, goldMat, false);
-      const glow = new THREE.PointLight(0xffd860, 0.55, 3.2, 1); g.add(glow);
+      const glow = new THREE.PointLight(0xffd860, 1.0, 4, 2); g.add(glow);
       g.position.set(x, y, z); scene.add(g);
       return g;
     }
@@ -4747,7 +4813,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
 
 
     // ===== 学校元素增补（静态，矩阵冻结规则自动覆盖）=====
-    function canvasTex(w, h, painter) { const c = document.createElement('canvas'); c.width = w; c.height = h; painter(c.getContext('2d'), w, h); const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; return tex; }
+    function canvasTex(w, h, painter) { const c = document.createElement('canvas'); c.width = w; c.height = h; painter(c.getContext('2d'), w, h); const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8; return tex; }
     function signPlane(w, h, tex, x, y, z, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }
     const eyeChartTex = canvasTex(256, 320, (ctx, w, h) => { ctx.fillStyle = '#d9d4c2'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#24304a'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('眼保健操', 128, 42);
       ctx.font = '19px sans-serif'; ctx.fillStyle = '#3a3a3a'; ['第一节 按揉攒竹穴', '第二节 按压睛明穴', '第三节 按揉四白穴', '第四节 按太阳穴', '轮刮眼眶'].forEach((t, i) => ctx.fillText(t, 128, 92 + i * 42));
@@ -4872,10 +4938,10 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     armR.rotation.x = -1.18;                                                          // 右臂前举手电
     const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.048, 0.2, 8), M.metal);
     torch.position.set(0, -1.12, 0.12); torch.rotation.x = Math.PI / 2; armR.add(torch);
-    const guardSpot = new THREE.SpotLight(0xd9ffd9, 2.6, 16, 0.42, 0.6, 1);           // 惨白偏绿光束
+    const guardSpot = new THREE.SpotLight(0xd9ffd9, 3.1, 17, 0.42, 0.68, 2); guardSpot.shadow.bias = -0.0004; guardSpot.shadow.normalBias = 0.02;           // 惨白偏绿光束
     guardSpot.position.set(0.30, 1.5, 0.4); guard.add(guardSpot);
     guardSpot.target.position.set(0.30, 0.9, 8); guard.add(guardSpot.target);
-    const coneMat = new THREE.MeshBasicMaterial({ color: 0xbfffc8, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const coneMat = makeVolumetricCone(0xbfffc8, 0.22); Object.defineProperty(coneMat, 'opacity', { get() { return coneMat.uniforms.uOpacity.value / 7; }, set(v) { coneMat.uniforms.uOpacity.value = v * 7; } }); S.volumetricMats = S.volumetricMats || []; S.volumetricMats.push(coneMat);
     const cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 6.5, 14, 1, true), coneMat);
     cone.position.set(0.30, 1.38, 3.6); cone.rotation.x = -Math.PI / 2 - 0.06; guard.add(cone);
     guard.position.set(0, 0, 6); scene.add(guard);
@@ -4934,20 +5000,20 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
   S.broadcastFlickerUntil = -1;
   S.update = function (t) {
     if (!flicker) return;
-    if (t < S.broadcastFlickerUntil) { const v = (Math.sin(t * 26) > 0 ? 0.12 : 1.15); S.pointLights.forEach(l => l.intensity = l.userData.base * v); if (S.lightGlows) S.lightGlows.forEach(m => m.opacity = 0.32 * v); return; }
+    if (t < S.broadcastFlickerUntil) { const v = (Math.sin(t * 26) > 0 ? 0.12 : 1.15); S.pointLights.forEach(l => l.intensity = l.userData.base * v); if (S.lightGlows) S.lightGlows.forEach(m => m.opacity = (m.userData.base || 0.32) * v); return; }
     if (t > nextBlackout && blackoutUntil < 0) { blackoutUntil = t + 3.5 + Math.random() * 4; S.blackout = true; if (S.onBlackout) S.onBlackout(); }
     if (blackoutUntil > 0) {
       const remain = blackoutUntil - t;
       if (remain <= 0) { blackoutUntil = -1; S.blackout = false; nextBlackout = t + 15 + Math.random() * 18; if (S.onPowerBack) S.onPowerBack(); }
       else { const sputter = remain < 1.2 ? (Math.sin(t * 9) > 0.2 ? 0.45 : 0) : (Math.sin(t * 2.3) > 0.97 ? 0.2 : 0);
-        S.pointLights.forEach(l => l.intensity = l.userData.base * sputter); if (S.lightGlows) S.lightGlows.forEach(m => m.opacity = 0.32 * sputter); return; }
+        S.pointLights.forEach(l => l.intensity = l.userData.base * sputter); if (S.lightGlows) S.lightGlows.forEach(m => m.opacity = (m.userData.base || 0.32) * sputter); return; }
     }
     S.pointLights.forEach(l => { if (l !== flicker) l.intensity = l.userData.base; });
-    if (S.lightGlows) S.lightGlows.forEach(m => m.opacity = 0.32);
+    if (S.lightGlows) S.lightGlows.forEach(m => m.opacity = m.userData.base || 0.32);
     if (Math.sin(t * 1.7) > 0.995) { flicker.intensity = 0.05; return; }
     flicker.intensity = C.lighting.flicker.intensity * (0.82 + 0.18 * Math.sin(t * 3.2)) * (Math.sin(t * 0.9) > 0.96 ? 0.25 : 1);
   };
-  S.updateDust = function (dt, t) { if (!dustGeo) return; const arr = dustGeo.attributes.position.array; for (let i = 0; i < dustCount; i++) { arr[i * 3 + 1] += dustSpeed[i] * dt; if (arr[i * 3 + 1] > 2 * FLOOR_H + 3) arr[i * 3 + 1] = 0.02; arr[i * 3] += Math.sin(t * 0.5 + i * 0.7) * 0.0006; arr[i * 3 + 2] += Math.cos(t * 0.4 + i * 0.5) * 0.0006; } dustGeo.attributes.position.needsUpdate = true; };
+  S.updateDust = function (dt, t) { if (S.dustMat) S.dustMat.uniforms.uTime.value = t; if (S.volumetricMats) S.volumetricMats.forEach(m => m.uniforms.uTime.value = t); if (!dustGeo) return; const arr = dustGeo.attributes.position.array; for (let i = 0; i < dustCount; i++) { arr[i * 3 + 1] += dustSpeed[i] * dt; if (arr[i * 3 + 1] > 2 * FLOOR_H + 3) arr[i * 3 + 1] = 0.02; arr[i * 3] += Math.sin(t * 0.5 + i * 0.7) * 0.0006; arr[i * 3 + 2] += Math.cos(t * 0.4 + i * 0.5) * 0.0006; } dustGeo.attributes.position.needsUpdate = true; };
 
   Game.Scene = S;
 })();
@@ -4969,14 +5035,14 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     colByFloor = o.collidersByFloor; colAlways = o.collidersAlways; colBasement = o.collidersBasement || []; stairs = o.stairs; FLOOR_H = o.floorHeight; FLOORS = o.floors;
     yaw = new THREE.Object3D(); currentEye = C.player.eyeHeight; yaw.position.set(-2.6, currentEye, -14.0); yaw.rotation.y = -Math.PI / 2; o.scene.add(yaw);
     const _vs0 = Game.viewSize(); camera = new THREE.PerspectiveCamera(70, _vs0.w / _vs0.h, 0.1, 80); yaw.add(camera); P.camera = camera;
-    const spot = new THREE.SpotLight(C.lighting.flashlight.color, C.lighting.flashlight.intensity, C.lighting.flashlight.distance, C.lighting.flashlight.angle, C.lighting.flashlight.penumbra, 1);
+    const spot = new THREE.SpotLight(C.lighting.flashlight.color, C.lighting.flashlight.intensity, C.lighting.flashlight.distance, C.lighting.flashlight.angle, C.lighting.flashlight.penumbra, 2);
     spot.position.set(0.18, -0.12, 0.05); spot.target.position.set(0, 0, -1); spot.map = makeFlashlightCookie();
     camera.add(spot); camera.add(spot.target);
-    const coneMat = new THREE.MeshBasicMaterial({ color: 0xffeec4, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const coneMat = Game.Scene.makeVolumetricCone(0xffe9bd, 0.17); P.coneMat = coneMat;
     const beamCone = new THREE.Mesh(new THREE.ConeGeometry(2.3, 7.5, 20, 1, true), coneMat);
     beamCone.rotation.x = -Math.PI / 2; beamCone.position.set(0.1, -0.08, -3.85); beamCone.visible = false;
     camera.add(beamCone); P.beamCone = beamCone;
-    if (C.quality.shadows) { spot.castShadow = true; spot.shadow.mapSize.set(C.quality.shadowMapSize, C.quality.shadowMapSize); spot.shadow.camera.near = 0.1; spot.shadow.camera.far = 22; spot.shadow.bias = -0.0006; }
+    if (C.quality.shadows) { spot.castShadow = true; spot.shadow.mapSize.set(C.quality.shadowMapSize, C.quality.shadowMapSize); spot.shadow.camera.near = 0.12; spot.shadow.camera.far = 24; spot.shadow.bias = -0.00035; spot.shadow.normalBias = 0.025; spot.shadow.radius = 2.5; }
     P.spot = spot; spot.visible = false; pos = yaw.position; P.pos = pos; vel = new THREE.Vector3(); P.yawObj = yaw;
     return P;
   };
@@ -5058,7 +5124,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
 
     const planar = Math.hypot(vel.x, vel.z);
     if (isGrounded && planar > 0.5) { bobT += dt * (planar / C.player.walkSpeed) * 9; bob = Math.sin(bobT) * 0.018 * Math.min(1, planar / C.player.walkSpeed); } else bob *= 0.9;
-    camera.position.set(0, bob + Math.sin(performance.now() * 0.0016) * (planar > 0.5 ? 0.002 : 0.006), 0);
+    camera.position.set(Math.sin(bobT * 0.5) * 0.006, bob + Math.sin(performance.now() * 0.0016) * (planar > 0.5 ? 0.002 : 0.006), 0); camera.rotation.z += ((-mx * 0.012 * Math.min(1, planar / C.player.walkSpeed)) - camera.rotation.z) * Math.min(1, 7 * dt);
 
     if (isGrounded && planar > 0.5) { stepTimer -= dt; if (stepTimer <= 0) { const interval = crouching ? 0.7 : (sprinting ? 0.34 : 0.5); Game.Audio.footstep(sprinting ? 1 : 0.35); stepTimer = interval; } }
     if (input.consumeFlashlight()) { if (!P.spot.visible && battery <= 0) { if (P.onBatteryDead) P.onBatteryDead(); } else { P.spot.visible = !P.spot.visible; Game.Audio.click(); } }
@@ -5087,7 +5153,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: C.quality.antialias, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); }
     catch (e) { throw new Error('这台设备开不了 WebGL，请换浏览器（Chrome/系统浏览器）再试：' + e.message); }
-    renderer.setPixelRatio(C.quality.pixelRatio); const _vs1 = Game.viewSize(); renderer.setSize(_vs1.w, _vs1.h); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25; renderer.shadowMap.autoUpdate = false;
+    renderer.setPixelRatio(C.quality.pixelRatio); const _vs1 = Game.viewSize(); renderer.setSize(_vs1.w, _vs1.h); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.shadowMap.autoUpdate = false;
     if (C.quality.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
     if (window.BootUI) BootUI.step('正在搭建三层教学楼', 45);
     const world = Game.Scene.build(); const input = Game.Input; input.init();
@@ -5097,12 +5163,15 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
       envScene.background = new THREE.Color(0x0a0e14);
-      const envWarm = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 0.5), new THREE.MeshBasicMaterial({ color: 0xffe0b0 }));
+      const envWarm = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 0.5), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
       envWarm.position.set(0, 4, -6); envScene.add(envWarm);
       const envCool = new THREE.Mesh(new THREE.BoxGeometry(8, 2, 0.5), new THREE.MeshBasicMaterial({ color: 0x4a6a8a }));
       envCool.position.set(-7, 3, 4); envCool.rotation.y = Math.PI / 3; envScene.add(envCool);
       const envRed = new THREE.Mesh(new THREE.BoxGeometry(3, 1.4, 0.5), new THREE.MeshBasicMaterial({ color: 0x5a1410 }));
       envRed.position.set(7, 1.5, 5); envRed.rotation.y = -Math.PI / 3; envScene.add(envRed);
+      const envFloor = new THREE.Mesh(new THREE.BoxGeometry(14, 0.4, 14), new THREE.MeshBasicMaterial({ color: 0x2c2f2c })); envFloor.position.set(0, -2.4, 0); envScene.add(envFloor);
+      const envWin = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.4, 5), new THREE.MeshBasicMaterial({ color: 0xbdd4e8 })); envWin.position.set(-8, 2.6, -2); envScene.add(envWin);
+      const envExit = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 0.4), new THREE.MeshBasicMaterial({ color: 0x1d7a3a })); envExit.position.set(3, 3.2, 7); envScene.add(envExit);
       world.envTex = pmrem.fromScene(envScene, 0.04).texture;
       world.scene.environment = world.envTex;
       pmrem.dispose(); envScene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
@@ -5117,6 +5186,222 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       const _isAnim = o => { let n = o; while (n) { if (_animRoots.indexOf(n) >= 0) return true; n = n.parent; } return false; };
       world.scene.traverse(o => { if (o !== world.scene && !_isAnim(o)) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
     } catch (e) {}
+    // ===== 电影级后期管线 v2.0：离屏渲染 + Bloom/SSAO/DOF/FXAA/色彩分级 =====
+    // 场景仍由 renderer 做 ACES+sRGB 输出到 RT，最终 shader 只做分级等，避免双重 gamma。
+    const PostFX = (function () {
+      const state = { enabled: true, failed: false, quality: 'mid', w: 2, h: 2,
+        bloomLevels: 1, aoSamples: 6, dof: false, ca: 0.6, grain: 0.028, motion: 0 };
+      let rtScene = null, rtBright = null, rtBlurA = null, rtBlurB = null, rtBright2 = null, rtBlur2A = null, rtBlur2B = null;
+      const fsScene = new THREE.Scene();
+      const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null);
+      fsQuad.frustumCulled = false; fsScene.add(fsQuad);
+      const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+      function makeMat(frag, uniforms) {
+        const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms: uniforms, depthTest: false, depthWrite: false });
+        m.extensions = { derivatives: true }; m.toneMapped = false; return m;
+      }
+      const brightMat = makeMat(
+        'uniform sampler2D tDiffuse; uniform float uThreshold; varying vec2 vUv;' +
+        'void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722));' +
+        'float k = smoothstep(uThreshold, uThreshold + 0.22, l); gl_FragColor = vec4(c * k, 1.0); }',
+        { tDiffuse: { value: null }, uThreshold: { value: 0.72 } });
+      const blurMat = makeMat(
+        'uniform sampler2D tDiffuse; uniform vec2 uDir; varying vec2 vUv;' +
+        'void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * 0.227027;' +
+        'c += texture2D(tDiffuse, vUv + uDir * 1.3846).rgb * 0.3162162; c += texture2D(tDiffuse, vUv - uDir * 1.3846).rgb * 0.3162162;' +
+        'c += texture2D(tDiffuse, vUv + uDir * 3.2308).rgb * 0.0702703; c += texture2D(tDiffuse, vUv - uDir * 3.2308).rgb * 0.0702703;' +
+        'gl_FragColor = vec4(c, 1.0); }',
+        { tDiffuse: { value: null }, uDir: { value: new THREE.Vector2(1, 0) } });
+      const compMat = makeMat([
+        'uniform sampler2D tDiffuse; uniform sampler2D tBloom1; uniform sampler2D tBloom2; uniform sampler2D tDepth;',
+        'uniform vec2 uRes; uniform float uTime; uniform float uNear; uniform float uFar;',
+        'uniform float uProj00; uniform float uProj11; uniform float uProjScale;',
+        'uniform int uAOSamples; uniform float uAOStrength; uniform float uDOF; uniform float uFocus;',
+        'uniform float uBloom; uniform float uGrain; uniform float uCA; uniform float uMotion; uniform float uUseDepth;',
+        'varying vec2 vUv;',
+        'float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }',
+        'float viewZ(float d){ return (uNear * uFar) / ((uFar - uNear) * d - uFar); }',
+        'vec3 viewPos(vec2 uv){ float d = texture2D(tDepth, uv).x; float z = viewZ(d); vec2 ndc = uv * 2.0 - 1.0;',
+        '  return vec3(ndc.x * -z / uProj00, ndc.y * -z / uProj11, z); }',
+        'vec3 sampleCA(vec2 uv){ vec2 off = (uv - 0.5) * uCA / uRes * 2.0;',
+        '  return vec3(texture2D(tDiffuse, uv + off).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - off).b); }',
+        'float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }',
+        'void main(){',
+        '  vec2 uv = vUv; vec2 texel = 1.0 / uRes;',
+        '  float depth = (uUseDepth > 0.5) ? texture2D(tDepth, uv).x : 1.0;',
+        '  float dist = -viewZ(depth);',
+        // ---- 景深 CoC（聚焦约6m，近/远轻微模糊）----
+        '  float coc = 0.0;',
+        '  if (uDOF > 0.5 && uUseDepth > 0.5 && depth < 0.9999) {',
+        '    float farBlur = smoothstep(uFocus + 3.5, uFocus + 16.0, dist);',
+        '    float nearBlur = (1.0 - smoothstep(0.35, 1.6, dist));',
+        '    coc = clamp(max(farBlur, nearBlur * 0.8), 0.0, 1.0); }',
+        // ---- FXAA 风格边缘抗锯齿 / DOF 模糊采样 ----
+        '  vec3 col;',
+        '  if (coc > 0.03) {',
+        '    col = sampleCA(uv); float wsum = 1.0; float rad = coc * 5.5;',
+        '    for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398 + hash12(uv * uRes) * 0.6;',
+        '      vec2 o = vec2(cos(a), sin(a)) * rad * texel * (0.55 + 0.45 * fract(float(i) * 0.618));',
+        '      col += texture2D(tDiffuse, uv + o).rgb; wsum += 1.0; }',
+        '    col /= wsum;',
+        '  } else {',
+        '    vec3 cC = sampleCA(uv);',
+        '    float lC = luma(cC);',
+        '    float lN = luma(texture2D(tDiffuse, uv + vec2(0.0, texel.y)).rgb);',
+        '    float lS = luma(texture2D(tDiffuse, uv - vec2(0.0, texel.y)).rgb);',
+        '    float lE = luma(texture2D(tDiffuse, uv + vec2(texel.x, 0.0)).rgb);',
+        '    float lW = luma(texture2D(tDiffuse, uv - vec2(texel.x, 0.0)).rgb);',
+        '    float lMin = min(lC, min(min(lN, lS), min(lE, lW)));',
+        '    float lMax = max(lC, max(max(lN, lS), max(lE, lW)));',
+        '    float range = lMax - lMin;',
+        '    if (range > max(0.0312, lMax * 0.125)) {',
+        '      vec2 dir = vec2(-(lN - lS), lE - lW);',
+        '      float dirLen = max(abs(dir.x), abs(dir.y));',
+        '      dir = dir / max(dirLen, 1e-5);',
+        '      dir = clamp(dir, vec2(-2.0), vec2(2.0)) * texel;',
+        '      vec3 c1 = texture2D(tDiffuse, uv + dir * 0.5).rgb;',
+        '      vec3 c2 = texture2D(tDiffuse, uv - dir * 0.5).rgb;',
+        '      vec3 blended = (c1 + c2) * 0.5;',
+        '      float lB = luma(blended);',
+        '      col = (lB < lMin || lB > lMax) ? cC : mix(cC, blended, 0.75);',
+        '    } else col = cC;',
+        '  }',
+        // ---- 移动边缘模糊（高档，冲刺时）----
+        '  if (uMotion > 0.01) { vec2 mo = (uv - 0.5) * uMotion * 0.012;',
+        '    vec3 mc = texture2D(tDiffuse, uv + mo).rgb + texture2D(tDiffuse, uv - mo).rgb;',
+        '    float edge = smoothstep(0.25, 0.75, length(uv - 0.5));',
+        '    col = mix(col, (col * 2.0 + mc) * 0.25, edge * 0.55); }',
+        // ---- SSAO（深度重建法线，墙角/家具接触阴影）----
+        '  if (uAOSamples > 0 && uUseDepth > 0.5 && depth < 0.9999) {',
+        '    vec3 P = viewPos(uv);',
+        '    vec3 N = normalize(cross(dFdx(P), dFdy(P)));',
+        '    if (dot(N, normalize(-P)) < 0.0) N = -N;',
+        '    float radiusPx = clamp(0.55 / max(0.35, dist) * uProjScale, 5.0, 44.0);',
+        '    float rot = hash12(gl_FragCoord.xy) * 6.28318;',
+        '    float occ = 0.0;',
+        '    for (int i = 0; i < 12; i++) { if (i >= uAOSamples) break;',
+        '      float fi = float(i); float ang = rot + fi * 2.39996;',
+        '      float rr = sqrt((fi + 0.5) / 12.0) * radiusPx;',
+        '      vec2 suv = uv + vec2(cos(ang), sin(ang)) * rr * texel;',
+        '      if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) continue;',
+        '      vec3 S = viewPos(suv); vec3 v = S - P; float d = length(v);',
+        '      if (d < 0.02 || d > 1.4) continue;',
+        '      occ += max(dot(N, v / d) - 0.12, 0.0) * (1.0 - smoothstep(0.12, 1.1, d)); }',
+        '    float ao = clamp(1.0 - occ / float(uAOSamples) * uAOStrength, 0.32, 1.0);',
+        '    col *= ao;',
+        '  }',
+        // ---- Bloom 合成（只让灯/月亮/闪光辉光）----
+        '  vec3 bloom = texture2D(tBloom1, uv).rgb * 0.75 + texture2D(tBloom2, uv).rgb * 0.55;',
+        '  col += bloom * uBloom;',
+        // ---- 电影色彩分级：冷青阴影 + 暖高光、对比度、饱和度 ----
+        '  float l = luma(col);',
+        '  vec3 shadowTint = vec3(0.92, 1.0, 1.08); vec3 highTint = vec3(1.06, 1.0, 0.92);',
+        '  col *= mix(shadowTint, highTint, smoothstep(0.08, 0.75, l));',
+        '  col = (col - 0.5) * 1.07 + 0.5;',
+        '  col = mix(vec3(luma(col)), col, 1.06);',
+        '  col = max(col, vec3(0.0));',
+        // ---- 暗角 + 胶片颗粒 ----
+        '  float vig = 1.0 - smoothstep(0.42, 1.18, length((uv - 0.5) * vec2(1.25, 1.0)) * 1.55);',
+        '  col *= mix(0.42, 1.0, vig);',
+        '  float grain = hash12(gl_FragCoord.xy + fract(uTime) * 371.0) - 0.5;',
+        '  col += grain * uGrain * (0.35 + 0.65 * (1.0 - luma(col)));',
+        '  gl_FragColor = vec4(col, 1.0);',
+        '}'
+      ].join('\n'),
+      { tDiffuse: { value: null }, tBloom1: { value: null }, tBloom2: { value: null }, tDepth: { value: null },
+        uRes: { value: new THREE.Vector2(2, 2) }, uTime: { value: 0 }, uNear: { value: 0.1 }, uFar: { value: 80 },
+        uProj00: { value: 1 }, uProj11: { value: 1 }, uProjScale: { value: 500 },
+        uAOSamples: { value: 6 }, uAOStrength: { value: 1.5 }, uDOF: { value: 0 }, uFocus: { value: 6 },
+        uBloom: { value: 0.5 }, uGrain: { value: 0.028 }, uCA: { value: 0.6 }, uMotion: { value: 0 }, uUseDepth: { value: 1 } });
+      const dummyTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+      dummyTex.needsUpdate = true;
+      function makeRT(w, h, withDepth) {
+        const opts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: !!withDepth, stencilBuffer: false };
+        const rt = new THREE.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), opts);
+        rt.texture.encoding = THREE.sRGBEncoding;
+        if (withDepth && renderer.capabilities.isWebGL2) {
+          rt.depthTexture = new THREE.DepthTexture(Math.max(2, w), Math.max(2, h));
+          rt.depthTexture.format = THREE.DepthFormat; rt.depthTexture.type = THREE.UnsignedIntType;
+        }
+        return rt;
+      }
+      function disposeRT(rt) { if (!rt) return; if (rt.depthTexture) rt.depthTexture.dispose(); rt.dispose(); }
+      function alloc(w, h) {
+        [rtScene, rtBright, rtBlurA, rtBlurB, rtBright2, rtBlur2A, rtBlur2B].forEach(disposeRT);
+        rtScene = makeRT(w, h, true);
+        const hw = Math.max(2, w >> 1), hh = Math.max(2, h >> 1), qw = Math.max(2, w >> 2), qh = Math.max(2, h >> 2);
+        rtBright = makeRT(hw, hh, false); rtBlurA = makeRT(hw, hh, false); rtBlurB = makeRT(hw, hh, false);
+        rtBright2 = makeRT(qw, qh, false); rtBlur2A = makeRT(qw, qh, false); rtBlur2B = makeRT(qw, qh, false);
+        state.w = w; state.h = h;
+        compMat.uniforms.uRes.value.set(w, h);
+        compMat.uniforms.uUseDepth.value = rtScene.depthTexture ? 1 : 0;
+      }
+      function pass(mat, target) { fsQuad.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); }
+      function blurChain(srcTex, rtA, rtB, w, h) {
+        blurMat.uniforms.tDiffuse.value = srcTex; blurMat.uniforms.uDir.value.set(1 / w, 0); pass(blurMat, rtA);
+        blurMat.uniforms.tDiffuse.value = rtA.texture; blurMat.uniforms.uDir.value.set(0, 1 / h); pass(blurMat, rtB);
+        return rtB.texture;
+      }
+      return {
+        get enabled() { return state.enabled && !state.failed; },
+        setQuality(q) {
+          state.quality = q;
+          if (q === 'high') { state.bloomLevels = 2; state.aoSamples = 12; state.dof = true; state.ca = 1.1; state.grain = 0.034; }
+          else if (q === 'mid') { state.bloomLevels = 1; state.aoSamples = 6; state.dof = false; state.ca = 0.6; state.grain = 0.026; }
+          else { state.bloomLevels = 0; state.aoSamples = 0; state.dof = false; state.ca = 0.3; state.grain = 0.018; }
+          const vig = document.getElementById('vignette'), grain = document.getElementById('film-grain');
+          if (vig) vig.style.display = this.enabled ? 'none' : 'block';
+          if (grain) grain.style.display = 'none';
+        },
+        resize() {
+          try {
+            const size = new THREE.Vector2(); renderer.getDrawingBufferSize(size);
+            const w = Math.max(2, Math.round(size.x)), h = Math.max(2, Math.round(size.y));
+            if (w !== state.w || h !== state.h || !rtScene) alloc(w, h);
+            if (world.dustMat) world.dustMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+          } catch (e) { state.failed = true; }
+        },
+        render(scene, camera, time, motion) {
+          if (!this.enabled) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
+          try {
+            this.resize();
+            renderer.setRenderTarget(rtScene);
+            renderer.render(scene, camera);
+            let bloom1Tex = dummyTex, bloom2Tex = dummyTex;
+            if (state.bloomLevels >= 1) {
+              brightMat.uniforms.tDiffuse.value = rtScene.texture;
+              pass(brightMat, rtBright2);
+              bloom2Tex = blurChain(rtBright2.texture, rtBlur2A, rtBlur2B, rtBright2.width, rtBright2.height);
+              bloom2Tex = blurChain(bloom2Tex, rtBlur2A, rtBlur2B, rtBright2.width, rtBright2.height);
+            }
+            if (state.bloomLevels >= 2) {
+              brightMat.uniforms.tDiffuse.value = rtScene.texture;
+              pass(brightMat, rtBright);
+              bloom1Tex = blurChain(rtBright.texture, rtBlurA, rtBlurB, rtBright.width, rtBright.height);
+            }
+            const u = compMat.uniforms;
+            u.tDiffuse.value = rtScene.texture; u.tBloom1.value = bloom1Tex; u.tBloom2.value = bloom2Tex;
+            u.tDepth.value = rtScene.depthTexture || dummyTex;
+            u.uTime.value = time || 0; u.uNear.value = camera.near; u.uFar.value = camera.far;
+            u.uProj00.value = camera.projectionMatrix.elements[0];
+            u.uProj11.value = camera.projectionMatrix.elements[5];
+            u.uProjScale.value = state.h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+            u.uAOSamples.value = state.aoSamples;
+            u.uAOStrength.value = state.quality === 'high' ? 1.65 : 1.35;
+            u.uDOF.value = state.dof ? 1 : 0;
+            u.uBloom.value = state.bloomLevels ? (state.quality === 'high' ? 0.42 : 0.36) : 0;
+            u.uGrain.value = state.grain; u.uCA.value = state.ca;
+            u.uMotion.value = (state.quality === 'high') ? (motion || 0) : 0;
+            pass(compMat, null);
+          } catch (e) {
+            state.failed = true;
+            try { renderer.setRenderTarget(null); renderer.render(scene, camera); } catch (e2) {}
+          }
+        }
+      };
+    })();
+    function renderFrame(motion) { PostFX.render(world.scene, player.camera, performance.now() * 0.001, motion || 0); }
     const hintEl = document.getElementById('hint'); let hintT = 0;
     function showHint(text, secs) { hintEl.textContent = text; hintEl.style.opacity = '1'; hintT = secs; }
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); showHint('⚠ 画面上下文丢失（显存不足），请刷新页面；建议把画质调低', 30); });
@@ -5314,7 +5599,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     function checkOrientation() { const el = document.getElementById('rotate-hint'); if (Game.forcedLandscape()) { el.style.display = 'flex'; clearTimeout(hintTimer); hintTimer = setTimeout(() => { el.style.display = 'none'; }, 3500); } else el.style.display = 'none'; }
     function onResize() { const vs = Game.viewSize(); const w = Math.max(1, vs.w || window.innerWidth || 1280), h = Math.max(1, vs.h || window.innerHeight || 720);
       renderer.setSize(w, h); player.camera.aspect = w / h; player.camera.fov = hiddenSpot ? 58 : ((w / h) < 1 ? 85 : 70); player.camera.updateProjectionMatrix(); checkOrientation();
-      try { renderer.render(world.scene, player.camera); renderedFrames++; } catch (e) {} }
+      try { renderFrame(0); renderedFrames++; } catch (e) {} }
     let _resizeTimer = null;
     function scheduleResize() { if (_resizeTimer) clearTimeout(_resizeTimer); _resizeTimer = setTimeout(() => { _resizeTimer = null; onResize(); }, 120); }
     window.addEventListener('resize', scheduleResize); window.addEventListener('orientationchange', () => setTimeout(onResize, 150));
@@ -5328,9 +5613,9 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     window.addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') setPaused(!paused); });
     const fpsEl = document.getElementById('fps'); let fpsFrames = 0, fpsTime = 0;
     const QUALITY = {
-      low:  { pixelRatio: 1.0, shadows: false, label: '低：关阴影、降分辨率，红米K50/nova11 这类机器优先流畅' },
-      mid:  { pixelRatio: 1.25, shadows: true, shadowSize: 512, label: '中：阴影开、分辨率适中，大多数安卓可跑' },
-      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.75), shadows: true, shadowSize: 2048, label: '高：全阴影高分辨率，旗舰机/苹果用' }
+      low:  { pixelRatio: 1.0, shadows: false, label: '低：关阴影/辉光/遮蔽，保留色彩分级与抗锯齿，优先流畅' },
+      mid:  { pixelRatio: 1.25, shadows: true, shadowSize: 512, label: '中：阴影+Bloom+环境遮蔽+电影分级，大多数安卓可跑' },
+      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.75), shadows: true, shadowSize: 1024, label: '高：电影画质全开（双层Bloom/SSAO/景深/动态模糊），旗舰机/苹果用' }
     };
     function detectQuality() {
       try { const saved = localStorage.getItem('campus_quality'); if (saved && QUALITY[saved]) return saved; } catch (e) {}
@@ -5349,7 +5634,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
       renderer.shadowMap.enabled = cfg.shadows;
       world.scene.environment = (q === 'low') ? null : (world.envTex || null);
-      document.getElementById('film-grain').style.display = (q === 'high') ? 'block' : 'none'; document.body.classList.toggle('perf-mode', q !== 'high');
+      document.body.classList.toggle('perf-mode', q !== 'high'); PostFX.setQuality(q); PostFX.resize();
+      if (world.moon) { world.moon.castShadow = cfg.shadows; const ms = q === 'high' ? 2048 : 1024; if (world.moon.shadow.mapSize.x !== ms) { world.moon.shadow.mapSize.set(ms, ms); if (world.moon.shadow.map) { world.moon.shadow.map.dispose(); world.moon.shadow.map = null; } } }
       if (player.spot) { player.spot.castShadow = cfg.shadows; if (cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
       world.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
       let lightIdx = 0;
@@ -6014,15 +6300,15 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (fpsTime >= 0.5) { const fps = fpsFrames / fpsTime; fpsEl.textContent = 'FPS ' + Math.round(fps); fpsFrames = 0; fpsTime = 0;
         // 动态分辨率: 卡顿时自动降,流畅后恢复,防楼梯间掉帧
         const base = QUALITY[currentQuality].pixelRatio; const cur = renderer.getPixelRatio();
-        if (fps < Math.min(42, fpsCap * 0.78) && cur > 0.75) { renderer.setPixelRatio(Math.max(0.75, cur - 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); } }
-        else if (fps > Math.min(85, fpsCap * 0.92) && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); } }
+        if (fps < Math.min(42, fpsCap * 0.78) && cur > 0.75) { renderer.setPixelRatio(Math.max(0.75, cur - 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+        else if (fps > Math.min(85, fpsCap * 0.92) && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
         // 持续低帧/内存吃紧 -> 自动降一档画质 (不覆盖用户保存的偏好)
         if (started && !paused && !storyMode && fps < 25 && fpsCap > 30) { if (++lowFpsStreak >= 6) { lowFpsStreak = 0; autoDegrade('帧率过低'); } }
         else if (lowFpsStreak > 0) lowFpsStreak--;
         if (started && performance.memory && performance.memory.jsHeapSizeLimit > 0 && performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit > 0.85) autoDegrade('内存吃紧'); }
-      frameNo++; renderer.shadowMap.needsUpdate = (frameNo % (currentQuality === 'high' ? 2 : 3) === 0);
+      frameNo++; renderer.shadowMap.needsUpdate = (frameNo % (currentQuality === 'high' ? 1 : 2) === 0);
       if (!started || storyMode) return; // 开始页/字幕全屏遮挡: 不渲染, 防进游戏发热卡顿
-      if (paused || caught || won) { if (!idleRendered) { renderer.render(world.scene, player.camera); idleRendered = true; } return; }
+      if (paused || caught || won) { if (!idleRendered) { renderFrame(0); idleRendered = true; } return; }
       idleRendered = false;
       try {
       gameTime += dt;
@@ -6066,6 +6352,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (world.batteries) for (const b of world.batteries) { if (b.taken) continue;
         b.mesh.rotation.y += dt * 2; b.mesh.position.y = b.y + Math.sin(t * 2.4 + b.x) * 0.04; } // 电池不再自动吸附：走近按互动键获取进物品栏
       world.update(t); if (frameNo % 2 === 0) world.updateDust(dt * 2, t);
+      if (world.dustMat) { const du = world.dustMat.uniforms; du.uCamPos.value.copy(player.pos); player.camera.getWorldDirection(du.uCamDir.value); du.uFlash.value += (((player.flashlightOn) ? 1 : 0) - du.uFlash.value) * Math.min(1, 10 * dt); }
+      if (player.coneMat) player.coneMat.uniforms.uTime.value = t;
       updateGuard(dt, t);
       if (world.basement.redLight) world.basement.redLight.intensity = 0.95 + Math.sin(t * 2.1) * 0.3;
       promptT -= dt;
@@ -6111,7 +6399,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
           shadow.style.opacity = String(Math.max(0, Math.min(0.92, (1 - gdist / 7) * (1 - Math.min(1, Math.abs(bearing) / 1.4)))));
         } else shadow.style.opacity = '0';
       }
-      renderer.render(world.scene, player.camera); renderedFrames++;
+      renderFrame(player.sprinting ? 0.85 : 0); renderedFrames++;
       if (errCount > 0 && frameNo % 300 === 0) errCount = 0;
       } catch (e) {
         // 单帧报错不冻结: 继续下一帧, 反复报错自动降画质
