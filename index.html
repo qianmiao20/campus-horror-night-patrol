@@ -89,6 +89,7 @@ body.touch #touch-ui { display:block; }
 #btn-crouch.on { background:radial-gradient(circle at 35% 28%, rgba(255,225,150,0.55), rgba(120,84,20,0.55) 70%); border-color:#e8c15a; color:#fff3d8; box-shadow:0 0 16px rgba(232,193,90,0.45), inset 0 1px 0 rgba(255,255,255,0.4); }
 #btn-sprint.on { background:radial-gradient(circle at 35% 28%, rgba(180,255,205,0.5), rgba(20,90,50,0.55) 70%); border-color:#7ee2a0; color:#dfffe9; box-shadow:0 0 16px rgba(126,226,160,0.45), inset 0 1px 0 rgba(255,255,255,0.4); }
 #vignette { position:absolute; inset:0; pointer-events:none; z-index:20; background:radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,0.68) 100%); box-shadow:inset 14px 0 34px -18px rgba(255,40,40,0.16), inset -14px 0 34px -18px rgba(40,120,255,0.16), inset 0 0 90px rgba(0,0,0,0.55); }
+body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 #film-grain { position:absolute; inset:-60px; pointer-events:none; z-index:21; opacity:0.055; mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grainShift 0.9s steps(6) infinite; }
@@ -273,10 +274,10 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
 (function () {
   const A = { ctx: null, master: null, _ambient: false };
   function ensure() { if (A.ctx) return A.ctx; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; A.ctx = new AC(); A.master = A.ctx.createGain(); A.master.gain.value = 0.9; A.master.connect(A.ctx.destination); return A.ctx; }
-  function noiseBuffer(seconds) { const ctx = A.ctx; const len = Math.floor(ctx.sampleRate * seconds); const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; return buf; }
+  const _noiseCache = {}; function noiseBuffer(seconds) { const k = seconds.toFixed(2); if (_noiseCache[k]) return _noiseCache[k]; const ctx = A.ctx; const len = Math.floor(ctx.sampleRate * seconds); const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; _noiseCache[k] = buf; return buf; }
   A.unlock = function () { const ctx = ensure(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume(); if (A._ambient) return; const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4); src.loop = true; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 110; lp.Q.value = 0.6; const g = ctx.createGain(); g.gain.value = 0.05; src.connect(lp); lp.connect(g); g.connect(A.master); src.start(); const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07; const lg = ctx.createGain(); lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain); lfo.start(); A._ambient = true; };
   A.footstep = function (power) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
-    function tap(at, vol, freq) { const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.12); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 0.8; const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.13); src.connect(bp); bp.connect(g); g.connect(A.master); src.start(at); src.stop(at + 0.15); }
+    function tap(at, vol, freq) { const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.12); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 0.8; const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.13); src.connect(bp); bp.connect(g); g.connect(A.master); src.onended = () => { try { src.disconnect(); bp.disconnect(); g.disconnect(); } catch (e) {} }; src.start(at); src.stop(at + 0.15); }
     tap(t, 0.2 + power * 0.3, 200 + power * 220);
     tap(t + 0.16, (0.2 + power * 0.3) * 0.32, 170 + power * 160); // 走廊回声
     tap(t + 0.34, (0.2 + power * 0.3) * 0.13, 140 + power * 110); };
@@ -377,7 +378,7 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
   const stairs = [];
   let flicker = null, dustGeo = null, dustCount = 0, dustSpeed = null;
 
-  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 16; tex.encoding = THREE.sRGBEncoding; return tex; }
+  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 4; tex.encoding = THREE.sRGBEncoding; return tex; }
   function makeTextTexture(text, bg, fg, border) { return makeTexture(128, (ctx, s) => { ctx.fillStyle = bg; ctx.fillRect(0, 0, s, s); if (border) { ctx.strokeStyle = border; ctx.lineWidth = 4; ctx.strokeRect(4, 4, s - 8, s - 8); } ctx.fillStyle = fg; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 64, 64); ctx.textAlign = 'left'; }); }
   let _glowTex = null;
   function glowTexture() { if (_glowTex) return _glowTex; const c = document.createElement('canvas'); c.width = c.height = 128; const ctx = c.getContext('2d'); const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.35, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128); _glowTex = new THREE.CanvasTexture(c); return _glowTex; }
@@ -1055,6 +1056,7 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
   };
   function moveToward(a, b, maxDelta) { if (b > a) return Math.min(b, a + maxDelta); return Math.max(b, a - maxDelta); }
   function resolveBox(p, r, b) {
+    if (p.x < b.minX - r || p.x > b.maxX + r || p.z < b.minZ - r || p.z > b.maxZ + r) return;
     const cx = Math.max(b.minX, Math.min(p.x, b.maxX)); const cz = Math.max(b.minZ, Math.min(p.z, b.maxZ));
     const dx = p.x - cx, dz = p.z - cz; const d2 = dx * dx + dz * dz;
     if (d2 >= r * r) return;
@@ -1101,15 +1103,15 @@ Game.viewSize = function () { const vv = window.visualViewport; const w = vv ? v
     currentEye += (targetEye - currentEye) * Math.min(1, 10 * dt);
 
     let mx = input.move.x, my = input.move.y; const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
-    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(yaw.quaternion); const right = new THREE.Vector3(1, 0, 0).applyQuaternion(yaw.quaternion);
-    fwd.y = 0; right.y = 0; fwd.normalize(); right.normalize();
+    const _sy = Math.sin(yaw.rotation.y), _cy = Math.cos(yaw.rotation.y);
+    const fwdX = -_sy, fwdZ = -_cy, rightX = _cy, rightZ = -_sy;
     let speed = C.player.walkSpeed; sprinting = false;
     const moving = Math.hypot(mx, my) > 0.1;
     if (!crouching && input.sprint && my > 0.05 && moving && !exhausted && stamina > 0) { speed = C.player.sprintSpeed; sprinting = true; }
     if (sprinting) { stamina = Math.max(0, stamina - 22 * dt); staminaDelay = 0.8; if (stamina <= 0) exhausted = true; }
     else { staminaDelay -= dt; if (staminaDelay <= 0) stamina = Math.min(100, stamina + 14 * dt); if (exhausted && stamina > 25) exhausted = false; }
     P.stamina = stamina; P.exhausted = exhausted;
-    const tx = (right.x * mx + fwd.x * my) * speed; const tz = (right.z * mx + fwd.z * my) * speed;
+    const tx = (rightX * mx + fwdX * my) * speed; const tz = (rightZ * mx + fwdZ * my) * speed;
     vel.x = moveToward(vel.x, tx, C.player.acceleration * dt); vel.z = moveToward(vel.z, tz, C.player.acceleration * dt);
     if (input.consumeJump() && isGrounded && !crouching) { vel.y = 4.6; isGrounded = false; }
     vel.y -= C.player.gravity * dt;
@@ -1153,6 +1155,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     if (C.quality.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
     const world = Game.Scene.build(); const input = Game.Input; input.init();
     try {
+      const _savedQ = (() => { try { return localStorage.getItem('campus_quality'); } catch (e) { return null; } })();
+      if (_savedQ === 'low' || (navigator.hardwareConcurrency || 8) <= 4) throw new Error('skip-pmrem');
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
       envScene.background = new THREE.Color(0x0a0e14);
@@ -1164,10 +1168,21 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       envRed.position.set(7, 1.5, 5); envRed.rotation.y = -Math.PI / 3; envScene.add(envRed);
       world.envTex = pmrem.fromScene(envScene, 0.04).texture;
       world.scene.environment = world.envTex;
+      pmrem.dispose(); envScene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     } catch (e) { world.envTex = null; }
     const player = Game.Player.create({ scene: world.scene, collidersByFloor: world.collidersByFloor, collidersAlways: world.collidersAlways, collidersBasement: world.basement.colliders, stairs: world.stairs, floorHeight: C.building.floorHeight, floors: C.building.floors });
+    // 静态场景冻结矩阵: 数千个静态mesh不再每帧重算matrix, 大幅降CPU
+    try {
+      const _animRoots = [world.guard.mesh, player.yawObj, world.hatchDoor, world.principalDoor.group, world.hatchChain];
+      (world.keys || []).forEach(k => _animRoots.push(k.mesh));
+      (world.batteries || []).forEach(b => _animRoots.push(b.mesh));
+      const _isAnim = o => { let n = o; while (n) { if (_animRoots.indexOf(n) >= 0) return true; n = n.parent; } return false; };
+      world.scene.traverse(o => { if (o !== world.scene && !_isAnim(o)) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
+    } catch (e) {}
     const hintEl = document.getElementById('hint'); let hintT = 0;
     function showHint(text, secs) { hintEl.textContent = text; hintEl.style.opacity = '1'; hintT = secs; }
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); showHint('⚠ 画面上下文丢失（显存不足），请刷新页面；建议把画质调低', 30); });
+    canvas.addEventListener('webglcontextrestored', () => { showHint('画面已恢复，若仍异常请刷新', 4); });
     const objectiveEl = document.getElementById('objective');
     function setObjective(text) { objectiveEl.textContent = '🎯 ' + text; }
     let started = false, storyMode = false, caught = false, secretFound = false, won = false;
@@ -1291,8 +1306,10 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     let hintTimer = null;
     function checkOrientation() { const el = document.getElementById('rotate-hint'); if (Game.forcedLandscape()) { el.style.display = 'flex'; clearTimeout(hintTimer); hintTimer = setTimeout(() => { el.style.display = 'none'; }, 3500); } else el.style.display = 'none'; }
     function onResize() { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); player.camera.aspect = vs.w / vs.h; player.camera.fov = (vs.w / vs.h) < 1 ? 85 : 70; player.camera.updateProjectionMatrix(); checkOrientation(); }
-    window.addEventListener('resize', onResize); window.addEventListener('orientationchange', () => setTimeout(onResize, 150));
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize); onResize();
+    let _resizeTimer = null;
+    function scheduleResize() { if (_resizeTimer) clearTimeout(_resizeTimer); _resizeTimer = setTimeout(() => { _resizeTimer = null; onResize(); }, 120); }
+    window.addEventListener('resize', scheduleResize); window.addEventListener('orientationchange', () => setTimeout(onResize, 150));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleResize); onResize();
     let paused = false;
     const pauseOverlay = document.getElementById('pause-overlay');
     function setPaused(v) { paused = v; pauseOverlay.classList.toggle('open', v); }
@@ -1311,26 +1328,26 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       const ua = navigator.userAgent || '';
       const cores = navigator.hardwareConcurrency || 8;
       const mem = navigator.deviceMemory || 8;
-      if (/iPhone|iPad/.test(ua)) return 'high';
+      if (/iPhone|iPad/.test(ua)) return 'mid'; // 默认中档保稳定, 高画质手动开
       if (cores <= 4 || mem <= 4) return 'low';
       return 'mid';
     }
     let currentQuality = detectQuality();
-    function applyQuality(q) {
+    function applyQuality(q, persist) {
       currentQuality = q;
       const cfg = QUALITY[q];
       renderer.setPixelRatio(cfg.pixelRatio);
       { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
       renderer.shadowMap.enabled = cfg.shadows;
       world.scene.environment = (q === 'low') ? null : (world.envTex || null);
-      document.getElementById('film-grain').style.display = (q === 'low') ? 'none' : 'block';
+      document.getElementById('film-grain').style.display = (q === 'high') ? 'block' : 'none'; document.body.classList.toggle('perf-mode', q !== 'high');
       if (player.spot) { player.spot.castShadow = cfg.shadows; if (cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
       world.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
       let lightIdx = 0;
       world.scene.traverse(o => { if (o.isPointLight) { o.visible = o.userData.keep || (q !== 'low') || (lightIdx < 2); lightIdx++; } });
       document.querySelectorAll('.quality-btn').forEach(b => { b.style.borderColor = b.dataset.q === q ? '#7ee2a0' : '#3a434c'; b.style.color = b.dataset.q === q ? '#7ee2a0' : '#e6ebf0'; });
       const hint = document.getElementById('quality-hint'); if (hint) hint.textContent = cfg.label;
-      try { localStorage.setItem('campus_quality', q); } catch (e) {}
+      if (persist !== false) { try { localStorage.setItem('campus_quality', q); } catch (e) {} }
     }
     document.querySelectorAll('.quality-btn').forEach(b => b.addEventListener('click', () => applyQuality(b.dataset.q)));
     applyQuality(currentQuality);
@@ -1673,11 +1690,25 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     function applyFpsCap(v) {
       fpsCap = v;
       document.querySelectorAll('.fps-btn').forEach(b => { const on = parseInt(b.dataset.fps, 10) === v; b.style.borderColor = on ? '#7ee2a0' : '#3a434c'; b.style.color = on ? '#7ee2a0' : '#e6ebf0'; });
-      try { localStorage.setItem('campus_fps_cap', String(v)); } catch (e) {}
+      try { localStorage.setItem('campus_fps_cap', String(v)); } catch (e) {} if (v >= 120 && started) showHint('120帧更费电发热，卡顿时建议切60帧', 2.5);
     }
     document.querySelectorAll('.fps-btn').forEach(b => b.addEventListener('click', () => applyFpsCap(parseInt(b.dataset.fps, 10))));
     applyFpsCap(fpsCap);
     const clock = new THREE.Clock(); let frameNo = 0, frameAcc = 0;
+    let errCount = 0, errDegraded = false, lowFpsStreak = 0, lastDegradeT = -99, idleRendered = false, hudT = 0;
+    const _sb = document.getElementById('stamina-bar'), _bb = document.getElementById('battery-bar'),
+          _bt = document.getElementById('battery-text'), _flashBtn = document.getElementById('btn-flashlight'),
+          _bcBar = document.getElementById('broadcast-bar');
+    player.onBatteryDead = () => showHint('🔋 手电筒没电了，去教室找电池', 3);
+    world.onBlackout = () => showHint('⚡ 灯光短路了…打开手电筒', 3);
+    world.onPowerBack = () => showHint('灯光恢复了', 1.6);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock.getDelta(); frameAcc = 0; } });
+    function autoDegrade(reason) {
+      if (currentQuality === 'low' || gameTime - lastDegradeT < 10) return;
+      lastDegradeT = gameTime;
+      applyQuality(currentQuality === 'high' ? 'mid' : 'low', false);
+      showHint('⚙ 已自动优化流畅度（' + reason + '），可在设置里调回', 3.5);
+    }
     function animate() {
       requestAnimationFrame(animate);
       const rawDt = clock.getDelta();
@@ -1691,12 +1722,16 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         // 动态分辨率: 卡顿时自动降,流畅后恢复,防楼梯间掉帧
         const base = QUALITY[currentQuality].pixelRatio; const cur = renderer.getPixelRatio();
         if (fps < Math.min(42, fpsCap * 0.78) && cur > 0.75) { renderer.setPixelRatio(Math.max(0.75, cur - 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); } }
-        else if (fps > 85 && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); } } }
-      frameNo++; renderer.shadowMap.needsUpdate = (frameNo % 2 === 0);
-      if (paused || !started || storyMode || caught) { renderer.render(world.scene, player.camera); return; }
-      const sb = document.getElementById('stamina-bar');
-      sb.style.width = (player.stamina == null ? 100 : player.stamina) + '%';
-      sb.style.background = player.exhausted ? '#e25c5c' : (player.stamina < 30 ? '#e8c15a' : '#7ee2a0');
+        else if (fps > Math.min(85, fpsCap * 0.92) && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); } }
+        // 持续低帧/内存吃紧 -> 自动降一档画质 (不覆盖用户保存的偏好)
+        if (started && !paused && !storyMode && fps < 25 && fpsCap > 30) { if (++lowFpsStreak >= 6) { lowFpsStreak = 0; autoDegrade('帧率过低'); } }
+        else if (lowFpsStreak > 0) lowFpsStreak--;
+        if (started && performance.memory && performance.memory.jsHeapSizeLimit > 0 && performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit > 0.85) autoDegrade('内存吃紧'); }
+      frameNo++; renderer.shadowMap.needsUpdate = (frameNo % (currentQuality === 'high' ? 2 : 3) === 0);
+      if (!started || storyMode) return; // 开始页/字幕全屏遮挡: 不渲染, 防进游戏发热卡顿
+      if (paused || caught || won) { if (!idleRendered) { renderer.render(world.scene, player.camera); idleRendered = true; } return; }
+      idleRendered = false;
+      try {
       gameTime += dt;
       if (cameraCooldown > 0) cameraCooldown -= dt;
       player.update(dt, input);
@@ -1708,7 +1743,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       for (const k of world.keys) { if (k.taken) continue; k.mesh.rotation.y += dt * 2.2; k.mesh.position.y = k.y + Math.sin(t * 2.6 + k.x) * 0.05; }
       // 广播员事件：每60-120秒随机触发
       if (gameTime >= nextBroadcastAt) { triggerBroadcast(); nextBroadcastAt = gameTime + 60 + Math.random() * 60; }
-      if (broadcastHideAt && gameTime > broadcastHideAt) { document.getElementById('broadcast-bar').style.opacity = '0'; broadcastHideAt = 0; }
+      if (broadcastHideAt && gameTime > broadcastHideAt) { _bcBar.style.opacity = '0'; broadcastHideAt = 0; }
       // 远处环境音：水滴/风声/门响随机
       if (gameTime >= nextAmbientAt) { nextAmbientAt = gameTime + 9 + Math.random() * 14; const r = Math.random(); if (r < 0.4) Game.Audio.drip(); else if (r < 0.75) Game.Audio.windGust(); else Game.Audio.doorCreak(); }
       // 奔跑喘气
@@ -1716,16 +1751,20 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (breathT <= 0 && (player.sprinting || player.exhausted || player.stamina < 35)) { Game.Audio.breath(player.exhausted || player.stamina < 20); breathT = player.exhausted ? 1.1 : 1.7; }
       // 每10秒自动存档
       if (gameTime - lastSaveT >= 10) { lastSaveT = gameTime; saveGame(); }
-      player.onBatteryDead = () => showHint('🔋 手电筒没电了，去教室找电池', 3);
-      const bb = document.getElementById('battery-bar'), bt = document.getElementById('battery-text');
-      bb.style.width = player.battery + '%'; bb.style.background = player.battery < 15 ? '#e25c5c' : (player.battery < 35 ? '#e8c15a' : '#7ee2a0');
-      bt.textContent = Math.ceil(player.battery) + '%';
-      document.getElementById('btn-flashlight').classList.toggle('on', !!player.flashlightOn);
+      hudT -= dt;
+      if (hudT <= 0) { hudT = 0.12; // HUD 8次/秒足够, 避免每帧写DOM
+        const _st = Math.round(player.stamina == null ? 100 : player.stamina);
+        _sb.style.width = _st + '%';
+        _sb.style.background = player.exhausted ? '#e25c5c' : (player.stamina < 30 ? '#e8c15a' : '#7ee2a0');
+        _bb.style.width = Math.round(player.battery) + '%';
+        _bb.style.background = player.battery < 15 ? '#e25c5c' : (player.battery < 35 ? '#e8c15a' : '#7ee2a0');
+        _bt.textContent = Math.ceil(player.battery) + '%';
+        _flashBtn.classList.toggle('on', !!player.flashlightOn); }
       if (world.batteries && player.pos) for (const b of world.batteries) { if (b.taken) continue;
         b.mesh.rotation.y += dt * 2; b.mesh.position.y = b.y + Math.sin(t * 2.4 + b.x) * 0.04;
         const dx = player.pos.x - b.x, dy = player.pos.y - 1.6 - (b.y - 0.78), dz = player.pos.z - b.z;
         if (dx * dx + dz * dz < 1.44 && Math.abs(dy) < 1.6) { b.taken = true; b.mesh.visible = false; player.addBattery(); showHint('🔋 捡到电池，手电筒满电', 2.2); Game.Audio.click(); } }
-      world.onBlackout = () => showHint('⚡ 灯光短路了…打开手电筒', 3); world.onPowerBack = () => showHint('灯光恢复了', 1.6); world.update(t); world.updateDust(dt, t);
+      world.update(t); if (frameNo % 2 === 0) world.updateDust(dt * 2, t);
       updateGuard(dt, t);
       if (world.basement.redLight) world.basement.redLight.intensity = 0.95 + Math.sin(t * 2.1) * 0.3;
       promptT -= dt;
@@ -1753,13 +1792,20 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       refreshDebug();
       if (hintT > 0) { hintT -= dt; if (hintT <= 0) hintEl.style.opacity = '0'; }
       renderer.render(world.scene, player.camera);
+      if (errCount > 0 && frameNo % 300 === 0) errCount = 0;
+      } catch (e) {
+        // 单帧报错不冻结: 继续下一帧, 反复报错自动降画质
+        errCount++;
+        if (errCount >= 20 && !errDegraded) { errDegraded = true; autoDegrade('运行异常'); }
+        try { renderer.render(world.scene, player.camera); } catch (e2) {}
+      }
     }
     animate();
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel')) return; e.preventDefault(); }, { passive: false });
   }
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  function bootInit() { requestAnimationFrame(() => setTimeout(init, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
 })();
 </script>
 </body>
