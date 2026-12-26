@@ -152,6 +152,20 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
 #guard-voice { position:absolute; left:50%; bottom:calc(148px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-width:88%; color:#ff5a4a; font-size:17px; font-weight:700; letter-spacing:3px;
   text-shadow:0 0 14px rgba(255,30,20,0.65), 0 2px 8px rgba(0,0,0,0.9); background:rgba(8,2,4,0.55); border:1px solid rgba(220,60,50,0.4);
   padding:7px 20px; border-radius:6px; z-index:44; pointer-events:none; opacity:0; transition:opacity .35s; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#inner-voice { position:absolute; left:50%; bottom:calc(196px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-width:88%; color:#d8dde2; font-size:15px; font-style:italic; letter-spacing:2px;
+  text-shadow:0 2px 8px rgba(0,0,0,0.95); background:rgba(6,8,12,0.55); border:1px solid rgba(255,255,255,0.16);
+  padding:6px 18px; border-radius:6px; z-index:44; pointer-events:none; opacity:0; transition:opacity .4s; text-align:center; }
+#detail-panel { position:absolute; inset:0; z-index:58; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box; }
+#detail-panel.open { display:flex; }
+.detail-box { width:min(520px,94%); max-height:86%; overflow-y:auto; background:linear-gradient(145deg, rgba(255,255,255,0.10), rgba(12,10,14,0.82)); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,214,150,0.35); border-radius:12px; padding:18px 20px; color:#ece5da; box-shadow:0 18px 50px rgba(0,0,0,0.6); }
+.detail-box h3 { margin:0 0 4px; font-size:17px; letter-spacing:3px; color:#ffd98a; }
+.detail-box .detail-sub { font-size:12px; color:#9aa4ad; letter-spacing:2px; margin-bottom:12px; }
+.detail-item { border-top:1px solid rgba(255,255,255,0.12); padding:10px 0; }
+.detail-item .d-name { font-size:15px; font-weight:700; letter-spacing:1px; }
+.detail-item .d-desc { font-size:13px; color:#c9cfd6; line-height:1.7; margin-top:3px; }
+.detail-item .d-story { font-size:13px; color:#e8a0a0; font-style:italic; line-height:1.7; margin-top:3px; }
+.detail-box .detail-close { text-align:center; font-size:12px; color:#8a929c; letter-spacing:3px; margin-top:12px; }
 #btn-start { padding:14px 48px; font-size:18px; letter-spacing:4px; border:1px solid rgba(200,60,60,0.6); background:rgba(60,8,12,0.45); color:#f0dede; border-radius:4px; }
 </style>
 </head>
@@ -236,7 +250,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
         <text x="200" y="392" text-anchor="middle" fill="#8a4a4a" font-size="13" letter-spacing="6">保 安 在 巡 逻</text>
       </svg>
     </div>
-    <div id="version-badge">v1.3 · 保安恐怖化版</div>
+    <div id="version-badge">v1.4 · 动态事件版</div>
   </div>
   <div id="vignette"></div>
   <div id="film-grain"></div>
@@ -264,6 +278,8 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   <div id="battery-hud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg><div id="battery-wrap"><div id="battery-bar"></div></div><span id="battery-text">100%</span></div>
   <div id="stamina-wrap"><div id="stamina-bar"></div></div>
   <div id="guard-voice"></div>
+  <div id="inner-voice"></div>
+  <div id="detail-panel"><div class="detail-box"><h3 id="detail-title">证据</h3><div class="detail-sub" id="detail-sub"></div><div id="detail-list"></div><div class="detail-close">点 击 任 意 处 关 闭</div></div></div>
   <div id="inventory"></div>
   <button class="btn top-btn" id="btn-pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg></button>
   <div id="boot-overlay"><div id="boot-title">未刊稿</div><div id="boot-step">加载中…正在准备教学楼</div><div id="boot-bar-wrap"><div id="boot-bar"></div></div><button id="boot-retry">点击重试</button></div>
@@ -4040,6 +4056,44 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     src.connect(lp); lp.connect(g); g.connect(A.master);
     src.onended = () => { try { src.disconnect(); lp.disconnect(); g.disconnect(); } catch (e) {} };
     src.start(t); src.stop(t + 3); };
+  A.doorSlam = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    const th = ctx.createOscillator(); th.type = 'sine'; th.frequency.setValueAtTime(88, t); th.frequency.exponentialRampToValueAtTime(34, t + 0.28);
+    const tg = ctx.createGain(); tg.gain.setValueAtTime(0.0001, t); tg.gain.exponentialRampToValueAtTime(0.55, t + 0.012); tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    th.connect(tg); tg.connect(A.master); th.start(t); th.stop(t + 0.55);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.3);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 0.7;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.34, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    src.connect(bp); bp.connect(g); g.connect(A.master); src.start(t); src.stop(t + 0.35);
+    const echo = ctx.createOscillator(); echo.type = 'sine'; echo.frequency.setValueAtTime(70, t + 0.42); echo.frequency.exponentialRampToValueAtTime(36, t + 0.62);
+    const eg = ctx.createGain(); eg.gain.setValueAtTime(0.0001, t + 0.42); eg.gain.exponentialRampToValueAtTime(0.14, t + 0.44); eg.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+    echo.connect(eg); eg.connect(A.master); echo.start(t + 0.42); echo.stop(t + 0.85); };
+  A.cry = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    for (let i = 0; i < 3; i++) { const at = t + i * 1.05;
+      const o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(660 + Math.random() * 60, at);
+      o.frequency.linearRampToValueAtTime(880, at + 0.28);
+      o.frequency.linearRampToValueAtTime(520, at + 0.85);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 2.2;
+      const g = ctx.createGain(); const v = 0.028 + i * 0.008;
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.22);
+      g.gain.exponentialRampToValueAtTime(v * 0.6, at + 0.55); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.95);
+      o.connect(bp); bp.connect(g); g.connect(A.master); o.start(at); o.stop(at + 1.0); } };
+  A.phoneRing = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    [0, 1.15].forEach(off => { for (let i = 0; i < 14; i++) { const at = t + off + i * 0.055;
+      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = i % 2 ? 1450 : 1180;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1600; bp.Q.value = 3;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.035, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+      o.connect(bp); bp.connect(g); g.connect(A.master); o.start(at); o.stop(at + 0.06); } }); };
+  A.drawer = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.9); src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(300, t); bp.frequency.linearRampToValueAtTime(520, t + 0.45); bp.frequency.linearRampToValueAtTime(260, t + 0.8);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.1);
+    g.gain.setValueAtTime(0.11, t + 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+    src.connect(bp); bp.connect(g); g.connect(A.master); src.start(t); src.stop(t + 0.95);
+    const th = ctx.createOscillator(); th.type = 'sine'; th.frequency.setValueAtTime(96, t + 0.82); th.frequency.exponentialRampToValueAtTime(48, t + 1.0);
+    const tg = ctx.createGain(); tg.gain.setValueAtTime(0.0001, t + 0.82); tg.gain.exponentialRampToValueAtTime(0.12, t + 0.85); tg.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+    th.connect(tg); tg.connect(A.master); th.start(t + 0.82); th.stop(t + 1.15); };
   Game.Audio = A;
 })();
 </script>
@@ -5131,7 +5185,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         player.addBattery(); Game.Audio.jingle();
         showHint('🔋 装上电池，手电筒满电', 2.2);
         renderInventory(); saveGame();
-      } else if (it.type === 'evidence') showHint('📷 取证照片 ' + prog.evidence.size + '/5，集齐解锁真结局', 2.2);
+      } else if (it.type === 'evidence') showEvidenceDetail();
       else showHint('🔑 ' + (it.type === 'key-principal' ? '校长室钥匙：开三楼校长室' : '地下室钥匙：开南侧空地井盖'), 2.2);
     });
     renderInventory();
@@ -5149,6 +5203,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
           floorY: player.inBasement ? -C.building.floorHeight : (player.floorY || 0),
           inBasement: player.inBasement, battery: player.battery,
           inventory: inventory, batteriesTaken: (world.batteries || []).map(b => !!b.taken),
+          searched: Array.from(searchedSpots), notesFound: notesFound,
           yaw: player.yawObj ? player.yawObj.rotation.y : 0, t: Date.now() };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (e) {}
@@ -5214,6 +5269,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (Array.isArray(d.inventory) && d.inventory.length === 6) inventory = d.inventory;
       else { inventory = [null, null, null, null, null, null]; if (prog.principalKey) invAdd('key-principal'); if (prog.basementKey) invAdd('key-basement'); }
       if (Array.isArray(d.batteriesTaken)) world.batteries.forEach((b, i) => { if (d.batteriesTaken[i]) { b.taken = true; b.mesh.visible = false; } });
+      searchedSpots.clear(); (Array.isArray(d.searched) ? d.searched : []).forEach(id => searchedSpots.add(id));
+      notesFound = d.notesFound || 0;
       invSyncEvidence(); renderInventory();
       player.teleport(d.x, d.floorY, d.z, d.yaw, d.inBasement);
       if (player.setBattery) player.setBattery(d.battery == null ? 100 : d.battery);
@@ -5613,6 +5670,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (!player.inBasement && player.floorIndex === 0 && nearPoint(B.entrance, 2.1)) return 'enter';
       if (player.inBasement && nearPoint(B.exit, 2.0)) return 'exit';
       if (player.inBasement && !secretFound && nearPoint(B.archive, 2.2)) return 'archive';
+      if (nearSearchSpot()) return 'search';
       const h = nearHideSpot(); if (h) return 'hide';
       return null;
     }
@@ -5697,6 +5755,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
           '最后一张纸上只有一行字：「第 8 个，记者。今晚。」',
           '他早就知道你会来。跑！'
         ], () => { updateObjective(); showHint('拿到证据了！从铁梯上去，往南逃出学校', 4); saveGame(); });
+      } else if (target === 'search') {
+        const sp = nearSearchSpot(); if (sp) doSearch(sp);
       } else if (target === 'hide') {
         enterHide(nearHideSpot());
       } else {
@@ -5706,12 +5766,39 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
 
     // ===== 相机拍照取证 =====
     const EVIDENCE_POINTS = [
-      { id: 'photoWall', name: '地下室照片墙', x: 0.6, z: 23.9, basement: true },
-      { id: 'archiveDesk', name: '地下室档案桌', x: -3.5, z: 21.5, basement: true },
-      { id: 'studentDesk', name: '失踪学生的课桌', x: -5, z: -7.6, floor: 1 },
-      { id: 'fileCabinet', name: '校长室文件柜', x: 8, z: -3.5, floor: 2 },
-      { id: 'missingPoster', name: '走廊寻人启事', x: -1.5, z: -10, floor: 0 }
+      { id: 'photoWall', name: '地下室照片墙', x: 0.6, z: 23.9, basement: true,
+        desc: '七张学生照片钉在墙上，脸全被红笔划掉，旁边还有红线连着每个人的名字。',
+        story: '七张照片，第八个空位——那是留给我的。' },
+      { id: 'archiveDesk', name: '档案袋', x: -3.5, z: 21.5, basement: true,
+        desc: '牛皮纸档案袋，里面是 7 名失踪学生的学籍卡，最后一页盖着校长的私章。',
+        story: '这不是失踪案的档案，这是「地下补习班」的花名册。' },
+      { id: 'studentDesk', name: '失踪学生的课桌', x: -5, z: -7.6, floor: 1,
+        desc: '课桌上还放着没写完的卷子，书包挂在椅背上，校服叠得整整齐齐。',
+        story: '他走的时候，以为自己只是去补一节课。' },
+      { id: 'fileCabinet', name: '校长室文件柜', x: 8, z: -3.5, floor: 2,
+        desc: '文件柜最下层锁着历年「转学证明」，每一份的家长签字，笔迹都是同一个人。',
+        story: '七份转学证明，七个一模一样的签名。' },
+      { id: 'missingPoster', name: '寻人启事墙', x: -1.5, z: -10, floor: 0,
+        desc: '走廊墙上贴满寻人启事，照片上的孩子都在笑，边角被反复撕过又贴回去。',
+        story: '学校把启事撕了七次，家长就贴了八次。' }
     ];
+    // ===== 详情面板（证据 / 纸条共用，点任意处关闭）=====
+    const detailPanel = document.getElementById('detail-panel');
+    function showDetail(title, sub, items) {
+      document.getElementById('detail-title').textContent = title;
+      document.getElementById('detail-sub').textContent = sub || '';
+      document.getElementById('detail-list').innerHTML = items.map(it =>
+        '<div class="detail-item"><div class="d-name">' + it.name + '</div>' +
+        (it.desc ? '<div class="d-desc">' + it.desc + '</div>' : '') +
+        (it.story ? '<div class="d-story">「' + it.story + '」</div>' : '') + '</div>').join('');
+      detailPanel.classList.add('open');
+    }
+    detailPanel.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); detailPanel.classList.remove('open'); Game.Audio.click(); });
+    function showEvidenceDetail() {
+      const got = EVIDENCE_POINTS.filter(ev => prog.evidence.has(ev.id));
+      if (!got.length) { showHint('📷 还没有拍到证据，靠近可疑的地方按拍照键', 2.2); return; }
+      showDetail('📷 取证照片', '已收集 ' + got.length + '/5 · 集齐解锁真结局', got);
+    }
     let cameraCooldown = 0;
     function attractGuardToPlayer(waitSecs) {
       if (player.inBasement) {
@@ -5779,6 +5866,118 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       }
     }
 
+    // ===== 可翻找的抽屉/柜子（12个，每点一次，状态进存档）=====
+    const NOTES = [
+      { name: '纸条 · 一', desc: '「晚自习后去地下室补课，带好卷子。——班主任」字迹工整，落款日期是三年前。', story: '三年前，第一个孩子就是这样下去的。' },
+      { name: '纸条 · 二', desc: '一张成绩单，七个名字后面都写着「留校补习」，只有最后一个名字被涂掉了。', story: '涂掉的那个，是第八个名额。' },
+      { name: '纸条 · 三', desc: '「保安大爷说，夜里听见哭声不要开门，哭的不是人，是风。」纸边被捏得发皱。', story: '他知道。他什么都知道。' },
+      { name: '纸条 · 四', desc: '值班表复印件，地下室那一栏每晚都签着同一个名字，签了整整三年。', story: '三年，一千多个夜晚，他都在楼下。' },
+      { name: '纸条 · 五', desc: '「妈妈，我没有转学。我在学校地下室，题做不完不让回家。」铅笔字，写得很用力。', story: '这张纸条，从来没有寄出去。' },
+      { name: '纸条 · 六', desc: '校长批示：「记者若再来，按第八个处理。」下面压着我的名片复印件。', story: '他们早就盯上我了。今晚必须出去。' }
+    ];
+    const EMPTY_LINES = ['只有粉笔灰，和一截断掉的粉笔。', '空的，只剩一股旧书的味道。', '几张过期的奖状，名字都褪色了。', '只有灰尘。有人刚翻过这里——灰是新的。'];
+    const SEARCH_SPOTS = [
+      { id: 'podium1', label: '讲台抽屉', x: -5, z: 2.3, floor: 0, loot: 'note', note: 0 },
+      { id: 'office1', label: '办公桌抽屉', x: 3, z: -1, floor: 0, loot: 'battery' },
+      { id: 'library1', label: '图书馆书架', x: 2.5, z: -20, floor: 0, loot: 'note', note: 3 },
+      { id: 'storage1', label: '储物间箱子', x: -4, z: -19.5, floor: 0, loot: 'empty' },
+      { id: 'toiletF1', label: '女厕隔间水箱', x: -4, z: -17.2, floor: 0, loot: 'scare' },
+      { id: 'podium2', label: '讲台抽屉', x: 5, z: -5.7, floor: 1, loot: 'note', note: 1 },
+      { id: 'office2', label: '办公桌抽屉', x: 6, z: -1, floor: 1, loot: 'battery' },
+      { id: 'library2', label: '图书馆书架', x: 7.5, z: -23, floor: 1, loot: 'note', note: 4 },
+      { id: 'toiletM2', label: '男厕隔间水箱', x: 6, z: -17.2, floor: 1, loot: 'empty' },
+      { id: 'principalDesk', label: '校长室办公桌', x: 3, z: -1, floor: 2, loot: 'note', note: 5 },
+      { id: 'storage3', label: '储物间货架', x: -7.5, z: -22, floor: 2, loot: 'battery' },
+      { id: 'basementLocker', label: '地下室铁柜', x: 5.6, z: 18.65, basement: true, loot: 'note', note: 2 }
+    ];
+    const searchedSpots = new Set();
+    let notesFound = 0;
+    function nearSearchSpot() {
+      let best = null, bd = 1.5;
+      for (const sp of SEARCH_SPOTS) {
+        if (searchedSpots.has(sp.id)) continue;
+        if (!!sp.basement !== player.inBasement) continue;
+        if (!sp.basement && player.floorIndex !== sp.floor) continue;
+        const d = Math.hypot(player.pos.x - sp.x, player.pos.z - sp.z);
+        if (d < bd) { bd = d; best = sp; }
+      }
+      return best;
+    }
+    function doSearch(sp) {
+      if (sp.loot === 'battery' && !inventory.some(it => it && it.type === 'battery') && inventory.indexOf(null) < 0) {
+        showHint('🎒 物品栏满了（6格），先用掉一节电池再翻', 2.5); Game.Audio.click(); return;
+      }
+      searchedSpots.add(sp.id);
+      Game.Audio.drawer();
+      if (sp.loot === 'battery') {
+        invAdd('battery');
+        setTimeout(() => showHint('🔋 在' + sp.label + '里翻到一节电池，已放入物品栏', 3), 700);
+      } else if (sp.loot === 'note') {
+        notesFound++;
+        const note = NOTES[sp.note];
+        setTimeout(() => { Game.Audio.jingle(); showDetail('📄 ' + note.name, '在' + sp.label + '里翻到 · 纸条 ' + notesFound + '/6', [note]); }, 750);
+      } else if (sp.loot === 'scare') {
+        setTimeout(() => {
+          Game.Audio.sting();
+          const fl = document.getElementById('camera-flash');
+          fl.style.transition = 'none'; fl.style.opacity = '0.55';
+          requestAnimationFrame(() => requestAnimationFrame(() => { fl.style.transition = 'opacity 0.6s'; fl.style.opacity = '0'; }));
+          showDetail('📷 一张照片', '在' + sp.label + '里翻到', [{ name: '合影', desc: '班级合影，站在最后排的七个孩子，脸全被涂黑了。涂黑的墨迹还没干透。', story: '有人刚来过这里。就在刚才。' }]);
+        }, 750);
+      } else {
+        setTimeout(() => showHint('🔍 翻了翻' + sp.label + '：' + EMPTY_LINES[Math.floor(Math.random() * EMPTY_LINES.length)], 3.2), 700);
+      }
+      saveGame();
+    }
+
+    // ===== 动态恐怖事件（45–100秒随机一个，不连着重复，追击时不触发）=====
+    const innerVoiceEl = document.getElementById('inner-voice');
+    let innerVoiceHideAt = 0;
+    function innerSay(text, secs) {
+      innerVoiceEl.textContent = text;
+      innerVoiceEl.style.opacity = '1';
+      innerVoiceHideAt = gameTime + (secs || 4);
+    }
+    let nextEventAt = 40 + Math.random() * 30, lastEventId = '';
+    function nearClassroom() {
+      if (player.inBasement) return false;
+      const x = player.pos.x, z = player.pos.z;
+      if (Math.abs(x) < 1.6) return false;
+      return (z < 4 && z > -12) && !(x > 1.6 && z > -4); // 西侧两间教室 + 东侧一间（东侧 z>-4 是办公室）
+    }
+    function triggerDynamicEvent() {
+      const pool = ['doorSlam', 'footsteps', 'deskMove', 'cry', 'phone'];
+      if (nearClassroom()) pool.push('blackboard', 'blackboard');
+      const candidates = pool.filter(x => x !== lastEventId);
+      const id = candidates[Math.floor(Math.random() * candidates.length)];
+      lastEventId = id;
+      const floorName = player.inBasement ? '头顶' : (player.floorIndex >= 2 ? '楼下' : '楼上');
+      if (id === 'doorSlam') {
+        Game.Audio.doorSlam();
+        world.broadcastFlickerUntil = clock.elapsedTime + 0.55;
+        innerSay('砰——' + floorName + '有人关了门。这所学校，夜里不该有别人。');
+      } else if (id === 'footsteps') {
+        innerSay('脚步声……由远及近。不是保安的，他走路拖着一只脚。');
+        const powers = [0.06, 0.14, 0.26, 0.4, 0.3, 0.18, 0.08];
+        powers.forEach((pw, i) => setTimeout(() => { if (started && !caught) Game.Audio.guardStep(pw); }, i * 720));
+        setTimeout(() => { if (started && !caught && G.state !== 'chase') innerSay('停了。就停在我附近……他在哪儿？', 3.5); }, powers.length * 720 + 400);
+      } else if (id === 'deskMove') {
+        Game.Audio.deskScrape();
+        innerSay('隔壁教室……有课桌在自己动。谁坐在那儿？');
+      } else if (id === 'cry') {
+        Game.Audio.cry();
+        innerSay('哭声。从女卫生间方向传来的，一阵一阵的。');
+      } else if (id === 'phone') {
+        Game.Audio.phoneRing();
+        setTimeout(() => { if (started && !caught && G.state !== 'chase') innerSay('响了两声就断了。谁会在半夜，打给一所没人的学校？', 3.5); }, 2400);
+        innerSay('办公室的电话在响……');
+      } else if (id === 'blackboard') {
+        Game.Audio.chalk();
+        setTimeout(() => { if (started && !caught) innerSay('黑板上……多了一行字：「他站在你身后」。刚才还没有的。', 4.5); }, 1300);
+        innerSay('粉笔声？教室里明明没有人……');
+      }
+    }
+
     let fpsCap = 60;
     try { const sf = parseInt(localStorage.getItem('campus_fps_cap'), 10); if ([30, 60, 120].indexOf(sf) >= 0) fpsCap = sf; } catch (e) {}
     function applyFpsCap(v) {
@@ -5838,6 +6037,12 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       // 广播员事件：每60-120秒随机触发
       if (gameTime >= nextBroadcastAt) { triggerBroadcast(); nextBroadcastAt = gameTime + 60 + Math.random() * 60; }
       if (broadcastHideAt && gameTime > broadcastHideAt) { _bcBar.style.opacity = '0'; broadcastHideAt = 0; }
+      // 动态恐怖事件：45–100秒随机触发，保安追击/躲藏时顺延
+      if (gameTime >= nextEventAt) {
+        if (G.state === 'chase' || G.state === 'hunt' || hiddenSpot) nextEventAt = gameTime + 12;
+        else { triggerDynamicEvent(); nextEventAt = gameTime + 45 + Math.random() * 55; }
+      }
+      if (innerVoiceHideAt && gameTime > innerVoiceHideAt) { innerVoiceEl.style.opacity = '0'; innerVoiceHideAt = 0; }
       // 远处环境音：水滴/风声/门响随机
       if (gameTime >= nextAmbientAt) { nextAmbientAt = gameTime + 9 + Math.random() * 14; const r = Math.random();
         if (r < 0.26) Game.Audio.drip(); else if (r < 0.48) Game.Audio.windGust(); else if (r < 0.64) Game.Audio.doorCreak();
@@ -5872,6 +6077,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         else if (tg === 'enter') showHint(prog.hatchUnlocked || prog.basementKey ? '✋ 按互动键：钻进地下室' : '🔒 井盖被铁链锁住了，需要地下室钥匙', 0.7);
         else if (tg === 'exit') showHint('✋ 按互动键：爬回地面', 0.7);
         else if (tg === 'archive') showHint('✋ 按互动键：翻看档案袋', 0.7);
+        else if (tg === 'search') { const sp = nearSearchSpot(); if (sp) showHint('✋ 按互动键：翻找' + sp.label, 0.7); }
         else if (tg === 'hide') { const h = nearHideSpot(); if (h) showHint('✋ 按互动键：躲进' + h.label, 0.7); } }
       if (secretFound && !won && !player.inBasement && player.pos.z > 24) {
         won = true; clearSave(); Game.Audio.sting();
