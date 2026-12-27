@@ -234,6 +234,27 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   #btn-ending-restart { display:block; margin:16px auto 2px; padding:11px 46px; font-family:inherit; font-size:16px; letter-spacing:6px;
     color:#f3e9dc; background:#33291d; border:1px solid #6d5a3c; border-radius:6px; cursor:pointer; }
   @media (max-height:520px) { .ending-paper{padding:14px 24px 12px} .paper-body{font-size:12.5px;line-height:1.8} .paper-headline{font-size:28px} .paper-masthead h1{font-size:32px} }
+  /* ===== v2.3.5 结局返回: 报纸可滚 + 结算/按钮吸底常驻 ===== */
+  #ending-paper-wrap { flex-direction:column; gap:8px; padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  .ending-paper { flex:1 1 auto; min-height:0; width:min(920px,98%); max-height:none; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain; }
+  #ending-footer { flex:0 0 auto; width:min(920px,98%); display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap;
+    color:#211d18; padding:8px 14px; background:linear-gradient(175deg,#f4ecd9,#e3d5b4); box-shadow:0 18px 50px rgba(0,0,0,0.7);
+    font-family:"Songti SC","STSong","SimSun",serif; transform:rotate(-0.6deg); }
+  #ending-overlay.normal #ending-footer { background:linear-gradient(175deg,#d8d5cc,#b7b3a6); filter:saturate(0.55); }
+  #ending-footer .ending-stats { margin:0; border:0; padding:0; flex:1 1 auto; }
+  .ending-actions { display:flex; gap:10px; margin-left:auto; }
+  #btn-ending-restart, #btn-ending-menu { display:block; margin:0; padding:10px 22px; min-height:44px; font-family:inherit; font-size:15px; letter-spacing:3px;
+    color:#f3e9dc; background:#33291d; border:1px solid #6d5a3c; border-radius:6px; cursor:pointer; touch-action:manipulation; }
+  #btn-ending-menu { background:transparent; color:#33291d; border-color:#8a7c5f; }
+  @media (max-height:520px) {
+    .ending-paper{padding:10px 20px 10px} .paper-masthead h1{font-size:26px;letter-spacing:6px} .paper-date{font-size:10px;line-height:1.5}
+    .paper-kicker{margin-top:6px;font-size:11px} .paper-headline{font-size:22px;margin:3px 0 7px}
+    .paper-body{font-size:12px;line-height:1.65} .paper-cols{gap:14px} .paper-photo{padding:6px} .paper-photo figcaption{display:none}
+    #ending-stamp{width:72px;height:72px;font-size:26px;top:10%}
+    #ending-footer{padding:6px 10px;gap:6px 12px} #ending-footer .ending-stats{font-size:12px;gap:4px 14px}
+    #ending-footer .ending-stats b{font-size:14px} .ending-grade b{font-size:22px !important}
+    #btn-ending-restart,#btn-ending-menu{padding:8px 16px;font-size:14px;letter-spacing:2px}
+  }
   #ghost-face { position:absolute; inset:0; z-index:78; display:none; background:#000 center/contain no-repeat; pointer-events:none; }
   #ghost-face.show { display:block; animation:ghostZoom .38s ease-out; }
   @keyframes ghostZoom { 0%{transform:scale(.82);filter:brightness(.6)} 55%{transform:scale(1.06);filter:brightness(1.25)} 100%{transform:scale(1.12);filter:brightness(.9)} }
@@ -385,7 +406,7 @@ body.ending-mode #escape-guide { display:none !important; }
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">📱 移动端</button><button class="platform-btn" data-mode="desktop">🖥 电脑版</button></div>
     </div>
-    <div id="version-badge">v2.3.4 · 手机修复版</div>
+    <div id="version-badge">v2.3.5 · 结局返回版</div>
     <div id="menu-foot">建议横屏 · 佩戴耳机</div>
     <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
@@ -438,13 +459,18 @@ body.ending-mode #escape-guide { display:none !important; }
         <figure class="paper-photo"><div class="paper-photos"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="empty"></i></div>
         <figcaption>地下室照片墙：七张照片，第八个空位</figcaption></figure>
       </div>
+      <div id="ending-stamp">未刊</div>
+    </article>
+    <div id="ending-footer">
       <div class="ending-stats">
         <span>用时 <b id="stat-time">--:--</b></span><span>证据 <b id="stat-evidence">0/5</b></span>
         <span>被发现 <b id="stat-spotted">0 次</b></span><span class="ending-grade">评价 <b id="stat-grade">C</b></span>
       </div>
-      <div id="ending-stamp">未刊</div>
-      <button id="btn-ending-restart">再来一夜</button>
-    </article></div>
+      <div class="ending-actions">
+        <button id="btn-ending-restart">再来一夜</button>
+        <button id="btn-ending-menu">返回主菜单</button>
+      </div>
+    </div></div>
   </div>
   <div id="fps">FPS --</div>
   <div id="status-hud"><span class="hud-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4.5"/><path d="M11.2 10.8L20 2M16.5 5.5l3 3M13.8 8.2l2.4 2.4"/></svg><b id="status-keys">0</b></span><span class="hud-div"></span><span class="hud-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.4"/></svg>证据 <b id="status-evidence">0/5</b></span></div>
@@ -7545,7 +7571,12 @@ Game.Story = {
       const doEndingRestart = e => { if (e) { e.preventDefault(); e.stopPropagation(); } if (_endingRestarting) return; _endingRestarting = true;
         eb.textContent = '重新开始中…'; try { clearSave(); } catch (err) {}
         setTimeout(() => { try { if (/^https?:$/.test(location.protocol)) location.replace(location.pathname + '?r=' + Date.now()); else location.reload(); } catch (err) { location.reload(); } }, 60); };
-      eb.addEventListener('pointerdown', doEndingRestart); eb.addEventListener('click', doEndingRestart); }
+      eb.addEventListener('pointerdown', doEndingRestart); eb.addEventListener('click', doEndingRestart);
+      const mb = document.getElementById('btn-ending-menu');
+      const doEndingMenu = e => { if (e) { e.preventDefault(); e.stopPropagation(); } if (_endingRestarting) return; _endingRestarting = true;
+        mb.textContent = '返回中…'; try { clearSave(); } catch (err) {}
+        setTimeout(() => { try { if (/^https?:$/.test(location.protocol)) location.replace(location.pathname + '?m=' + Date.now()); else location.reload(); } catch (err) { location.reload(); } }, 60); };
+      if (mb) { mb.addEventListener('pointerdown', doEndingMenu); mb.addEventListener('click', doEndingMenu); } }
 
     // ===== 相机拍照取证 =====
     const EVIDENCE_POINTS = [
@@ -8135,7 +8166,7 @@ Game.Story = {
     onResize(); // 强制尺寸+渲染首帧，成功后才允许点开始
     if (window.BootUI) BootUI.ready();
     document.addEventListener('gesturestart', e => e.preventDefault());
-    document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel,#help-panel,#detail-panel,#pause-overlay')) return; e.preventDefault(); }, { passive: false });
+    document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel,#help-panel,#detail-panel,#pause-overlay,#ending-paper-wrap')) return; e.preventDefault(); }, { passive: false });
   }
   try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v4').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=4', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
