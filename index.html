@@ -260,15 +260,15 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
         <button class="menu-btn" id="btn-start" disabled>加载中…</button>
         <button class="menu-btn" id="btn-continue" disabled style="display:none">继续游戏</button>
         <button class="menu-btn" id="btn-menu-settings">设置</button>
-        <button class="menu-btn" id="btn-menu-help">玩法说明</button>
+        <button class="menu-btn" id="btn-menu-help">操作与生存指南</button>
       </nav>
     </div>
-    <div id="version-badge">v2.2.1 · 全屏修复版</div>
+    <div id="version-badge">v2.3.0 · 性能优化版</div>
     <div id="menu-foot">建议横屏 · 佩戴耳机</div>
-    <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">全屏玩：Safari 分享 → 添加到主屏幕，从桌面图标打开无黑边</div>
+    <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
   <div id="help-panel"><div class="help-box">
-    <h2>玩法说明</h2>
+    <h2>操作与生存指南</h2>
     <h3>你要做的事</h3>
     <p>你是记者，夜里潜入教学楼查学生失踪案。按左上角目标走：找钥匙、进校长室、下地下室拿档案，再活着逃出去。沿途用<b>相机</b>拍下 5 处证据，集齐才是真结局。</p>
     <h3>操作</h3>
@@ -341,7 +341,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
     isReady:function(){return ready;}
   };
   window.addEventListener('error',function(e){ if(!ready) window.BootUI.fail(e.message||'脚本加载失败'); });
-  setTimeout(function(){ if(!ready&&!failed) window.BootUI.fail('加载超时（超过15秒），可能是缓存版本不一致或设备太慢'); },15000);
+  setTimeout(function(){ if(!ready&&!failed) window.BootUI.fail('加载超时。请刷新页面，或尝试降低画质后重试。'); },15000);
 })();
 </script>
 <script>
@@ -3989,7 +3989,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
 <script>
 window.Game = window.Game || {};
 Game.Config = {
-  quality: { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), shadows: true, shadowMapSize: 512, antialias: !/Android/i.test(navigator.userAgent || '') },
+  quality: { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.4), shadows: true, shadowMapSize: 512, antialias: !/Android/i.test(navigator.userAgent || '') },
   player: { walkSpeed: 3.0, sprintSpeed: 5.5, crouchSpeed: 1.6, acceleration: 14, gravity: 20, eyeHeight: 1.62, crouchEyeHeight: 1.0, radius: 0.3, invertY: false },
   look: { touchSensitivity: 0.007, desktopSensitivity: 0.0024, min: 0.003, max: 0.014, step: 0.0005 },
   building: { floorHeight: 3.4, floors: 3 },
@@ -4334,8 +4334,8 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
   const stairs = [];
   let flicker = null, dustGeo = null, dustCount = 0, dustSpeed = null;
 
-  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 16; tex.encoding = THREE.sRGBEncoding; return tex; }
-  function makeDataTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 16; tex.encoding = THREE.LinearEncoding; return tex; }
+  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 4; tex.encoding = THREE.sRGBEncoding; return tex; }
+  function makeDataTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 4; tex.encoding = THREE.LinearEncoding; return tex; }
   // 高度图 -> 法线贴图 (Sobel)，程序化生成，无外部资源
   function makeNormalTexture(size, painter, strength, rx, ry) {
     const c = document.createElement('canvas'); c.width = c.height = size; const ctx = c.getContext('2d');
@@ -4348,7 +4348,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       out.data[i] = (dx * inv * 0.5 + 0.5) * 255; out.data[i + 1] = (dy * inv * 0.5 + 0.5) * 255; out.data[i + 2] = inv * 255; out.data[i + 3] = 255;
     }
     ctx.putImageData(out, 0, 0);
-    const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 16; tex.encoding = THREE.LinearEncoding; return tex;
+    const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 4; tex.encoding = THREE.LinearEncoding; return tex;
   }
   function grayStains(ctx, s, n, base, spread, minR, maxR, a) { for (let i = 0; i < n; i++) { const v = Math.max(0, Math.min(255, base + (Math.random() - 0.5) * spread)) | 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (a * (0.4 + Math.random() * 0.6)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(Math.random() * s, Math.random() * s, minR + Math.random() * (maxR - minR), 0, Math.PI * 2); ctx.fill(); } }
   function grayNoise(ctx, s, n, base, spread) { for (let i = 0; i < n; i++) { const v = Math.max(0, Math.min(255, base + (Math.random() - 0.5) * spread)) | 0; ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; ctx.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2); } }
@@ -4455,7 +4455,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     sched: new THREE.MeshStandardMaterial({ map: schedTex, roughness: 0.8 }),
     quote: new THREE.MeshStandardMaterial({ map: quoteTex, roughness: 0.8 }),
     poster: new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.9 }),
-    glassClear: new THREE.MeshPhysicalMaterial({ color: 0xaec6d4, transparent: true, opacity: 0.18, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, normalMap: glassNormalTex, normalScale: new THREE.Vector2(0.22, 0.22), envMapIntensity: 1.7, side: THREE.DoubleSide }),
+    glassClear: new THREE.MeshStandardMaterial({ color: 0xaec6d4, transparent: true, opacity: 0.18, roughness: 0.12, metalness: 0, normalMap: glassNormalTex, normalScale: new THREE.Vector2(0.22, 0.22), envMapIntensity: 1.2, side: THREE.DoubleSide }),
     exit: new THREE.MeshBasicMaterial({ color: 0x39ff6a }),
     fixture: new THREE.MeshBasicMaterial({ color: 0xdfe6ee }),
     fixtureOff: new THREE.MeshBasicMaterial({ color: 0x14171b }),
@@ -4819,7 +4819,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       ctx.beginPath(); ctx.arc(256, 658, 42, 0, 6.29); ctx.stroke();
       ctx.strokeRect(66, 612, 92, 92); ctx.strokeRect(354, 612, 92, 92);
       ctx.fillStyle = 'rgba(10,12,10,0.16)'; for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 768, 14 + Math.random() * 42, 0, 6.29); ctx.fill(); } }
-    const fieldTex = new THREE.CanvasTexture(fieldCanvas); fieldTex.anisotropy = 16; fieldTex.encoding = THREE.sRGBEncoding;
+    const fieldTex = new THREE.CanvasTexture(fieldCanvas); fieldTex.anisotropy = 4; fieldTex.encoding = THREE.sRGBEncoding;
     flatPlane(18, 27, 23, 8.5, new THREE.MeshStandardMaterial({ map: fieldTex, roughnessMap: floorRoughTex, roughness: 0.42, metalness: 0.05, envMapIntensity: 1.15 }), 0.015);
     // 篮球架 x2 / 足球门 x2
     function hoop(x, z, dir) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.4, 8), M.metal); pole.position.set(x, 1.7, z); pole.castShadow = true; scene.add(pole);
@@ -5084,7 +5084,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     const l3 = new THREE.PointLight(0x9fd8b8, 0.7, 9, 2); l3.position.set(-5, 2.7, 0); scene.add(l3);
     const l4 = new THREE.PointLight(0xc4d4e4, 0.9, 11, 2); l4.position.set(0, 2 * FLOOR_H + 2.7, -10); scene.add(l4);
 
-    dustCount = 460;
+    dustCount = 320; // 尘埃保留,数量降省CPU更新
     const dustPos = new Float32Array(dustCount * 3);
     dustSpeed = new Float32Array(dustCount);
     for (let i = 0; i < dustCount; i++) { dustPos[i * 3] = -8.5 + Math.random() * 17; dustPos[i * 3 + 1] = Math.random() * (2 * FLOOR_H + 3); dustPos[i * 3 + 2] = -36 + Math.random() * 46; dustSpeed[i] = 0.05 + Math.random() * 0.15; }
@@ -5425,7 +5425,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
 
 
     // ===== 学校元素增补（静态，矩阵冻结规则自动覆盖）=====
-    function canvasTex(w, h, painter) { const c = document.createElement('canvas'); c.width = w; c.height = h; painter(c.getContext('2d'), w, h); const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 16; return tex; }
+    function canvasTex(w, h, painter) { const c = document.createElement('canvas'); c.width = w; c.height = h; painter(c.getContext('2d'), w, h); const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; return tex; }
     function signPlane(w, h, tex, x, y, z, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }
     const eyeChartTex = canvasTex(256, 320, (ctx, w, h) => { ctx.fillStyle = '#d9d4c2'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#24304a'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('眼保健操', 128, 42);
       ctx.font = '19px sans-serif'; ctx.fillStyle = '#3a3a3a'; ['第一节 按揉攒竹穴', '第二节 按压睛明穴', '第三节 按揉四白穴', '第四节 按太阳穴', '轮刮眼眶'].forEach((t, i) => ctx.fillText(t, 128, 92 + i * 42));
@@ -5575,17 +5575,36 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
           model.traverse(function (o) {
             if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
               const mats = Array.isArray(o.material) ? o.material : [o.material];
-              mats.forEach(function (m) { if (m.color) m.color.multiplyScalar(0.92); m.roughness = 0.92; m.metalness = 0; }); }
+              mats.forEach(function (m) { if (m.color) m.color.setRGB(0.94, 0.95, 1.0); m.roughness = 0.92; m.metalness = 0; }); } // 惨白偏冷,制服保持深蓝
           });
           const wrap = new THREE.Group(); wrap.add(model); guard.add(wrap);
+          // 中国学校保安标识:肩章(深蓝+金边)/胸牌/红袖章,绑骨骼跟随动作
+          try {
+            const navyMat = new THREE.MeshStandardMaterial({ color: 0x16263f, roughness: 0.9 });
+            const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a44a, roughness: 0.45, metalness: 0.6 });
+            const redMat = new THREE.MeshStandardMaterial({ color: 0x9e1b1b, roughness: 0.9 });
+            const bones = {}; model.traverse(function (o) { if (o.name) bones[o.name] = o; });
+            function attach(boneName, w, h, d, x, y, z, mat) {
+              const b = bones[boneName]; if (!b) return;
+              const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+              m.position.set(x, y, z); m.frustumCulled = false; b.add(m);
+            }
+            // 骨骼局部单位约等于米/模型缩放,尺寸按真人比例近似
+            attach('Chest', 0.16, 0.025, 0.07, -0.24, 0.16, 0, navyMat);   // 左肩章
+            attach('Chest', 0.16, 0.025, 0.07, 0.24, 0.16, 0, navyMat);    // 右肩章
+            attach('Chest', 0.16, 0.012, 0.075, -0.24, 0.178, 0, goldMat); // 肩章金边
+            attach('Chest', 0.16, 0.012, 0.075, 0.24, 0.178, 0, goldMat);
+            attach('Chest', 0.07, 0.045, 0.012, -0.11, 0.05, 0.14, goldMat); // 胸牌
+            attach('LeftUpperArm', 0.13, 0.09, 0.13, 0, -0.1, 0, redMat);  // 红袖章
+          } catch (e) {}
           // 红眼光晕叠加到模型头部高度
-          const mg = new THREE.Sprite(eyeGlowMat); mg.scale.set(0.3, 0.15, 1); mg.position.set(0, 1.86, 0.2); guard.add(mg);
+          const mg = new THREE.Sprite(eyeGlowMat); mg.scale.set(0.2, 0.1, 1); mg.position.set(0, 1.86, 0.2); guard.add(mg); // 红眼克制:小光晕
           legL.visible = false; legR.visible = false; torso.visible = false; // 隐藏方块身体，保留手电光束/光锥
           const mixer = new THREE.AnimationMixer(model);
           const clips = {};
           (gltf.animations || []).forEach(function (cl) { clips[cl.name.replace('CharacterArmature|', '')] = cl; });
           function act(name) { return clips[name] ? mixer.clipAction(clips[name]) : null; }
-          const aIdle = act('idle-subtle') || act('Idle'), aWalk = act('zombie-walk') || act('walk') || act('Walk'), aRun = act('jog') || act('sprint') || act('Run_Arms') || act('Run'); // 真人保安:巡逻僵硬步态/追击慢跑
+          const aIdle = act('idle-subtle') || act('Idle'), aWalk = act('walk') || act('Walk') || act('zombie-walk'), aRun = act('jog') || act('sprint') || act('Run_Arms') || act('Run'); // 真保安:巡逻正常走(不僵尸步态)/追击慢跑
           let cur = null;
           function play(a, ts) { if (!a) return; a.timeScale = ts || 1; if (cur !== a) { a.reset().fadeIn(0.25).play(); if (cur) cur.fadeOut(0.25); cur = a; } }
           play(aIdle || aWalk, 1);
@@ -5594,9 +5613,9 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
             try {
               if (speed < 0.15) play(aIdle || aWalk, 1);
               else if (chasing || speed > 3) play(aRun || aWalk, 1.08);
-              else play(aWalk || aRun, Math.max(0.55, speed / 1.35));
+              else play(aWalk || aRun, Math.max(0.7, speed / 1.6)); // 巡逻步频跟移速对齐,不滑步
               mixer.update(dt);
-              wrap.rotation.z = Math.sin(performance.now() * 0.0011) * 0.02; // 佝偻晃动
+              wrap.rotation.z = Math.sin(performance.now() * 0.0011) * 0.008; // 轻微不自然晃动(真人感,不佝偻)
             } catch (e) {}
           };
         } catch (e) { /* 模型处理失败: 保持方块保安 */ }
@@ -5756,7 +5775,21 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
 </script>
 <script>
 window.Game = window.Game || {};
-Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
+Game.Story = {
+  chapter: 1,
+  flags: {},
+  objectives: [{ id: 'principal-key', text: '去一楼储物间找校长室钥匙', done: false }],
+  setFlag: function (k, v) { this.flags[k] = (v === undefined ? true : v); },
+  hasFlag: function (k) { return !!this.flags[k]; },
+  setObjective: function (id, text) {
+    const ex = this.objectives.find(o => o.id === id);
+    if (ex) { ex.text = text; ex.done = false; } else this.objectives.push({ id: id, text: text, done: false });
+  },
+  completeObjective: function (id) {
+    const ex = this.objectives.find(o => o.id === id);
+    if (ex) ex.done = true;
+  }
+};
 </script>
 <script>
 (function () {
@@ -5769,8 +5802,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: C.quality.antialias, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); }
     catch (e) { throw new Error('这台设备开不了 WebGL，请换浏览器（Chrome/系统浏览器）再试：' + e.message); }
     renderer.setPixelRatio(C.quality.pixelRatio); const _vs1 = Game.viewSize(); renderer.setSize(_vs1.w, _vs1.h); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.shadowMap.autoUpdate = false;
-    if (C.quality.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
-    if (window.BootUI) BootUI.step('正在搭建三层教学楼', 45);
+    if (C.quality.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; } // PCF省GPU,暗场景与Soft差别极小
+    if (window.BootUI) BootUI.step('正在构建教学楼场景…', 45);
     const world = Game.Scene.build(); const input = Game.Input; input.init();
     try {
       const _savedQ = (() => { try { return localStorage.getItem('campus_quality'); } catch (e) { return null; } })();
@@ -5793,19 +5826,93 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     } catch (e) { world.envTex = null; }
     if (window.BootUI) BootUI.step('正在准备玩家与保安', 70);
     const player = Game.Player.create({ scene: world.scene, collidersByFloor: world.collidersByFloor, collidersAlways: world.collidersAlways, collidersBasement: world.basement.colliders, stairs: world.stairs, floorHeight: C.building.floorHeight, floors: C.building.floors });
-    // 静态场景冻结矩阵: 数千个静态mesh不再每帧重算matrix, 大幅降CPU
+    // ===== v2.3 静态几何合并: 5480个mesh是卡顿主因(draw call+剔除), 按材质+空间分块合并保视锥剔除 =====
+    const _animRoots = [world.guard.mesh, player.yawObj, world.hatchDoor, world.principalDoor.group, world.hatchChain, world.basement && world.basement.folder];
+    (world.keys || []).forEach(k => _animRoots.push(k.mesh));
+    (world.batteries || []).forEach(b => _animRoots.push(b.mesh));
+    (world.students || []).forEach(st => _animRoots.push(st.g));
+    if (world.folk) { _animRoots.push(world.folk.mirrorGhost, world.folk.shadowFig, world.folk.windowFig); }
+    const _isAnim = o => { let n = o; while (n) { if (_animRoots.indexOf(n) >= 0) return true; n = n.parent; } return false; };
+    const mergeStats = { before: 0, merged: 0, chunks: 0, after: 0 };
     try {
-      const _animRoots = [world.guard.mesh, player.yawObj, world.hatchDoor, world.principalDoor.group, world.hatchChain];
-      (world.keys || []).forEach(k => _animRoots.push(k.mesh));
-      (world.batteries || []).forEach(b => _animRoots.push(b.mesh));
-      const _isAnim = o => { let n = o; while (n) { if (_animRoots.indexOf(n) >= 0) return true; n = n.parent; } return false; };
+      world.scene.updateMatrixWorld(true);
+      const cand = [];
+      world.scene.traverse(o => {
+        if (!o.isMesh) return;
+        mergeStats.before++;
+        if (_isAnim(o) || o.isSkinnedMesh || !o.visible) return;
+        const m = o.material;
+        if (!m || Array.isArray(m) || m.transparent || m.isShaderMaterial) return;
+        const g = o.geometry;
+        if (!g || !g.attributes.position || !g.attributes.normal || !g.attributes.uv) return;
+        if (g.morphAttributes && Object.keys(g.morphAttributes).length) return;
+        // BoxGeometry自带6个group但单材质时index全覆盖,可合并
+        if (o.matrixWorld.determinant() < 0) return; // 负缩放翻面,不合并
+        cand.push(o);
+      });
+      const groups = {};
+      const _wp = new THREE.Vector3();
+      for (const o of cand) {
+        o.getWorldPosition(_wp);
+        // 分块: 楼层带 x 14米网格, 合并后仍可按块剔除(整楼一坨反而全画)
+        const cell = Math.floor((_wp.y + 3.4) / 3.4) + '|' + Math.floor(_wp.z / 24); // 楼层带+24米纵深分块:块数与剔除平衡
+        const key = o.material.uuid + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + cell;
+        (groups[key] = groups[key] || []).push(o);
+      }
+      const mergedGroup = new THREE.Group(); mergedGroup.name = 'merged-static';
+      for (const key in groups) {
+        const list = groups[key];
+        if (list.length < 2) continue;
+        let vTotal = 0, iTotal = 0;
+        for (const o of list) { const g = o.geometry; vTotal += g.attributes.position.count; iTotal += g.index ? g.index.count : g.attributes.position.count; }
+        const pos = new Float32Array(vTotal * 3), nor = new Float32Array(vTotal * 3), uv = new Float32Array(vTotal * 2);
+        const idx = vTotal > 65535 ? new Uint32Array(iTotal) : new Uint16Array(iTotal);
+        const nm = new THREE.Matrix3();
+        let vOff = 0, iOff = 0;
+        for (const o of list) {
+          const g = o.geometry, pa = g.attributes.position, na = g.attributes.normal, ua = g.attributes.uv;
+          nm.getNormalMatrix(o.matrixWorld);
+          const e = o.matrixWorld.elements;
+          for (let i = 0; i < pa.count; i++) {
+            const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), o3 = (vOff + i) * 3;
+            pos[o3] = e[0] * x + e[4] * y + e[8] * z + e[12];
+            pos[o3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+            pos[o3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+            const nx = na.getX(i), ny = na.getY(i), nz = na.getZ(i), ne = nm.elements;
+            let tx = ne[0] * nx + ne[3] * ny + ne[6] * nz, ty = ne[1] * nx + ne[4] * ny + ne[7] * nz, tz = ne[2] * nx + ne[5] * ny + ne[8] * nz;
+            const tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+            nor[o3] = tx / tl; nor[o3 + 1] = ty / tl; nor[o3 + 2] = tz / tl;
+            uv[(vOff + i) * 2] = ua.getX(i); uv[(vOff + i) * 2 + 1] = ua.getY(i);
+          }
+          if (g.index) { for (let i = 0; i < g.index.count; i++) idx[iOff + i] = g.index.getX(i) + vOff; iOff += g.index.count; }
+          else { for (let i = 0; i < pa.count; i++) idx[iOff + i] = i + vOff; iOff += pa.count; }
+          vOff += pa.count;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+        geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        geo.setIndex(new THREE.BufferAttribute(idx, 1));
+        geo.computeBoundingSphere();
+        const mesh = new THREE.Mesh(geo, list[0].material);
+        mesh.castShadow = list[0].castShadow; mesh.receiveShadow = list[0].receiveShadow;
+        mesh.matrixAutoUpdate = false;
+        mergedGroup.add(mesh);
+        mergeStats.chunks++; mergeStats.merged += list.length;
+        for (const o of list) if (o.parent) o.parent.remove(o);
+      }
+      world.scene.add(mergedGroup);
+      world.scene.traverse(o => { if (o.isMesh) mergeStats.after++; });
+    } catch (e) { /* 合并失败不影响游戏: 原场景照常 */ }
+    // 静态场景冻结矩阵: 静态mesh不再每帧重算matrix
+    try {
       world.scene.traverse(o => { if (o !== world.scene && !_isAnim(o)) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
     } catch (e) {}
     // ===== 电影级后期管线 v2.0：离屏渲染 + Bloom/SSAO/DOF/FXAA/色彩分级 =====
     // 场景仍由 renderer 做 ACES+sRGB 输出到 RT，最终 shader 只做分级等，避免双重 gamma。
     const PostFX = (function () {
       const state = { enabled: true, failed: false, quality: 'mid', w: 2, h: 2,
-        bloomLevels: 1, aoSamples: 6, dof: false, ca: 0.6, grain: 0.028, motion: 0, postScale: 1, fps120: false };
+        bloomLevels: 1, aoSamples: 6, dof: false, ca: 0.6, grain: 0.028, motion: 0, postScale: 1, fps120: false, direct: false };
       let rtScene = null, rtBright = null, rtBlurA = null, rtBlurB = null, rtBright2 = null, rtBlur2A = null, rtBlur2B = null;
       const fsScene = new THREE.Scene();
       const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -5959,19 +6066,21 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         return rtB.texture;
       }
       return {
-        get enabled() { return state.enabled && !state.failed; },
+        get enabled() { return state.enabled && !state.failed && !state.direct; }, // 低画质直渲:零后期pass
         setQuality(q, fps120) {
           state.quality = q; if (fps120 != null) state.fps120 = !!fps120;
           const IS_IOS = /iPhone|iPad/.test(navigator.userAgent || '');
-          if (q === 'high' && state.fps120) { state.bloomLevels = 1; state.aoSamples = 6; state.dof = false; state.ca = 0.25; state.grain = 0.01; state.postScale = 1; } // 120帧只降Bloom/SSAO,不降采样保清晰
-          else if (q === 'high') { state.bloomLevels = 2; state.aoSamples = IS_IOS ? 8 : 12; state.dof = true; state.ca = 0.35; state.grain = 0.012; state.postScale = 1; }
-          else if (q === 'mid') { state.bloomLevels = 1; state.aoSamples = 6; state.dof = false; state.ca = 0.25; state.grain = 0.008; state.postScale = 1; }
-          else { state.bloomLevels = 0; state.aoSamples = 0; state.dof = false; state.ca = 0.15; state.grain = 0; state.postScale = 0.9; }
+          state.direct = (q === 'low'); // 低:直渲+CSS暗角,iOS最流畅且不糊
+          if (q === 'high' && state.fps120) { state.bloomLevels = 1; state.aoSamples = 4; state.dof = false; state.ca = 0.25; state.grain = 0.01; state.postScale = 1; }
+          else if (q === 'high') { state.bloomLevels = 2; state.aoSamples = IS_IOS ? 6 : 10; state.dof = true; state.ca = 0.35; state.grain = 0.012; state.postScale = 1; }
+          else if (q === 'mid') { state.bloomLevels = 1; state.aoSamples = 4; state.dof = false; state.ca = 0.25; state.grain = 0.008; state.postScale = 1; }
+          else { state.bloomLevels = 0; state.aoSamples = 0; state.dof = false; state.ca = 0; state.grain = 0; state.postScale = 1; }
           const vig = document.getElementById('vignette'), grain = document.getElementById('film-grain');
           if (vig) vig.style.display = this.enabled ? 'none' : 'block';
           if (grain) grain.style.display = 'none';
         },
         resize() {
+          if (state.direct) { if (world.dustMat) world.dustMat.uniforms.uPixelRatio.value = renderer.getPixelRatio(); return; }
           try {
             const size = new THREE.Vector2(); renderer.getDrawingBufferSize(size);
             const w = Math.max(2, Math.round(size.x * state.postScale)), h = Math.max(2, Math.round(size.y * state.postScale));
@@ -5989,8 +6098,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
             if (state.bloomLevels >= 1) {
               brightMat.uniforms.tDiffuse.value = rtScene.texture;
               pass(brightMat, rtBright2);
-              bloom2Tex = blurChain(rtBright2.texture, rtBlur2A, rtBlur2B, rtBright2.width, rtBright2.height);
-              bloom2Tex = blurChain(bloom2Tex, rtBlur2A, rtBlur2B, rtBright2.width, rtBright2.height);
+              bloom2Tex = blurChain(rtBright2.texture, rtBlur2A, rtBlur2B, rtBright2.width, rtBright2.height); // 单次模糊链省pass
             }
             if (state.bloomLevels >= 2) {
               brightMat.uniforms.tDiffuse.value = rtScene.texture;
@@ -6253,10 +6361,22 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     const fpsEl = document.getElementById('fps'); let fpsFrames = 0, fpsTime = 0;
     const IS_IOS = /iPhone|iPad/.test(navigator.userAgent || '');
     const QUALITY = {
-      low:  { pixelRatio: 1.0, shadows: true, shadowSize: 256, label: '低：小阴影/关辉光遮蔽，优先流畅' },
-      mid:  { pixelRatio: IS_IOS ? 1.6 : 1.5, shadows: true, shadowSize: 512, label: '中：阴影+Bloom+环境遮蔽+电影分级，推荐档' },
-      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, IS_IOS ? 1.85 : 2), shadows: true, shadowSize: IS_IOS ? 768 : 1024, label: '高：电影画质，清晰优先' }
+      low:  { pixelRatio: 1.0, shadows: false, shadowSize: 0, pointLights: 4, label: '低：直渲无后期/无阴影，流畅优先' },
+      mid:  { pixelRatio: IS_IOS ? 1.35 : 1.5, shadows: true, shadowSize: 512, pointLights: 6, label: '中：手电阴影+轻后期，60帧推荐档' },
+      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, IS_IOS ? 1.6 : 1.75), shadows: true, shadowSize: IS_IOS ? 768 : 1024, pointLights: 9, label: '高：电影画质，月光+手电双阴影' }
     };
+    // 点光源池: 15盏全开是iOS卡顿主因之一。只开最近N盏且数量恒定,换灯不触发shader重编译
+    let pointLightPool = null, pointLightBudget = 6, lightPoolT = 0;
+    const _lw = new THREE.Vector3();
+    function refreshPointLights() {
+      try {
+        if (!pointLightPool) { pointLightPool = []; world.scene.traverse(o => { if (o.isPointLight) pointLightPool.push(o); }); }
+        const px = player.pos.x, py = player.pos.y, pz = player.pos.z;
+        const scored = pointLightPool.map(l => { l.getWorldPosition(_lw); const dx = _lw.x - px, dy = _lw.y - py, dz = _lw.z - pz; return { l, d: dx * dx + dy * dy + dz * dz }; });
+        scored.sort((a, b) => a.d - b.d);
+        scored.forEach((it, i) => { it.l.visible = i < pointLightBudget; });
+      } catch (e) {}
+    }
     function detectQuality() {
       try { const saved = localStorage.getItem('campus_quality'); if (saved && QUALITY[saved]) return saved; } catch (e) {}
       const ua = navigator.userAgent || '';
@@ -6272,20 +6392,38 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       const cfg = QUALITY[q];
       renderer.setPixelRatio(cfg.pixelRatio);
       { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
-      renderer.shadowMap.enabled = true; // 阴影常开防program重编译,低档靠小阴影图省性能
-      if (world.envTex) world.scene.environment = world.envTex;
+      renderer.shadowMap.enabled = true;
+      world.scene.environment = (q === 'low') ? null : (world.envTex || null); // 低档关环境反射省fragment
+      pointLightBudget = cfg.pointLights || 6; refreshPointLights();
       document.body.classList.toggle('perf-mode', q !== 'high'); PostFX.setQuality(q, (typeof fpsCap !== 'undefined' && fpsCap >= 120)); PostFX.resize();
-      if (world.moon) { world.moon.castShadow = true; const ms = q === 'high' ? (IS_IOS ? 1024 : 2048) : (q === 'mid' ? 1024 : 512); if (world.moon.shadow.mapSize.x !== ms) { world.moon.shadow.mapSize.set(ms, ms); if (world.moon.shadow.map) { world.moon.shadow.map.dispose(); world.moon.shadow.map = null; } } }
-      if (player.spot) { player.spot.castShadow = true; if (cfg.shadowSize && player.spot.shadow.mapSize.x !== cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
-      // 不再全场景material.needsUpdate/开关光源visible: 那会触发全量shader重编译造成大卡顿
-      world.scene.traverse(o => { if (o.isPointLight) { if (o.userData.dist == null) o.userData.dist = o.distance; o.distance = (q === 'low' && !o.userData.keep) ? Math.min(o.userData.dist, 6) : o.userData.dist; } });
+      // 阴影分档: 低全关 / 中只手电 / 高月光+手电。切换时预编译,避免进游戏现编译卡顿
+      if (world.moon) { world.moon.castShadow = (q === 'high'); const ms = IS_IOS ? 1024 : 2048; if (world.moon.shadow.mapSize.x !== ms) { world.moon.shadow.mapSize.set(ms, ms); if (world.moon.shadow.map) { world.moon.shadow.map.dispose(); world.moon.shadow.map = null; } } }
+      if (player.spot) { player.spot.castShadow = (q !== 'low'); if (cfg.shadowSize && player.spot.shadow.mapSize.x !== cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
+      if (!started) { try { renderer.compile(world.scene, player.camera); } catch (e) {} }
       document.querySelectorAll('.quality-btn').forEach(b => { b.style.borderColor = b.dataset.q === q ? '#7ee2a0' : '#3a434c'; b.style.color = b.dataset.q === q ? '#7ee2a0' : '#e6ebf0'; });
       const hint = document.getElementById('quality-hint'); if (hint) hint.textContent = cfg.label;
       if (persist !== false) { try { localStorage.setItem('campus_quality', q); } catch (e) {} }
     }
     document.querySelectorAll('.quality-btn').forEach(b => b.addEventListener('click', () => applyQuality(b.dataset.q)));
     applyQuality(currentQuality);
-    try { renderer.compile(world.scene, player.camera); renderFrame(0); renderedFrames++; } catch (e) {} // 预编译shader+预热一帧,进游戏/开手电不再现编译卡顿
+    // 预热: 编译shader+上传贴图+各区域视角各渲染一帧(楼梯/校园/地下室),进入新区域零卡顿
+    try {
+      renderer.compile(world.scene, player.camera);
+      if (renderer.initTexture) { const _seen = new Set(); world.scene.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material)) { const m = o.material; ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(k => { const t = m[k]; if (t && !_seen.has(t.uuid)) { _seen.add(t.uuid); try { renderer.initTexture(t); } catch (e) {} } }); } }); }
+      const _svPos = player.pos.clone(), _svYaw = player.yawObj.rotation.y, _svPr = renderer.getPixelRatio();
+      const _warmViews = [
+        [-2.6, 1.62, -14, -Math.PI / 2], [0, 1.62, -2, 0], [0, 3.32, -31, Math.PI],
+        [-6.4, 3.32, 6, 0], [0, 1.62, 18, 0], [0, -1.78, 18, Math.PI], [-5, 8.42, -6, Math.PI / 2]
+      ];
+      renderer.setPixelRatio(0.5); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
+      if (player.spot) player.spot.intensity = 1.6; // 连手电阴影program一起预热
+      renderer.shadowMap.needsUpdate = true;
+      for (const v of _warmViews) { player.pos.set(v[0], v[1], v[2]); player.yawObj.rotation.y = v[3]; refreshPointLights(); renderFrame(0); }
+      if (player.spot && !player.flashlightOn) player.spot.intensity = 0;
+      player.pos.copy(_svPos); player.yawObj.rotation.y = _svYaw;
+      renderer.setPixelRatio(_svPr); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
+      PostFX.resize(); refreshPointLights(); renderFrame(0); renderedFrames++;
+    } catch (e) {}
 
     // ===== 保安怪 AI（Granny 式巡逻/追击）=====
     const FH = C.building.floorHeight;
@@ -6294,9 +6432,9 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     ]; // 双楼梯环路巡逻:北楼梯上、南楼梯下(及反向),不再只堵一条楼梯
     const guard = world.guard;
     const G = { x: 0, y: 0, z: 6, wp: 1, dir: 1, state: 'patrol', loseT: 0, walkT: 0, stepT: 0, heartT: 0, chaseHinted: false,
-      lastX: 0, lastY: 0, lastZ: 6, searchT: 0, searchPt: null, inv: null, invWait: 0, queue: [], hunt: null,
+      lastX: 0, lastY: 0, lastZ: 6, searchT: 0, searchPt: null, inv: null, invWait: 0, queue: [], hunt: null, stareT: 0, stareCd: 9 + Math.random() * 8,
       route: [], routeTx: 0, routeTy: 0, routeTz: 0, voiceCd: {}, lastVoiceAt: -99, whisperT: 14 + Math.random() * 14, chaseVoiceT: 0, twitchT: 3 + Math.random() * 5, twitchOn: 0, stuckT: 0, prevX: 0, prevZ: 6, blindedUntil: -1 };
-    window.__game = { player: player, guard: guard, G: G, world: world }; // 自测钩子(无副作用)
+    window.__game = { player: player, guard: guard, G: G, world: world, renderer: renderer, mergeStats: mergeStats, applyQuality: applyQuality, refreshPointLights: refreshPointLights }; // 自测钩子(无副作用)
     // ===== 保安语录（字幕条 + 低沉合成音，带冷却防刷屏）=====
     const guardVoiceEl = document.getElementById('guard-voice');
     let guardVoiceHideAt = 0;
@@ -6547,8 +6685,17 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         guardPathTo(G.searchPt.x, G.searchPt.y, G.searchPt.z, speed, dt);
         if (sameFloor && dist < 0.9 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
         if (G.searchT <= 0) goPatrol();
+      } else if (G.stareT > 0) { // 巡逻中突然停下歪头盯人(真保安式诡异,不僵尸)
+        G.stareT -= dt; speed = 0;
+        const targetYaw = Math.atan2(-(p.x - G.x), -(p.z - G.z));
+        let dy = targetYaw - guard.mesh.rotation.y;
+        while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+        guard.mesh.rotation.y += dy * Math.min(1, 2.2 * dt);
+        guard.head.rotation.z += (0.34 - guard.head.rotation.z) * Math.min(1, 5 * dt);
       } else {
         speed = 1.6;
+        G.stareCd -= dt;
+        if (G.stareCd <= 0 && sameFloor && dist < 14 && dist > 3.5 && !player.hidden) { G.stareT = 1.5 + Math.random() * 0.9; G.stareCd = 11 + Math.random() * 10; guardSay('……谁在那儿？', 'stare', 20, 0.45); }
         const w = guardWaypoints[G.wp];
         guardPathTo(w[0], w[1], w[2], speed, dt);
         if (Math.hypot(w[0] - G.x, w[2] - G.z) < 0.55 && Math.abs(G.y - w[1]) < 0.5) { G.route = [];
@@ -6592,10 +6739,10 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       guard.mesh.rotation.z = Math.sin(G.walkT) * (chasing ? 0.045 : 0.03);
       G.twitchT -= dt;
       if (G.twitchT <= 0) { G.twitchOn = 0.16 + Math.random() * 0.14; G.twitchT = 2.5 + Math.random() * 5; }
-      if (G.twitchOn > 0) { G.twitchOn -= dt; guard.head.rotation.z = 0.48; guard.head.rotation.y = -0.35; }
+      if (G.twitchOn > 0 && G.stareT <= 0) { G.twitchOn -= dt; guard.head.rotation.z = 0.3; guard.head.rotation.y = -0.22; }
       else { guard.head.rotation.z += (Math.sin(t * 0.7) * 0.08 - guard.head.rotation.z) * Math.min(1, 7 * dt); guard.head.rotation.y *= 0.85; }
-      guard.eyeMat.color.setRGB(chasing ? 2.4 : 1.15, 0.08, 0.08);
-      guard.eyeGlowMat.opacity = chasing ? 0.95 : 0.5 + Math.sin(t * 2.3) * 0.12;
+      guard.eyeMat.color.setRGB(chasing ? 1.9 : 0.95, 0.08, 0.08);
+      guard.eyeGlowMat.opacity = chasing ? 0.7 : 0.3 + Math.sin(t * 2.3) * 0.07; // 红眼克制
       guard.coneMat.opacity = chasing ? 0.085 : 0.06;
       if (guard.updateModel) guard.updateModel(dt, speed, chasing);
       guard.mesh.position.set(G.x, G.y + (guard.modelReady ? 0 : Math.abs(Math.sin(G.walkT)) * 0.035), G.z);
@@ -7173,9 +7320,15 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     world.onPowerBack = () => Game.Audio.electricCrackle(0.5);
     world.onPowerBack = () => showHint('灯光恢复了', 1.6);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock.getDelta(); frameAcc = 0; } });
+    let lowEmergencyDone = false;
     function autoDegrade(reason) {
-      if (currentQuality === 'low' || gameTime - lastDegradeT < 10) return;
+      if (gameTime - lastDegradeT < 8) return;
       lastDegradeT = gameTime;
+      if (currentQuality === 'low') { // 低档再卡:降像素比到0.85保帧率(仍清晰)
+        if (lowEmergencyDone) return; lowEmergencyDone = true;
+        renderer.setPixelRatio(0.85); const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h);
+        showHint('⚙ 已自动优化流畅度（' + reason + '）', 3.5); return;
+      }
       applyQuality(currentQuality === 'high' ? 'mid' : 'low', false);
       showHint('⚙ 已自动优化流畅度（' + reason + '），可在设置里调回', 3.5);
     }
@@ -7192,13 +7345,15 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         // 动态分辨率: 卡顿时自动降,流畅后恢复,防楼梯间掉帧
         const base = QUALITY[currentQuality].pixelRatio; const cur = renderer.getPixelRatio();
         const targetFps = Math.min(fpsCap, 90);
-        const prFloor = Math.max(0.85, base * 0.75); if (fps < targetFps * 0.75 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.1)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
-        else if (fps > targetFps * 0.97 && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.1)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+        const prFloor = Math.max(0.85, base * 0.8); // 下限保清晰,不糊
+        if (fps < targetFps * 0.6 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.16)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+        else if (fps < targetFps * 0.82 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.08)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+        else if (fps > targetFps * 0.97 && cur < base && !lowEmergencyDone) { renderer.setPixelRatio(Math.min(base, cur + 0.08)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
         // 持续低帧/内存吃紧 -> 自动降一档画质 (不覆盖用户保存的偏好)
-        if (started && !paused && !storyMode && fps < Math.min(34, fpsCap * 0.55) && fpsCap > 30) { if (++lowFpsStreak >= 4) { lowFpsStreak = 0; autoDegrade('帧率过低'); } }
+        if (started && !paused && !storyMode && fps < Math.min(42, fpsCap * 0.7) && fpsCap > 30) { if (++lowFpsStreak >= 3) { lowFpsStreak = 0; autoDegrade('帧率过低'); } }
         else if (lowFpsStreak > 0) lowFpsStreak--;
         if (started && performance.memory && performance.memory.jsHeapSizeLimit > 0 && performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit > 0.85) autoDegrade('内存吃紧'); }
-      frameNo++; renderer.shadowMap.needsUpdate = (frameNo % (currentQuality === 'high' ? 2 : (currentQuality === 'mid' ? 3 : 6)) === 0); // 阴影隔帧更新省GPU
+      frameNo++; renderer.shadowMap.needsUpdate = (currentQuality !== 'low' && frameNo % 2 === 0); // 阴影隔帧更新,低档无阴影
       if (!started || storyMode) return; // 开始页/字幕全屏遮挡: 不渲染, 防进游戏发热卡顿
       if (paused || caught || won) { if (!idleRendered) { renderFrame(0); idleRendered = true; } return; }
       idleRendered = false;
@@ -7304,6 +7459,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
           shadow.style.opacity = String(Math.max(0, Math.min(0.92, (1 - gdist / 7) * (1 - Math.min(1, Math.abs(bearing) / 1.4)))));
         } else shadow.style.opacity = '0';
       }
+      lightPoolT -= dt; if (lightPoolT <= 0) { lightPoolT = 0.4; refreshPointLights(); } // 最近点光源池,数量恒定不重编译
+      if (guard.modelReady && !guard._warmed) { guard._warmed = true; try { renderer.compile(world.scene, player.camera); } catch (e) {} } // 保安模型shader预编译
       player.speedMul = gameTime < buffs.adrenalineUntil ? 1.3 : 1;
       player.staminaRegenMul = gameTime < buffs.glucoseUntil ? 2.2 : 1;
       renderFrame(player.sprinting ? 0.85 : (gameTime < buffs.adrenalineUntil ? 0.45 : 0)); renderedFrames++;
