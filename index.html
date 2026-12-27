@@ -34,7 +34,7 @@ body.touch #touch-ui { display:block; }
 #joystick-knob { position:absolute; left:50%; top:50%; width:54px; height:54px; border-radius:50%; transform:translate(-50%,-50%);
   background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.5), rgba(255,255,255,0.16) 60%, rgba(255,255,255,0.08));
   border:1.5px solid rgba(255,255,255,0.45); box-shadow:0 4px 14px rgba(0,0,0,0.45); }
-#buttons { position:absolute; right:calc(14px + env(safe-area-inset-right)); bottom:calc(16px + env(safe-area-inset-bottom)); width:224px; height:196px; pointer-events:none; }
+#buttons { position:absolute; right:calc(10px + env(safe-area-inset-right)); bottom:calc(10px + env(safe-area-inset-bottom)); width:196px; height:172px; pointer-events:none; opacity:0.88; }
 .btn { border-radius:50%; border:1px solid rgba(255,255,255,0.30); color:#f2ecec; cursor:pointer;
   background:linear-gradient(145deg, rgba(255,255,255,0.14), rgba(18,22,30,0.42));
   backdrop-filter:blur(10px) saturate(1.3); -webkit-backdrop-filter:blur(10px) saturate(1.3);
@@ -42,18 +42,18 @@ body.touch #touch-ui { display:block; }
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
   pointer-events:auto; touch-action:none; transition:transform .08s ease, background .15s, border-color .15s; font-family:inherit; }
 .btn:active { transform:scale(0.9); background:linear-gradient(145deg, rgba(255,214,160,0.35), rgba(60,30,20,0.5)); }
-.btn svg { width:24px; height:24px; pointer-events:none; }
-.btn span { font-size:10px; letter-spacing:2px; color:rgba(255,255,255,0.82); pointer-events:none; }
-.btn.skill { position:absolute; width:58px; height:58px; }
-.btn.skill.main { width:82px; height:82px; right:0; bottom:0; border-color:rgba(255,190,120,0.65);
+.btn svg { width:20px; height:20px; pointer-events:none; }
+.btn span { font-size:9px; letter-spacing:1px; color:rgba(255,255,255,0.82); pointer-events:none; }
+.btn.skill { position:absolute; width:50px; height:50px; }
+.btn.skill.main { width:68px; height:68px; right:0; bottom:0; border-color:rgba(255,190,120,0.65);
   background:radial-gradient(circle at 35% 28%, rgba(255,205,150,0.38), rgba(90,26,26,0.5) 68%); }
-.btn.skill.main svg { width:34px; height:34px; }
-#btn-jump { right:96px; bottom:4px; }
-#btn-camera { right:8px; bottom:98px; }
-#btn-flashlight { right:84px; bottom:88px; }
-#btn-sprint { right:166px; bottom:36px; width:54px; height:54px; }
-#btn-crouch { right:158px; bottom:108px; width:54px; height:54px; }
-.btn.top-btn { width:44px; height:44px; z-index:32; }
+.btn.skill.main svg { width:28px; height:28px; }
+#btn-jump { right:78px; bottom:2px; }
+#btn-camera { right:6px; bottom:82px; }
+#btn-flashlight { right:70px; bottom:74px; }
+#btn-sprint { right:138px; bottom:28px; width:48px; height:48px; }
+#btn-crouch { right:132px; bottom:92px; width:48px; height:48px; }
+.btn.top-btn { width:38px; height:38px; opacity:0.85; z-index:32; }
 .btn.top-btn svg { width:21px; height:21px; }
 #btn-settings { position:absolute; right:calc(66px + env(safe-area-inset-right)); top:calc(10px + env(safe-area-inset-top)); }
 #crosshair { position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px; border-radius:50%; background:rgba(255,255,255,0.5); pointer-events:none; }
@@ -109,17 +109,17 @@ body.touch #touch-ui { display:block; }
 .help-box p { font-size:13.5px; line-height:1.95; color:#b8b2a8; letter-spacing:1px; }
 .help-box b { color:#efe6d4; }
 #btn-close-help { margin-top:18px; width:100%; padding:11px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.25); color:#efe6d4; letter-spacing:5px; border-radius:6px; font-family:inherit; }
-#buff-hud { position:absolute; left:calc(12px + env(safe-area-inset-left)); top:calc(112px + env(safe-area-inset-top)); z-index:30; display:flex; gap:6px; pointer-events:none; }
+#buff-hud { position:absolute; left:calc(10px + env(safe-area-inset-left)); top:calc(96px + env(safe-area-inset-top)); z-index:30; display:flex; gap:6px; pointer-events:none; }
 .buff-chip { background:rgba(10,12,14,0.55); border:1px solid rgba(255,214,150,0.4); color:#ffe2ae; font-size:12px; letter-spacing:1px; padding:4px 10px; border-radius:999px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
-#btn-flash { right:84px; bottom:160px; }
+#btn-flash { right:70px; bottom:132px; }
 #btn-flash.cd { opacity:0.45; }
-#battery-hud { position:absolute; left:calc(12px + env(safe-area-inset-left)); top:calc(44px + env(safe-area-inset-top)); display:flex; align-items:center; gap:7px; color:#dce8dc; font-size:12px; font-family:ui-monospace,monospace;
+#battery-hud { position:absolute; left:calc(10px + env(safe-area-inset-left)); top:calc(40px + env(safe-area-inset-top)); opacity:0.9; display:flex; align-items:center; gap:7px; color:#dce8dc; font-size:12px; font-family:ui-monospace,monospace;
   background:linear-gradient(145deg, rgba(255,255,255,0.10), rgba(12,14,16,0.48)); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,0.22); padding:6px 12px; border-radius:999px; z-index:30; pointer-events:none; box-shadow:0 6px 16px rgba(0,0,0,0.38); }
+  border:1px solid rgba(255,255,255,0.14); padding:4px 9px; border-radius:999px; z-index:30; pointer-events:none; box-shadow:0 6px 16px rgba(0,0,0,0.38); }
 #battery-hud svg { width:14px; height:14px; color:#ffd98a; }
-#battery-wrap { width:72px; height:6px; background:rgba(255,255,255,0.16); border-radius:999px; overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
+#battery-wrap { width:44px; height:6px; background:rgba(255,255,255,0.16); border-radius:999px; overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
 #battery-bar { height:100%; width:100%; background:linear-gradient(90deg,#4ecb7d,#a8f0bc); border-radius:999px; transition:width .3s; }
-#stamina-wrap { position:absolute; left:50%; bottom:calc(88px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(240px,36vw); height:6px; background:rgba(10,12,16,0.5); border:1px solid rgba(255,255,255,0.2); border-radius:999px; z-index:30; pointer-events:none; overflow:hidden; backdrop-filter:blur(6px); }
+#stamina-wrap { position:absolute; left:50%; bottom:calc(56px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(180px,30vw); height:4px; opacity:0.85; background:rgba(10,12,16,0.5); border:1px solid rgba(255,255,255,0.2); border-radius:999px; z-index:30; pointer-events:none; overflow:hidden; backdrop-filter:blur(6px); }
 #stamina-bar { height:100%; width:100%; background:linear-gradient(90deg,#4ecb7d,#c8f7d4); border-radius:999px; transition:width .1s linear; }
 #btn-flashlight.on { background:radial-gradient(circle at 35% 28%, rgba(255,240,190,0.65), rgba(130,95,25,0.55) 70%); border-color:#ffe9a8; color:#fff8e0; box-shadow:0 0 18px rgba(255,220,140,0.55), inset 0 1px 0 rgba(255,255,255,0.5); }
 #btn-crouch.on { background:radial-gradient(circle at 35% 28%, rgba(255,225,150,0.55), rgba(120,84,20,0.55) 70%); border-color:#e8c15a; color:#fff3d8; box-shadow:0 0 16px rgba(232,193,90,0.45), inset 0 1px 0 rgba(255,255,255,0.4); }
@@ -130,7 +130,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grainShift 0.9s steps(6) infinite; }
 @keyframes grainShift { 0%{transform:translate(0,0)} 17%{transform:translate(-28px,14px)} 34%{transform:translate(18px,-22px)} 51%{transform:translate(-12px,-30px)} 68%{transform:translate(30px,10px)} 85%{transform:translate(-20px,26px)} 100%{transform:translate(0,0)} }
-#fps { position:absolute; left:calc(12px + env(safe-area-inset-left)); top:calc(10px + env(safe-area-inset-top)); color:#a8f0bc; font-size:12px; font-weight:600; font-family:ui-monospace,monospace; background:rgba(10,14,12,0.48); backdrop-filter:blur(8px); border:1px solid rgba(126,226,160,0.3); padding:5px 11px; border-radius:999px; z-index:30; pointer-events:none; }
+#fps { position:absolute; left:calc(10px + env(safe-area-inset-left)); top:calc(8px + env(safe-area-inset-top)); color:rgba(168,240,188,0.85); font-size:11px; font-weight:600; font-family:ui-monospace,monospace; background:rgba(10,14,12,0.48); backdrop-filter:blur(8px); border:1px solid rgba(126,226,160,0.3); padding:3px 8px; border-radius:999px; z-index:30; pointer-events:none; }
 #btn-pause { position:absolute; right:calc(14px + env(safe-area-inset-right)); top:calc(10px + env(safe-area-inset-top)); }
 #pause-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.72); display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; z-index:55; color:#cfd6dd; }
 #pause-overlay.open { display:flex; }
@@ -148,13 +148,12 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   #ghost-face { position:absolute; inset:0; z-index:78; display:none; background:#000 center/contain no-repeat; pointer-events:none; }
   #ghost-face.show { display:block; animation:ghostZoom .38s ease-out; }
   @keyframes ghostZoom { 0%{transform:scale(.82);filter:brightness(.6)} 55%{transform:scale(1.06);filter:brightness(1.25)} 100%{transform:scale(1.12);filter:brightness(.9)} }
-#objective { position:absolute; left:50%; top:calc(10px + env(safe-area-inset-top)); transform:translateX(-50%); color:#f4e9dc; font-size:13px; font-weight:600; letter-spacing:2px;
-  background:linear-gradient(145deg, rgba(255,255,255,0.12), rgba(14,10,14,0.5)); backdrop-filter:blur(10px) saturate(1.3); -webkit-backdrop-filter:blur(10px) saturate(1.3);
-  border:1px solid rgba(255,200,160,0.35); padding:7px 18px; border-radius:999px; z-index:30; pointer-events:none; white-space:nowrap;
-  box-shadow:0 6px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.25); max-width:72%; overflow:hidden; text-overflow:ellipsis; }
-#status-hud { position:absolute; left:calc(12px + env(safe-area-inset-left)); top:calc(78px + env(safe-area-inset-top)); display:flex; align-items:center; gap:8px; color:#f0e4cc; font-size:12px; letter-spacing:1px;
+#objective { position:absolute; left:50%; top:calc(8px + env(safe-area-inset-top)); transform:translateX(-50%); color:rgba(244,233,220,0.92); font-size:12px; font-weight:500; letter-spacing:1px;
+  background:rgba(8,8,10,0.32); padding:4px 12px; border-radius:999px; z-index:30; pointer-events:none; white-space:nowrap;
+  text-shadow:0 1px 6px rgba(0,0,0,0.9); max-width:64%; overflow:hidden; text-overflow:ellipsis; }
+#status-hud { position:absolute; left:calc(10px + env(safe-area-inset-left)); top:calc(68px + env(safe-area-inset-top)); opacity:0.9; display:flex; align-items:center; gap:8px; color:#f0e4cc; font-size:12px; letter-spacing:1px;
   background:linear-gradient(145deg, rgba(255,255,255,0.12), rgba(14,12,16,0.48)); backdrop-filter:blur(10px) saturate(1.3); -webkit-backdrop-filter:blur(10px) saturate(1.3);
-  border:1px solid rgba(255,220,170,0.32); padding:6px 13px; border-radius:999px; z-index:30; pointer-events:none;
+  border:1px solid rgba(255,220,170,0.18); padding:4px 9px; border-radius:999px; z-index:30; pointer-events:none;
   box-shadow:0 6px 16px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.25); }
 #status-hud svg { width:15px; height:15px; vertical-align:-3px; margin-right:4px; }
 #status-hud b { color:#ffd98a; font-family:ui-monospace,monospace; }
@@ -179,14 +178,14 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
 #boot-bar { height:100%; width:8%; background:#c84040; border-radius:99px; transition:width .35s ease; }
 #boot-retry { display:none; padding:12px 40px; font-size:16px; letter-spacing:3px; border:1px solid rgba(220,80,80,0.7); background:rgba(70,10,14,0.55); color:#ffe8e8; border-radius:6px; }
 #btn-start:disabled, #btn-continue:disabled { opacity:0.45; }
-#inventory { position:absolute; left:calc(50% - 44px); bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:6px; z-index:36; pointer-events:auto; }
-.inv-slot { width:46px; height:46px; border-radius:10px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+#inventory { position:absolute; left:50%; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:4px; opacity:0.92; z-index:36; pointer-events:auto; }
+.inv-slot { width:38px; height:38px; border-radius:9px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
   background:linear-gradient(145deg, rgba(255,255,255,0.12), rgba(14,12,16,0.55)); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,0.24); color:#f2ecec; cursor:pointer; font-family:inherit; touch-action:none; transition:transform .08s, border-color .15s; }
 .inv-slot:active { transform:scale(0.92); }
 .inv-slot.filled { border-color:rgba(255,214,150,0.65); background:linear-gradient(145deg, rgba(255,214,150,0.20), rgba(40,24,16,0.55)); }
-.inv-slot .inv-icon { font-size:19px; line-height:1.15; pointer-events:none; }
-.inv-slot .inv-name { font-size:8px; letter-spacing:1px; color:rgba(255,255,255,0.75); pointer-events:none; }
+.inv-slot .inv-icon { font-size:16px; line-height:1.15; pointer-events:none; }
+.inv-slot .inv-name { font-size:7px; letter-spacing:1px; color:rgba(255,255,255,0.75); pointer-events:none; }
 .inv-slot .inv-count { position:absolute; right:3px; top:2px; font-size:10px; font-weight:700; color:#ffd98a; font-family:ui-monospace,monospace; pointer-events:none; }
 #guard-voice { position:absolute; left:50%; bottom:calc(148px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-width:88%; color:#ff5a4a; font-size:17px; font-weight:700; letter-spacing:3px;
   text-shadow:0 0 14px rgba(255,30,20,0.65), 0 2px 8px rgba(0,0,0,0.9); background:rgba(8,2,4,0.55); border:1px solid rgba(220,60,50,0.4);
@@ -263,7 +262,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
         <button class="menu-btn" id="btn-menu-help">玩法说明</button>
       </nav>
     </div>
-    <div id="version-badge">v2.1 · 双楼梯版</div>
+    <div id="version-badge">v2.2 · 修复版</div>
     <div id="menu-foot">建议横屏 · 佩戴耳机</div>
   </div>
   <div id="help-panel"><div class="help-box">
@@ -4004,14 +4003,26 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
   const A = { ctx: null, master: null, _ambient: false };
   function ensure() { if (A.ctx) return A.ctx; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; A.ctx = new AC(); A.master = A.ctx.createGain(); A.master.gain.value = 0.9; A.master.connect(A.ctx.destination); return A.ctx; }
   const _noiseCache = {}; function noiseBuffer(seconds) { const k = seconds.toFixed(2); if (_noiseCache[k]) return _noiseCache[k]; const ctx = A.ctx; const len = Math.floor(ctx.sampleRate * seconds); const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; _noiseCache[k] = buf; return buf; }
-  A.unlock = function () { const ctx = ensure(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume(); if (A._ambient) return; const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4); src.loop = true; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 110; lp.Q.value = 0.6; const g = ctx.createGain(); g.gain.value = 0.05; src.connect(lp); lp.connect(g); g.connect(A.master); src.start(); const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07; const lg = ctx.createGain(); lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain); lfo.start(); A._ambient = true; };
+  A.unlock = function () { const ctx = ensure(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume(); if (A._ambient) return; const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4); src.loop = true; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 110; lp.Q.value = 0.6; const g = ctx.createGain(); g.gain.value = 0.05; src.connect(lp); lp.connect(g); g.connect(A.master); src.start(); const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07; const lg = ctx.createGain(); lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    // 低频氛围嗡鸣: 47Hz+94.5Hz 微失谐, 慢呼吸起伏, 音量克制
+    A._humGain = ctx.createGain(); A._humGain.gain.value = 0.011; A._humGain.connect(A.master);
+    [47, 94.5].forEach((f, i) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; const og = ctx.createGain(); og.gain.value = i ? 0.45 : 1; o.connect(og); og.connect(A._humGain); o.start(); });
+    const hlfo = ctx.createOscillator(); hlfo.frequency.value = 0.05; const hlg = ctx.createGain(); hlg.gain.value = 0.004; hlfo.connect(hlg); hlg.connect(A._humGain.gain); hlfo.start();
+    // 耳鸣: 常驻高频正弦, 平时增益0, 保安接近时由 setDread 拉起
+    A._tinGain = ctx.createGain(); A._tinGain.gain.value = 0; A._tinGain.connect(A.master);
+    const tin = ctx.createOscillator(); tin.type = 'sine'; tin.frequency.value = 6800; tin.connect(A._tinGain); tin.start();
+    A._ambient = true; };
+  A.setDread = function (level) { if (!A.ctx || !A._tinGain) return; const v = Math.max(0, Math.min(1, level)); if (A._dread != null && Math.abs(v - A._dread) < 0.03) return; A._dread = v; const t = A.ctx.currentTime;
+    A._tinGain.gain.setTargetAtTime(v * v * 0.016, t, 0.35);
+    if (A._humGain) A._humGain.gain.setTargetAtTime(0.011 + v * 0.02, t, 0.5); };
   A.footstep = function (power) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
     function tap(at, vol, freq) { const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.12); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 0.8; const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.13); src.connect(bp); bp.connect(g); g.connect(A.master); src.onended = () => { try { src.disconnect(); bp.disconnect(); g.disconnect(); } catch (e) {} }; src.start(at); src.stop(at + 0.15); }
     tap(t, 0.2 + power * 0.3, 200 + power * 220);
     tap(t + 0.16, (0.2 + power * 0.3) * 0.32, 170 + power * 160); // 走廊回声
     tap(t + 0.34, (0.2 + power * 0.3) * 0.13, 140 + power * 110); };
   A.click = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 820; const g = ctx.createGain(); g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); o.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.06); };
-  A.heartbeat = function (power) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(58, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.16); const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.34 + power * 0.62, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.22); };
+  A.heartbeat = function (power) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    [[0, 1], [0.17, 0.55]].forEach(([off, amp]) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(60, t + off); o.frequency.exponentialRampToValueAtTime(37, t + off + 0.15); const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t + off); g.gain.exponentialRampToValueAtTime((0.3 + power * 0.55) * amp, t + off + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.2); o.connect(g); g.connect(A.master); o.start(t + off); o.stop(t + off + 0.24); }); };
   A.sting = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; [110, 116.5, 220, 466].forEach(f => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 2, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.5); const g = ctx.createGain(); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); o.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.95); }); const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.6); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.3, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); src.connect(hp); hp.connect(g2); g2.connect(A.master); src.start(t); };
   A.jingle = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; [1568, 2093, 2637].forEach((f, i) => { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.16, t + i * 0.09 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.35); o.connect(g); g.connect(A.master); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.4); }); };
   A.shutter = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; [0, 0.09].forEach(off => { const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.05); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800; const g = ctx.createGain(); g.gain.setValueAtTime(0.5, t + off); g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.06); src.connect(hp); hp.connect(g); g.connect(A.master); src.start(t + off); }); };
@@ -4172,6 +4183,75 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at);
       g.gain.exponentialRampToValueAtTime(0.03, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
       src.connect(bp); bp.connect(g); g.connect(A.master); src.start(at); src.stop(at + 0.14); } };
+  A.pipeKnock = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; // 远处水管敲击: 金属共振+回声
+    const n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) { const at = t + i * (0.42 + Math.random() * 0.5);
+      [523, 1244, 2093].forEach((f, j) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * (0.98 + Math.random() * 0.04);
+        const g = ctx.createGain(); const v = 0.05 / (j + 1); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.7 - j * 0.15);
+        o.connect(g); g.connect(A.master); o.start(at); o.stop(at + 0.8); });
+      const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.05); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 3;
+      const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.05, at); g2.gain.exponentialRampToValueAtTime(0.0001, at + 0.06);
+      src.connect(bp); bp.connect(g2); g2.connect(A.master); src.start(at); } };
+  A.metalScrape = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; // 远处金属摩擦
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(1.6); src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 14;
+    bp.frequency.setValueAtTime(1900, t); bp.frequency.linearRampToValueAtTime(3100, t + 0.7); bp.frequency.linearRampToValueAtTime(1500, t + 1.5);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.028, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.55);
+    src.connect(bp); bp.connect(g); g.connect(A.master); src.start(t); src.stop(t + 1.65); };
+  A.chairDrag = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; // 教室椅子拖动: 木腿摩擦+尖啸泛音
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(1.1); src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5; bp.frequency.setValueAtTime(480, t); bp.frequency.linearRampToValueAtTime(720, t + 0.8);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.18); g.gain.setValueAtTime(0.05, t + 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+    src.connect(bp); bp.connect(g); g.connect(A.master); src.start(t); src.stop(t + 1.15);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(1350, t + 0.1); o.frequency.linearRampToValueAtTime(980, t + 0.9);
+    const bp2 = ctx.createBiquadFilter(); bp2.type = 'bandpass'; bp2.frequency.value = 1400; bp2.Q.value = 9;
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, t + 0.1); g2.gain.exponentialRampToValueAtTime(0.016, t + 0.35); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+    o.connect(bp2); bp2.connect(g2); g2.connect(A.master); o.start(t + 0.1); o.stop(t + 1.0); };
+  A.windowWhistle = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; // 风穿窗缝: 窄带哨音起伏
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(3.2); src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 22;
+    bp.frequency.setValueAtTime(1150, t); bp.frequency.linearRampToValueAtTime(1650, t + 1.3); bp.frequency.linearRampToValueAtTime(900, t + 2.4); bp.frequency.linearRampToValueAtTime(1300, t + 3.1);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 1.1); g.gain.exponentialRampToValueAtTime(0.012, t + 2.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.15);
+    src.connect(bp); bp.connect(g); g.connect(A.master); src.start(t); src.stop(t + 3.25); };
+  A.electricCrackle = function (dur) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; dur = dur || 0.8; // 电流滋滋: 随机短脉冲串
+    const n = Math.floor(dur * 26);
+    for (let i = 0; i < n; i++) { if (Math.random() < 0.35) continue; const at = t + Math.random() * dur;
+      const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.03);
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.05 + Math.random() * 0.07, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.02 + Math.random() * 0.03);
+      src.connect(hp); hp.connect(g); g.connect(A.master); src.start(at); }
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 100;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.02, t + 0.05); g2.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g2); g2.connect(A.master); o.start(t); o.stop(t + dur + 0.05); };
+  A.whisper = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; // 学生低语: 气声音节, 听不清词
+    const syl = 4 + Math.floor(Math.random() * 4); let at = t;
+    for (let i = 0; i < syl; i++) { const d = 0.13 + Math.random() * 0.16;
+      const src = ctx.createBufferSource(); src.buffer = noiseBuffer(d + 0.05);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 4.5;
+      bp.frequency.setValueAtTime(700 + Math.random() * 700, at); bp.frequency.linearRampToValueAtTime(500 + Math.random() * 900, at + d);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.045, at + d * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+      src.connect(bp); bp.connect(g); g.connect(A.master); src.start(at); src.stop(at + d + 0.05);
+      at += d + 0.05 + Math.random() * 0.12; } };
+  A.switchClick = function (on) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; // 手电机械开关: 脆响+壳体闷响
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.04);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2400;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+    src.connect(hp); hp.connect(g); g.connect(A.master); src.start(t);
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(on ? 340 : 260, t); o.frequency.exponentialRampToValueAtTime(150, t + 0.05);
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.12, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    o.connect(g2); g2.connect(A.master); o.start(t); o.stop(t + 0.08); };
+  A.flashPop = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; // 爆闪: 电容充电啸叫+爆鸣
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(2400, t); o.frequency.exponentialRampToValueAtTime(6800, t + 0.12);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    o.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.16);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.25);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1200;
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, t + 0.12); g2.gain.exponentialRampToValueAtTime(0.55, t + 0.13); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    src.connect(hp); hp.connect(g2); g2.connect(A.master); src.start(t + 0.12); src.stop(t + 0.4);
+    const th = ctx.createOscillator(); th.type = 'sine'; th.frequency.setValueAtTime(120, t + 0.12); th.frequency.exponentialRampToValueAtTime(45, t + 0.3);
+    const g3 = ctx.createGain(); g3.gain.setValueAtTime(0.0001, t + 0.12); g3.gain.exponentialRampToValueAtTime(0.3, t + 0.14); g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+    th.connect(g3); g3.connect(A.master); th.start(t + 0.12); th.stop(t + 0.4); };
   Game.Audio = A;
 })();
 </script>
@@ -5143,8 +5223,8 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       ctx.fillStyle = 'rgba(122,22,22,0.9)'; ctx.font = 'bold 24px sans-serif';
       ctx.fillText('前七名 · 已转学', 330, 492); noise(ctx, sz, 500, 0.06);
     });
-    folkPlane(1.7, 1.7, rankTex, 1.47, 1.75, -6, -Math.PI / 2);
-    folkPlane(1.7, 1.7, rankTex, -1.47, FLOOR_H + 1.75, -16, Math.PI / 2);
+    folkPlane(1.7, 1.7, rankTex, 1.47, 1.75, -10.2, -Math.PI / 2); // 东墙空白段,不压教室门
+    folkPlane(1.7, 1.7, rankTex, -1.47, FLOOR_H + 1.75, -11, Math.PI / 2); // 西墙空白段
     // 横幅
     const sloganTex = makeTexture(512, (ctx, sz) => {
       ctx.fillStyle = '#8a1414'; ctx.fillRect(0, 0, sz, sz);
@@ -5164,7 +5244,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       ctx.textAlign = 'left'; noise(ctx, sz, 400, 0.06);
     });
     folkPlane(1.5, 1.5, countTex, -8.46, 1.9, 0, Math.PI / 2);
-    folkPlane(1.5, 1.5, countTex, 0, 2.0, 3.94, Math.PI);
+    folkPlane(1.5, 1.5, countTex, 5, 2.0, 3.94, Math.PI); // 大厅东墙,不堵走廊口
     // 补习班小广告 / 失物招领 (走廊墙)
     function adTex(lines, bg, fg) { return makeTexture(256, (ctx, sz) => {
       ctx.fillStyle = bg; ctx.fillRect(0, 0, sz, sz); ctx.fillStyle = fg; ctx.textAlign = 'center';
@@ -5216,7 +5296,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       ctx.fillStyle = '#e8c87a'; ctx.font = 'bold 84px serif'; ctx.textAlign = 'center';
       ctx.fillText('福', 64, 96); ctx.textAlign = 'left';
     });
-    const fu = folkPlane(0.34, 0.34, fuTex, -1.47, 1.7, -20.5, Math.PI / 2); fu.rotation.z = Math.PI;
+    const fu = folkPlane(0.34, 0.34, fuTex, -1.47, 1.7, -18.25, Math.PI / 2); fu.rotation.z = Math.PI;
     // 人影剪影贴图 (镜中/转角/窗外共用)
     const silTex = makeTexture(256, (ctx, sz) => {
       ctx.clearRect(0, 0, sz, sz); ctx.fillStyle = 'rgba(6,8,10,0.92)';
@@ -5472,34 +5552,34 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     cone.position.set(0.30, 1.38, 3.6); cone.rotation.x = -Math.PI / 2 - 0.06; guard.add(cone);
     guard.position.set(0, 0, 6); scene.add(guard);
     S.guard = { mesh: guard, legL, legR, armL, armR, spot: guardSpot, head, torso, eyeMat, eyeGlowMat, coneMat };
-    // ===== 真3D模型保安（Quaternius Zombie, CC0, poly.pizza/m/VlXjG0N8Eg）加载失败回退方块版 =====
+    // ===== 真3D模型保安（Mint Security Guard Character 写实真人保安 CC0 1.0 mint.gg, 惨白肤色/深蓝制服贴图改造）加载失败回退方块版 =====
     S.guard.modelReady = false;
     S.guard.updateModel = function () {};
     try {
-      let _glbDone = false; setTimeout(function () { _glbDone = true; }, 45000); new THREE.GLTFLoader().load('guard.glb?v=3', function (gltf) { if (_glbDone) return; _glbDone = true;
+      let _glbDone = false; setTimeout(function () { _glbDone = true; }, 45000); new THREE.GLTFLoader().load('guard.glb?v=4', function (gltf) { if (_glbDone) return; _glbDone = true;
         try {
           const model = gltf.scene;
           const box = new THREE.Box3().setFromObject(model);
           const size = new THREE.Vector3(); box.getSize(size);
-          const sc = 2.08 / Math.max(0.01, size.y);
-          model.scale.setScalar(sc);
+          const sc = 2.02 / Math.max(0.01, size.y);
+          model.scale.set(sc * 0.94, sc, sc * 0.94); // 高瘦真人比例
           const box2 = new THREE.Box3().setFromObject(model);
           const c2 = new THREE.Vector3(); box2.getCenter(c2);
           model.position.set(-c2.x, -box2.min.y, -c2.z);
           model.traverse(function (o) {
             if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
               const mats = Array.isArray(o.material) ? o.material : [o.material];
-              mats.forEach(function (m) { if (m.color) m.color.multiplyScalar(0.62); m.roughness = 0.95; m.metalness = 0; }); }
+              mats.forEach(function (m) { if (m.color) m.color.multiplyScalar(0.92); m.roughness = 0.92; m.metalness = 0; }); }
           });
           const wrap = new THREE.Group(); wrap.add(model); guard.add(wrap);
           // 红眼光晕叠加到模型头部高度
-          const mg = new THREE.Sprite(eyeGlowMat); mg.scale.set(0.4, 0.22, 1); mg.position.set(0, 1.92, 0.22); guard.add(mg);
+          const mg = new THREE.Sprite(eyeGlowMat); mg.scale.set(0.3, 0.15, 1); mg.position.set(0, 1.86, 0.2); guard.add(mg);
           legL.visible = false; legR.visible = false; torso.visible = false; // 隐藏方块身体，保留手电光束/光锥
           const mixer = new THREE.AnimationMixer(model);
           const clips = {};
           (gltf.animations || []).forEach(function (cl) { clips[cl.name.replace('CharacterArmature|', '')] = cl; });
           function act(name) { return clips[name] ? mixer.clipAction(clips[name]) : null; }
-          const aIdle = act('Idle'), aWalk = act('Walk'), aRun = act('Run_Arms') || act('Run');
+          const aIdle = act('idle-subtle') || act('Idle'), aWalk = act('zombie-walk') || act('walk') || act('Walk'), aRun = act('jog') || act('sprint') || act('Run_Arms') || act('Run'); // 真人保安:巡逻僵硬步态/追击慢跑
           let cur = null;
           function play(a, ts) { if (!a) return; a.timeScale = ts || 1; if (cur !== a) { a.reset().fadeIn(0.25).play(); if (cur) cur.fadeOut(0.25); cur = a; } }
           play(aIdle || aWalk, 1);
@@ -5507,8 +5587,8 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
           S.guard.updateModel = function (dt, speed, chasing) {
             try {
               if (speed < 0.15) play(aIdle || aWalk, 1);
-              else if (chasing || speed > 3) play(aRun || aWalk, chasing ? 1.15 : 1);
-              else play(aWalk || aRun, Math.max(0.6, speed / 1.6));
+              else if (chasing || speed > 3) play(aRun || aWalk, 1.08);
+              else play(aWalk || aRun, Math.max(0.55, speed / 1.35));
               mixer.update(dt);
               wrap.rotation.z = Math.sin(performance.now() * 0.0011) * 0.02; // 佝偻晃动
             } catch (e) {}
@@ -5572,7 +5652,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     beamCone.rotation.x = -Math.PI / 2; beamCone.position.set(0.1, -0.08, -3.85); beamCone.visible = false;
     camera.add(beamCone); P.beamCone = beamCone;
     if (C.quality.shadows) { spot.castShadow = true; spot.shadow.mapSize.set(C.quality.shadowMapSize, C.quality.shadowMapSize); spot.shadow.camera.near = 0.12; spot.shadow.camera.far = 24; spot.shadow.bias = -0.00035; spot.shadow.normalBias = 0.025; spot.shadow.radius = 4; }
-    P.spot = spot; spot.visible = false; pos = yaw.position; P.pos = pos; vel = new THREE.Vector3(); P.yawObj = yaw;
+    P.spot = spot; spot.visible = true; spot.intensity = 0; P.flashOn = false; pos = yaw.position; P.pos = pos; vel = new THREE.Vector3(); P.yawObj = yaw; // 光源常驻只调intensity,防shader重编译卡顿
     return P;
   };
   P.teleport = function (x, floorY, z, yawAngle, basement) {
@@ -5604,9 +5684,9 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       vel.set(0, 0, 0); P.sprinting = false; P.crouching = false; P.floorY = currentFY;
       P.floorIndex = P.inBasement ? -1 : Math.max(0, Math.min(FLOORS - 1, Math.round(currentFY / FLOOR_H)));
       input.consumeJump();
-      if (input.consumeFlashlight()) { if (!P.spot.visible && battery <= 0) { if (P.onBatteryDead) P.onBatteryDead(); } else { P.spot.visible = !P.spot.visible; Game.Audio.click(); } }
-      if (P.spot.visible) { battery = Math.max(0, battery - dt * 100 / 300); if (battery <= 0) { P.spot.visible = false; if (P.onBatteryDead) P.onBatteryDead(); } }
-      P.battery = battery; P.flashlightOn = P.spot.visible; if (P.beamCone) P.beamCone.visible = P.spot.visible;
+      if (input.consumeFlashlight()) { if (!P.flashOn && battery <= 0) { if (P.onBatteryDead) P.onBatteryDead(); } else { P.flashOn = !P.flashOn; if (!P.flashOn) P.spot.intensity = 0; Game.Audio.switchClick(P.flashOn); } }
+      if (P.flashOn) { battery = Math.max(0, battery - dt * 100 / 300); P.spot.intensity = C.lighting.flashlight.intensity * (0.75 + 0.25 * battery / 100); if (battery <= 0) { P.flashOn = false; P.spot.intensity = 0; if (P.onBatteryDead) P.onBatteryDead(); } }
+      P.battery = battery; P.flashlightOn = P.flashOn; if (P.beamCone) P.beamCone.visible = P.flashOn; if (!P.flashOn) P.spot.intensity = 0;
       camera.position.set(0, Math.sin(performance.now() * 0.0016) * 0.005, 0);
       return;
     }
@@ -5656,14 +5736,14 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     camera.position.set(Math.sin(bobT * 0.5) * 0.006, bob + Math.sin(performance.now() * 0.0016) * (planar > 0.5 ? 0.002 : 0.006), 0); camera.rotation.z += ((-mx * 0.012 * Math.min(1, planar / C.player.walkSpeed)) - camera.rotation.z) * Math.min(1, 7 * dt);
 
     if (isGrounded && planar > 0.5) { stepTimer -= dt; if (stepTimer <= 0) { const interval = crouching ? 0.7 : (sprinting ? 0.34 : 0.5); Game.Audio.footstep(sprinting ? 1 : 0.35); stepTimer = interval; } }
-    if (input.consumeFlashlight()) { if (!P.spot.visible && battery <= 0) { if (P.onBatteryDead) P.onBatteryDead(); } else { P.spot.visible = !P.spot.visible; Game.Audio.click(); } }
-    if (P.spot.visible) { battery = Math.max(0, battery - dt * 100 / 300);
-      if (battery <= 0) { P.spot.visible = false; if (P.onBatteryDead) P.onBatteryDead(); }
+    if (input.consumeFlashlight()) { if (!P.flashOn && battery <= 0) { if (P.onBatteryDead) P.onBatteryDead(); } else { P.flashOn = !P.flashOn; if (!P.flashOn) P.spot.intensity = 0; Game.Audio.switchClick(P.flashOn); } }
+    if (P.flashOn) { battery = Math.max(0, battery - dt * 100 / 300);
+      if (battery <= 0) { P.flashOn = false; P.spot.intensity = 0; if (P.onBatteryDead) P.onBatteryDead(); }
       else if (battery < 15) P.spot.intensity = C.lighting.flashlight.intensity * (0.55 + 0.45 * Math.abs(Math.sin(performance.now() * 0.004)));
       else P.spot.intensity = C.lighting.flashlight.intensity * (0.75 + 0.25 * battery / 100); }
-    P.battery = battery; P.flashlightOn = P.spot.visible; if (P.beamCone) P.beamCone.visible = P.spot.visible;
+    P.battery = battery; P.flashlightOn = P.flashOn; if (P.beamCone) P.beamCone.visible = P.flashOn; if (!P.flashOn) P.spot.intensity = 0;
     P.addBattery = function () { battery = 100; P.battery = 100; };
-    P.setBattery = function (v) { battery = Math.max(0, Math.min(100, v)); P.battery = battery; if (battery <= 0) P.spot.visible = false; };
+    P.setBattery = function (v) { battery = Math.max(0, Math.min(100, v)); P.battery = battery; if (battery <= 0) { P.flashOn = false; P.spot.intensity = 0; } };
   };
   Game.Player = P;
 })();
@@ -5719,7 +5799,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     // 场景仍由 renderer 做 ACES+sRGB 输出到 RT，最终 shader 只做分级等，避免双重 gamma。
     const PostFX = (function () {
       const state = { enabled: true, failed: false, quality: 'mid', w: 2, h: 2,
-        bloomLevels: 1, aoSamples: 6, dof: false, ca: 0.6, grain: 0.028, motion: 0 };
+        bloomLevels: 1, aoSamples: 6, dof: false, ca: 0.6, grain: 0.028, motion: 0, postScale: 1, fps120: false };
       let rtScene = null, rtBright = null, rtBlurA = null, rtBlurB = null, rtBright2 = null, rtBlur2A = null, rtBlur2B = null;
       const fsScene = new THREE.Scene();
       const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -5874,11 +5954,13 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       }
       return {
         get enabled() { return state.enabled && !state.failed; },
-        setQuality(q) {
-          state.quality = q;
-          if (q === 'high') { state.bloomLevels = 2; state.aoSamples = 12; state.dof = true; state.ca = 1.1; state.grain = 0.034; }
-          else if (q === 'mid') { state.bloomLevels = 1; state.aoSamples = 6; state.dof = false; state.ca = 0.6; state.grain = 0.026; }
-          else { state.bloomLevels = 0; state.aoSamples = 0; state.dof = false; state.ca = 0.3; state.grain = 0.018; }
+        setQuality(q, fps120) {
+          state.quality = q; if (fps120 != null) state.fps120 = !!fps120;
+          const IS_IOS = /iPhone|iPad/.test(navigator.userAgent || '');
+          if (q === 'high' && state.fps120) { state.bloomLevels = 1; state.aoSamples = 6; state.dof = false; state.ca = 0.6; state.grain = 0.028; state.postScale = 0.72; } // 120帧自动降后期保帧率
+          else if (q === 'high') { state.bloomLevels = 2; state.aoSamples = IS_IOS ? 8 : 12; state.dof = true; state.ca = 1.1; state.grain = 0.034; state.postScale = IS_IOS ? 0.85 : 1; } // iOS后期降采样
+          else if (q === 'mid') { state.bloomLevels = 1; state.aoSamples = 6; state.dof = false; state.ca = 0.6; state.grain = 0.026; state.postScale = state.fps120 ? 0.8 : 0.92; }
+          else { state.bloomLevels = 0; state.aoSamples = 0; state.dof = false; state.ca = 0.3; state.grain = 0.018; state.postScale = 0.85; }
           const vig = document.getElementById('vignette'), grain = document.getElementById('film-grain');
           if (vig) vig.style.display = this.enabled ? 'none' : 'block';
           if (grain) grain.style.display = 'none';
@@ -5886,7 +5968,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
         resize() {
           try {
             const size = new THREE.Vector2(); renderer.getDrawingBufferSize(size);
-            const w = Math.max(2, Math.round(size.x)), h = Math.max(2, Math.round(size.y));
+            const w = Math.max(2, Math.round(size.x * state.postScale)), h = Math.max(2, Math.round(size.y * state.postScale));
             if (w !== state.w || h !== state.h || !rtScene) alloc(w, h);
             if (world.dustMat) world.dustMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
           } catch (e) { state.failed = true; }
@@ -5970,9 +6052,9 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       for (let i = 0; i < 6; i++) {
         const it = inventory[i];
         if (it) { const d = INV_DEFS[it.type]; html += '<button class="inv-slot filled" data-i="' + i + '"><span class="inv-icon">' + d.icon + '</span><span class="inv-name">' + d.name + '</span>' + (it.count > 1 ? '<span class="inv-count">x' + it.count + '</span>' : '') + '</button>'; }
-        else html += '<button class="inv-slot" data-i="' + i + '"><span class="inv-icon" style="opacity:0.18">·</span><span class="inv-name">&nbsp;</span></button>';
+        // 空槽不显示,界面简约
       }
-      invEl.innerHTML = html;
+      invEl.innerHTML = html; invEl.style.display = html ? 'flex' : 'none';
     }
     function invAdd(type, count) {
       count = count || 1;
@@ -6163,10 +6245,11 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     document.getElementById('btn-restart').addEventListener('click', () => location.reload());
     window.addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') setPaused(!paused); });
     const fpsEl = document.getElementById('fps'); let fpsFrames = 0, fpsTime = 0;
+    const IS_IOS = /iPhone|iPad/.test(navigator.userAgent || '');
     const QUALITY = {
-      low:  { pixelRatio: 1.0, shadows: false, label: '低：关阴影/辉光/遮蔽，保留色彩分级与抗锯齿，优先流畅' },
-      mid:  { pixelRatio: 1.25, shadows: true, shadowSize: 512, label: '中：阴影+Bloom+环境遮蔽+电影分级，大多数安卓可跑' },
-      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, 2.0), shadows: true, shadowSize: 1024, label: '高：电影画质全开（2.0像素比/双层Bloom/SSAO/景深/动态模糊），旗舰机/苹果用' }
+      low:  { pixelRatio: 1.0, shadows: true, shadowSize: 256, label: '低：小阴影/关辉光遮蔽，优先流畅' },
+      mid:  { pixelRatio: IS_IOS ? 1.35 : 1.25, shadows: true, shadowSize: 512, label: '中：阴影+Bloom+环境遮蔽+电影分级，推荐档' },
+      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, IS_IOS ? 1.5 : 1.75), shadows: true, shadowSize: IS_IOS ? 768 : 1024, label: '高：电影画质（iOS像素比上限1.5防卡顿）；选120帧会自动降后期' }
     };
     function detectQuality() {
       try { const saved = localStorage.getItem('campus_quality'); if (saved && QUALITY[saved]) return saved; } catch (e) {}
@@ -6177,26 +6260,26 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (cores <= 4 || mem <= 4) return 'low';
       return 'mid';
     }
-    let currentQuality = detectQuality();
+    let currentQuality = detectQuality(); let fpsCap = 60; try { const _sf = parseInt(localStorage.getItem('campus_fps_cap'), 10); if ([30, 60, 120].indexOf(_sf) >= 0) fpsCap = _sf; } catch (e) {}
     function applyQuality(q, persist) {
       currentQuality = q;
       const cfg = QUALITY[q];
       renderer.setPixelRatio(cfg.pixelRatio);
       { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
-      renderer.shadowMap.enabled = cfg.shadows;
-      world.scene.environment = (q === 'low') ? null : (world.envTex || null);
-      document.body.classList.toggle('perf-mode', q !== 'high'); PostFX.setQuality(q); PostFX.resize();
-      if (world.moon) { world.moon.castShadow = cfg.shadows; const ms = q === 'high' ? 2048 : 1024; if (world.moon.shadow.mapSize.x !== ms) { world.moon.shadow.mapSize.set(ms, ms); if (world.moon.shadow.map) { world.moon.shadow.map.dispose(); world.moon.shadow.map = null; } } }
-      if (player.spot) { player.spot.castShadow = cfg.shadows; if (cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
-      world.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
-      let lightIdx = 0;
-      world.scene.traverse(o => { if (o.isPointLight) { o.visible = o.userData.keep || (q !== 'low') || (lightIdx < 2); lightIdx++; } });
+      renderer.shadowMap.enabled = true; // 阴影常开防program重编译,低档靠小阴影图省性能
+      if (world.envTex) world.scene.environment = world.envTex;
+      document.body.classList.toggle('perf-mode', q !== 'high'); PostFX.setQuality(q, (typeof fpsCap !== 'undefined' && fpsCap >= 120)); PostFX.resize();
+      if (world.moon) { world.moon.castShadow = true; const ms = q === 'high' ? (IS_IOS ? 1024 : 2048) : (q === 'mid' ? 1024 : 512); if (world.moon.shadow.mapSize.x !== ms) { world.moon.shadow.mapSize.set(ms, ms); if (world.moon.shadow.map) { world.moon.shadow.map.dispose(); world.moon.shadow.map = null; } } }
+      if (player.spot) { player.spot.castShadow = true; if (cfg.shadowSize && player.spot.shadow.mapSize.x !== cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
+      // 不再全场景material.needsUpdate/开关光源visible: 那会触发全量shader重编译造成大卡顿
+      world.scene.traverse(o => { if (o.isPointLight) { if (o.userData.dist == null) o.userData.dist = o.distance; o.distance = (q === 'low' && !o.userData.keep) ? Math.min(o.userData.dist, 6) : o.userData.dist; } });
       document.querySelectorAll('.quality-btn').forEach(b => { b.style.borderColor = b.dataset.q === q ? '#7ee2a0' : '#3a434c'; b.style.color = b.dataset.q === q ? '#7ee2a0' : '#e6ebf0'; });
       const hint = document.getElementById('quality-hint'); if (hint) hint.textContent = cfg.label;
       if (persist !== false) { try { localStorage.setItem('campus_quality', q); } catch (e) {} }
     }
     document.querySelectorAll('.quality-btn').forEach(b => b.addEventListener('click', () => applyQuality(b.dataset.q)));
     applyQuality(currentQuality);
+    try { renderer.compile(world.scene, player.camera); renderFrame(0); renderedFrames++; } catch (e) {} // 预编译shader+预热一帧,进游戏/开手电不再现编译卡顿
 
     // ===== 保安怪 AI（Granny 式巡逻/追击）=====
     const FH = C.building.floorHeight;
@@ -6207,6 +6290,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     const G = { x: 0, y: 0, z: 6, wp: 1, dir: 1, state: 'patrol', loseT: 0, walkT: 0, stepT: 0, heartT: 0, chaseHinted: false,
       lastX: 0, lastY: 0, lastZ: 6, searchT: 0, searchPt: null, inv: null, invWait: 0, queue: [], hunt: null,
       route: [], routeTx: 0, routeTy: 0, routeTz: 0, voiceCd: {}, lastVoiceAt: -99, whisperT: 14 + Math.random() * 14, chaseVoiceT: 0, twitchT: 3 + Math.random() * 5, twitchOn: 0, stuckT: 0, prevX: 0, prevZ: 6, blindedUntil: -1 };
+    window.__game = { player: player, guard: guard, G: G, world: world }; // 自测钩子(无副作用)
     // ===== 保安语录（字幕条 + 低沉合成音，带冷却防刷屏）=====
     const guardVoiceEl = document.getElementById('guard-voice');
     let guardVoiceHideAt = 0;
@@ -6511,9 +6595,10 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       guard.mesh.position.set(G.x, G.y + (guard.modelReady ? 0 : Math.abs(Math.sin(G.walkT)) * 0.035), G.z);
       G.stepT -= dt;
       if (G.stepT <= 0 && speed > 0.1 && dist < 18 && !player.inBasement) { Game.Audio.guardStep(Math.max(0.15, 1 - dist / 18)); G.stepT = speed > 3 ? 0.36 : 0.58; }
-      if (G.state === 'chase' || (sameFloor && dist < 7)) {
+      Game.Audio.setDread(player.inBasement ? 0 : (G.state === 'chase' ? 1 : Math.max(0, 1 - dist / 11)));
+      if (G.state === 'chase' || (sameFloor && dist < 9)) {
         G.heartT -= dt;
-        if (G.heartT <= 0) { Game.Audio.heartbeat(Math.max(0.2, 1 - dist / 12)); G.heartT = G.state === 'chase' ? 0.55 : 0.85; }
+        if (G.heartT <= 0) { Game.Audio.heartbeat(Math.max(0.2, 1 - dist / 12)); G.heartT = G.state === 'chase' ? Math.max(0.42, dist / 16) : Math.min(1.05, Math.max(0.6, dist / 9)); }
       }
     }
     function onCaught() {
@@ -6765,7 +6850,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (gameTime < flashCdUntil) { showHint('⚡ 爆闪还在冷却（' + Math.ceil(flashCdUntil - gameTime) + '秒）', 1.6); Game.Audio.click(); return; }
       if (invCount('film') <= 0) { showHint('🎞️ 没胶卷了，翻抽屉找找', 2.2); Game.Audio.click(); return; }
       invConsume('film'); flashCdUntil = gameTime + 30;
-      Game.Audio.shutter(); Game.Audio.sting();
+      Game.Audio.flashPop(); Game.Audio.sting();
       const flash = document.getElementById('camera-flash');
       flash.style.transition = 'none'; flash.style.opacity = '1';
       requestAnimationFrame(() => requestAnimationFrame(() => { flash.style.transition = 'opacity 0.7s'; flash.style.opacity = '0'; }));
@@ -6929,7 +7014,7 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
     }
     function talkStudent(st) {
       st.talked = true;
-      Game.Audio.click();
+      Game.Audio.whisper(); setTimeout(() => Game.Audio.whisper(), 1400);
       showSubtitles(st.lines, () => {
         if (!st.stay) st.fading = true;
         else innerSay('他又低下头了。像刚才什么都没说过。', 3.5);
@@ -7064,12 +7149,11 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       }
     }
 
-    let fpsCap = 60;
-    try { const sf = parseInt(localStorage.getItem('campus_fps_cap'), 10); if ([30, 60, 120].indexOf(sf) >= 0) fpsCap = sf; } catch (e) {}
+    // fpsCap 已在画质区提前声明
     function applyFpsCap(v) {
       fpsCap = v;
       document.querySelectorAll('.fps-btn').forEach(b => { const on = parseInt(b.dataset.fps, 10) === v; b.style.borderColor = on ? '#7ee2a0' : '#3a434c'; b.style.color = on ? '#7ee2a0' : '#e6ebf0'; });
-      try { localStorage.setItem('campus_fps_cap', String(v)); } catch (e) {} if (v >= 120 && started) showHint('120帧更费电发热，卡顿时建议切60帧', 2.5);
+      try { localStorage.setItem('campus_fps_cap', String(v)); } catch (e) {} PostFX.setQuality(currentQuality, v >= 120); PostFX.resize(); if (v >= 120 && currentQuality === 'high') showHint('120帧已自动降低后期效果保流畅', 2.5); else if (v >= 120 && started) showHint('120帧更费电发热，卡顿时建议切60帧', 2.5);
     }
     document.querySelectorAll('.fps-btn').forEach(b => b.addEventListener('click', () => applyFpsCap(parseInt(b.dataset.fps, 10))));
     applyFpsCap(fpsCap);
@@ -7079,7 +7163,8 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
           _bt = document.getElementById('battery-text'), _flashBtn = document.getElementById('btn-flashlight'),
           _bcBar = document.getElementById('broadcast-bar');
     player.onBatteryDead = () => showHint('🔋 手电筒没电了，点物品栏里的电池，或去教室找电池', 3);
-    world.onBlackout = () => showHint('⚡ 灯光短路了…打开手电筒', 3);
+    world.onBlackout = () => { Game.Audio.electricCrackle(1.1); showHint('⚡ 灯光短路了…打开手电筒', 3); };
+    world.onPowerBack = () => Game.Audio.electricCrackle(0.5);
     world.onPowerBack = () => showHint('灯光恢复了', 1.6);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock.getDelta(); frameAcc = 0; } });
     function autoDegrade(reason) {
@@ -7100,13 +7185,14 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (fpsTime >= 0.5) { const fps = fpsFrames / fpsTime; fpsEl.textContent = 'FPS ' + Math.round(fps); fpsFrames = 0; fpsTime = 0;
         // 动态分辨率: 卡顿时自动降,流畅后恢复,防楼梯间掉帧
         const base = QUALITY[currentQuality].pixelRatio; const cur = renderer.getPixelRatio();
-        if (fps < Math.min(42, fpsCap * 0.78) && cur > 0.75) { renderer.setPixelRatio(Math.max(0.75, cur - 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
-        else if (fps > Math.min(85, fpsCap * 0.92) && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.25)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+        const targetFps = Math.min(fpsCap, 90);
+        if (fps < targetFps * 0.82 && cur > 0.7) { renderer.setPixelRatio(Math.max(0.7, cur - 0.2)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+        else if (fps > targetFps * 0.97 && cur < base) { renderer.setPixelRatio(Math.min(base, cur + 0.1)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
         // 持续低帧/内存吃紧 -> 自动降一档画质 (不覆盖用户保存的偏好)
-        if (started && !paused && !storyMode && fps < 25 && fpsCap > 30) { if (++lowFpsStreak >= 6) { lowFpsStreak = 0; autoDegrade('帧率过低'); } }
+        if (started && !paused && !storyMode && fps < Math.min(34, fpsCap * 0.55) && fpsCap > 30) { if (++lowFpsStreak >= 4) { lowFpsStreak = 0; autoDegrade('帧率过低'); } }
         else if (lowFpsStreak > 0) lowFpsStreak--;
         if (started && performance.memory && performance.memory.jsHeapSizeLimit > 0 && performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit > 0.85) autoDegrade('内存吃紧'); }
-      frameNo++; renderer.shadowMap.needsUpdate = (frameNo % (currentQuality === 'high' ? 1 : 2) === 0);
+      frameNo++; renderer.shadowMap.needsUpdate = (frameNo % (currentQuality === 'high' ? 2 : (currentQuality === 'mid' ? 3 : 6)) === 0); // 阴影隔帧更新省GPU
       if (!started || storyMode) return; // 开始页/字幕全屏遮挡: 不渲染, 防进游戏发热卡顿
       if (paused || caught || won) { if (!idleRendered) { renderFrame(0); idleRendered = true; } return; }
       idleRendered = false;
@@ -7132,8 +7218,10 @@ Game.Gameplay = { /* 下一批：拾取 / 背包 / 门锁 / 任务 */ };
       if (innerVoiceHideAt && gameTime > innerVoiceHideAt) { innerVoiceEl.style.opacity = '0'; innerVoiceHideAt = 0; }
       // 远处环境音：水滴/风声/门响随机
       if (gameTime >= nextAmbientAt) { nextAmbientAt = gameTime + 9 + Math.random() * 14; const r = Math.random();
-        if (r < 0.26) Game.Audio.drip(); else if (r < 0.48) Game.Audio.windGust(); else if (r < 0.64) Game.Audio.doorCreak();
-        else if (r < 0.78) Game.Audio.deskScrape(); else if (r < 0.9) Game.Audio.chalk();
+        if (r < 0.17) Game.Audio.drip(); else if (r < 0.32) Game.Audio.windGust(); else if (r < 0.43) Game.Audio.doorCreak();
+        else if (r < 0.54) Game.Audio.pipeKnock(); else if (r < 0.63) Game.Audio.windowWhistle(); else if (r < 0.71) Game.Audio.chairDrag();
+        else if (r < 0.78) Game.Audio.deskScrape(); else if (r < 0.84) Game.Audio.metalScrape(); else if (r < 0.88) Game.Audio.electricCrackle(0.7);
+        else if (r < 0.95) Game.Audio.chalk();
         else { Game.Audio.thunder(); const fl = document.getElementById('camera-flash'); fl.style.transition = 'none'; fl.style.opacity = '0.16';
           requestAnimationFrame(() => requestAnimationFrame(() => { fl.style.transition = 'opacity 0.7s'; fl.style.opacity = '0'; })); } } // 窗外闪电微光
       // 奔跑喘气
