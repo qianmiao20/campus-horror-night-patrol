@@ -23,6 +23,19 @@ html, body { position:fixed; inset:0; width:100%; height:100dvh; overflow:hidden
 #game { position:absolute; width:100%; height:100%; display:block; touch-action:none; }
 #touch-ui { position:absolute; inset:0; display:none; pointer-events:none; z-index:28; }
 body.touch #touch-ui { display:block; }
+body.desktop #touch-ui { display:none !important; }
+#platform-select { margin-top:26px; display:flex; align-items:center; gap:8px; }
+#platform-select .ps-label { color:#8a8378; font-size:12px; letter-spacing:3px; margin-right:2px; }
+.platform-btn { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.22); color:#b8b2a8; font-family:inherit; font-size:14px; letter-spacing:2px; padding:8px 16px; border-radius:999px; cursor:pointer; transition:all .15s; }
+.platform-btn.active { border-color:#c84040; color:#fff2e2; background:rgba(160,32,32,0.28); box-shadow:0 0 14px rgba(200,64,64,0.35); }
+#desktop-keys { position:absolute; left:50%; bottom:calc(52px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:29; display:none; color:rgba(230,235,240,0.62); font-size:11.5px; letter-spacing:1px; background:rgba(8,10,14,0.38); border:1px solid rgba(255,255,255,0.12); padding:5px 14px; border-radius:999px; pointer-events:none; white-space:nowrap; }
+body.desktop #desktop-keys { display:block; }
+body.ending-mode #desktop-keys { display:none !important; }
+#btn-fullscreen { position:absolute; right:calc(106px + env(safe-area-inset-right)); top:calc(10px + env(safe-area-inset-top)); display:none; }
+body.desktop #btn-fullscreen { display:flex; }
+body.desktop #inventory { bottom:calc(16px + env(safe-area-inset-bottom)); transform:translateX(-50%) scale(1.12); }
+body.desktop #objective { font-size:13px; }
+body.desktop #crosshair { width:5px; height:5px; margin:-2.5px; }
 #joystick-zone { position:absolute; left:0; top:0; bottom:0; width:50%; pointer-events:auto; touch-action:none; }
 #look-zone { position:absolute; right:0; top:0; bottom:0; width:50%; pointer-events:auto; touch-action:none; }
 #joystick-base { position:absolute; width:128px; height:128px; border-radius:50%; transform:translate(-50%,-50%); display:none;
@@ -268,6 +281,8 @@ body.ending-mode #escape-guide { display:none !important; }
 #boot-step { color:#9a8a8a; font-size:14px; letter-spacing:2px; max-width:88%; line-height:1.8; word-break:break-word; }
 #boot-bar-wrap { width:min(320px,70%); height:5px; background:rgba(255,255,255,0.14); border-radius:99px; overflow:hidden; }
 #boot-bar { height:100%; width:8%; background:#c84040; border-radius:99px; transition:width .35s ease; }
+#boot-detail { color:#6f6262; font-size:12px; letter-spacing:1px; max-width:88%; line-height:1.7; }
+#boot-skip { display:none; padding:10px 28px; font-size:14px; letter-spacing:2px; border:1px solid rgba(220,180,120,0.55); background:rgba(60,44,16,0.5); color:#ffe9c8; border-radius:6px; cursor:pointer; }
 #boot-retry { display:none; padding:12px 40px; font-size:16px; letter-spacing:3px; border:1px solid rgba(220,80,80,0.7); background:rgba(70,10,14,0.55); color:#ffe8e8; border-radius:6px; }
 #btn-start:disabled, #btn-continue:disabled { opacity:0.45; }
 #inventory { position:absolute; left:50%; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:4px; opacity:0.92; z-index:36; pointer-events:auto; }
@@ -316,12 +331,16 @@ body.ending-mode #escape-guide { display:none !important; }
   </div>
   <button class="btn top-btn" id="btn-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
   <div id="crosshair"></div>
+  <div id="desktop-keys">WASD 移动 · 鼠标视角 · Shift 奔跑 · C/Ctrl 蹲下 · F 手电 · R 爆闪 · Q 拍照 · E 互动 · 空格跳 · 1-6 物品 · Esc 暂停</div>
+  <button class="btn top-btn" id="btn-fullscreen" title="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div id="hint"></div>
   <div id="rotate-hint"><div>↻ 已强制横屏，请横握手机游玩</div></div>
   <div id="settings-panel">
     <div class="settings-box">
       <h2>设置</h2>
-      <label>视角灵敏度 <span id="sens-value">1.0x</span></label>
+      <label>游玩方式（电脑选电脑版，键盘鼠标操作）</label>
+      <div style="display:flex;gap:8px"><button class="platform-btn" data-mode="mobile" style="flex:1">📱 移动端</button><button class="platform-btn" data-mode="desktop" style="flex:1">🖥 电脑版</button></div>
+      <label>视角 / 鼠标灵敏度 <span id="sens-value">1.0x</span></label>
       <input type="range" id="sens-slider" min="0.003" max="0.014" step="0.0005">
       <label>画质（低端安卓选低，流畅优先）</label>
       <div style="display:flex;gap:8px">
@@ -353,8 +372,9 @@ body.ending-mode #escape-guide { display:none !important; }
         <button class="menu-btn" id="btn-menu-settings">设置</button>
         <button class="menu-btn" id="btn-menu-help">操作与生存指南</button>
       </nav>
+      <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">📱 移动端</button><button class="platform-btn" data-mode="desktop">🖥 电脑版</button></div>
     </div>
-    <div id="version-badge">v2.3.2 · 结局过场版</div>
+    <div id="version-badge">v2.3.3 · 电脑启动修复版</div>
     <div id="menu-foot">建议横屏 · 佩戴耳机</div>
     <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
@@ -363,7 +383,7 @@ body.ending-mode #escape-guide { display:none !important; }
     <h3>你要做的事</h3>
     <p>你是记者，夜里潜入教学楼查学生失踪案。按左上角目标走：找钥匙、进校长室、下地下室拿档案，再跟着箭头跑到校园南门，同伴开车在门外接你。沿途用<b>相机</b>拍下 5 处证据，集齐才是真结局。</p>
     <h3>操作</h3>
-    <p>左手摇杆移动，右手滑动看方向。按钮：<b>互动</b>（拾取/翻找/躲藏）、<b>手电</b>、<b>相机</b>拍照取证、<b>爆闪</b>致盲保安、奔跑、蹲下、跳跃。电脑：WASD 移动，E 互动，F 手电，Q 拍照，R 爆闪，Shift 奔跑，C 蹲下，1-6 用物品。</p>
+    <p>左手摇杆移动，右手滑动看方向。按钮：<b>互动</b>（拾取/翻找/躲藏）、<b>手电</b>、<b>相机</b>拍照取证、<b>爆闪</b>致盲保安、奔跑、蹲下、跳跃。电脑版：WASD 移动，鼠标转视角（点画面锁定鼠标），Shift 按住奔跑，C 蹲下开关 / Ctrl 按住蹲下，F 手电，R 爆闪，Q 拍照，E 互动，空格跳跃，1-6 用物品，Esc 暂停，右上角按钮全屏。开始界面可切换移动端/电脑版。</p>
     <h3>躲保安</h3>
     <p>他巡逻整栋楼，听得见奔跑，看得见手电光。被追时<b>躲进衣柜或厕所隔间</b>，躲好他就找不到你；或者回头一记<b>爆闪</b>晃瞎他 3 秒再跑——胶卷有限，冷却 30 秒，别乱用。</p>
     <h3>道具</h3>
@@ -425,7 +445,7 @@ body.ending-mode #escape-guide { display:none !important; }
   <div id="buff-hud"></div>
   <div id="inventory"></div>
   <button class="btn top-btn" id="btn-pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg></button>
-  <div id="boot-overlay"><div id="boot-title">未刊稿</div><div id="boot-step">加载中…正在准备教学楼</div><div id="boot-bar-wrap"><div id="boot-bar"></div></div><button id="boot-retry">点击重试</button></div>
+  <div id="boot-overlay"><div id="boot-title">未刊稿</div><div id="boot-step">加载中…正在下载游戏文件（约 1.1MB，网络慢时请耐心等，不要刷新）</div><div id="boot-bar-wrap"><div id="boot-bar"></div></div><div id="boot-detail"></div><button id="boot-skip">跳过预热，直接进游戏</button><button id="boot-retry">点击重试</button></div>
   <div id="pause-overlay">
     <h2>已暂停</h2>
     <button class="pause-btn" id="btn-resume">继续游戏</button>
@@ -435,27 +455,94 @@ body.ending-mode #escape-guide { display:none !important; }
 
 <script>
 (function(){
-  var ready=false, failed=false;
+  // v2.3.3 启动看门狗重做: 旧版固定15秒+超时自动刷新, 慢网络下载1.1MB单文件时
+  // 会误判超时并刷新打断下载, 永远进不去(Windows电脑实测)。改为分阶段计时:
+  // 每进一个阶段重置看门狗, 超时只提示不自动刷新, 后续阶段完成可自愈。
+  var ready=false, failed=false, stage='正在下载游戏文件', stageAt=Date.now(), bootAt=Date.now(), timer=null, skipFn=null;
   function el(id){return document.getElementById(id);}
   function retry(){ try{sessionStorage.removeItem('campus_boot_retry');}catch(e){} location.reload(); }
+  function arm(ms){
+    if(timer)clearTimeout(timer);
+    timer=setTimeout(function(){
+      if(ready)return;
+      var waited=Math.round((Date.now()-stageAt)/1000);
+      var hint = stage.indexOf('下载')>=0 ? '网络可能较慢，游戏还在下载中，可以继续等；若超过2分钟没动静，检查网络后点重试。'
+        : stage.indexOf('预热')>=0 ? '显卡编译画面较慢，可以点「跳过预热」直接进游戏。'
+        : '这一步卡住了。若反复出现，把画质调低，或换 Chrome / Edge 浏览器，并更新显卡驱动。';
+      window.BootUI.fail('「'+stage+'」已等待 '+waited+' 秒。'+hint, false, true);
+    }, ms||60000);
+  }
   window.BootUI={
-    step:function(text,pct){ if(ready||failed)return; var s=el('boot-step'),b=el('boot-bar'); if(s)s.textContent='加载中…'+text; if(b&&pct)b.style.width=pct+'%'; },
-    ready:function(){ ready=true; try{sessionStorage.removeItem('campus_boot_retry');}catch(e){}
+    step:function(text,pct,detail,timeoutMs){
+      stage=text; stageAt=Date.now();
+      if(ready)return;
+      failed=false; // 后续阶段推进说明没死, 清掉之前的超时提示自愈
+      var r=el('boot-retry'); if(r)r.style.display='none';
+      var o=el('boot-overlay'); if(o)o.classList.remove('hidden');
+      var s=el('boot-step'),b=el('boot-bar'),d=el('boot-detail');
+      if(s)s.textContent='加载中…'+text+(pct!=null?'（'+pct+'%）':'');
+      if(b&&pct!=null)b.style.width=pct+'%';
+      if(d)d.textContent=detail||'';
+      arm(timeoutMs||60000);
+    },
+    // 让浏览器先把进度画出来再干重活, 避免同步阻塞时进度条假死
+    yield:function(text,pct,detail,timeoutMs){
+      window.BootUI.step(text,pct,detail,timeoutMs);
+      return new Promise(function(res){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(res,0); }); }); });
+    },
+    showSkip:function(fn){ skipFn=fn; var b=el('boot-skip'); if(b){ b.style.display='block'; b.onclick=function(){ b.style.display='none'; if(skipFn)skipFn(); }; } },
+    hideSkip:function(){ skipFn=null; var b=el('boot-skip'); if(b)b.style.display='none'; },
+    ready:function(){ ready=true; failed=false; if(timer)clearTimeout(timer); window.BootUI.hideSkip();
+      try{sessionStorage.removeItem('campus_boot_retry');}catch(e){}
       var o=el('boot-overlay'); if(o)o.classList.add('hidden');
       var bs=el('btn-start'); if(bs){bs.disabled=false; bs.textContent='开始调查';}
       var bc=el('btn-continue'); if(bc)bc.disabled=false; },
-    fail:function(err,force){ if(ready&&!force)return; failed=true;
+    fail:function(err,force,isTimeout){ if(ready&&!force)return; failed=true;
       var msg=(err&&err.message)?err.message:String(err||'未知错误');
-      var s=el('boot-step'),r=el('boot-retry'),o=el('boot-overlay'),b=el('boot-bar');
-      if(o)o.classList.remove('hidden'); if(b)b.style.width='100%';
-      if(s)s.textContent='游戏没能启动：'+msg+'。请点下面重试；若反复出现，把画质调低或换系统浏览器。';
+      var s=el('boot-step'),r=el('boot-retry'),o=el('boot-overlay'),b=el('boot-bar'),d=el('boot-detail');
+      if(o)o.classList.remove('hidden');
+      if(s)s.textContent='游戏没能启动：'+msg;
+      if(d)d.textContent='卡在阶段：「'+stage+'」，已用时 '+Math.round((Date.now()-bootAt)/1000)+' 秒。截图这行字发给开发者能定位问题。';
       if(r){r.style.display='block'; r.onclick=retry;}
+      if(isTimeout){ arm(90000); return; } // 超时不自动刷新: 下载/编译可能还在继续, 刷新只会从头再来
       var auto=false; try{ if(!sessionStorage.getItem('campus_boot_retry')){sessionStorage.setItem('campus_boot_retry','1'); auto=true;} }catch(e){}
-      if(auto) setTimeout(function(){location.reload();},1800); },
-    isReady:function(){return ready;}
+      if(auto) setTimeout(function(){ if(!ready)location.reload(); },1800); },
+    isReady:function(){return ready;},
+    stage:function(){return stage;}
   };
-  window.addEventListener('error',function(e){ if(!ready) window.BootUI.fail(e.message||'脚本加载失败'); });
-  setTimeout(function(){ if(!ready&&!failed) window.BootUI.fail('加载超时。请刷新页面，或尝试降低画质后重试。'); },15000);
+  window.addEventListener('error',function(e){ if(!ready&&e.message) window.BootUI.fail(e.message); });
+  arm(90000); // 下载阶段给足90秒(慢网络), 进阶段后各自重置
+})();
+</script>
+<script>
+(function(){
+  // v2.3.3 平台选择: Windows触屏笔记本 maxTouchPoints>0 曾被误判移动端导致键盘全失效。
+  // 自动检测只看UA/小屏, 不看触摸点; 玩家可手动切换并记住(campus_platform)。
+  function detect(){
+    try { var saved=localStorage.getItem('campus_platform'); if(saved==='desktop'||saved==='mobile') return saved; } catch(e){}
+    var ua=navigator.userAgent||'';
+    if(/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua)) return 'mobile';
+    if(/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints>1)) return 'mobile';
+    if(/Android/i.test(ua) && Math.min(screen.width||9999,screen.height||9999)<=900) return 'mobile';
+    return 'desktop';
+  }
+  window.__platformMode=detect();
+  window.__applyPlatform=function(mode,save){
+    window.__platformMode=mode;
+    if(save){ try{localStorage.setItem('campus_platform',mode);}catch(e){} }
+    document.body.classList.toggle('desktop',mode==='desktop');
+    document.body.classList.toggle('touch',mode==='mobile');
+    document.querySelectorAll('.platform-btn').forEach(function(b){ b.classList.toggle('active',b.dataset.mode===mode); });
+    var foot=document.getElementById('menu-foot'); if(foot)foot.textContent=mode==='desktop'?'键盘鼠标 · 佩戴耳机':'建议横屏 · 佩戴耳机';
+    var tip=document.getElementById('menu-fullscreen-tip'); if(tip)tip.textContent=mode==='desktop'?'电脑版：点开始后鼠标锁定视角，Esc 暂停，右上角可全屏':'推荐 Safari「分享」→ 添加到主屏幕，从桌面打开';
+    if(window.Game&&Game.Input&&Game.Input.setMode)Game.Input.setMode(mode);
+    if(window.Game&&Game.layoutViewport)Game.layoutViewport();
+    window.dispatchEvent(new Event('resize'));
+  };
+  document.querySelectorAll('.platform-btn').forEach(function(b){ b.addEventListener('click',function(){ window.__applyPlatform(b.dataset.mode,true); b.blur(); }); });
+  var fs=document.getElementById('btn-fullscreen');
+  if(fs)fs.addEventListener('click',function(){ try{ if(document.fullscreenElement)document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(e){} fs.blur(); });
+  window.__applyPlatform(window.__platformMode,false);
 })();
 </script>
 <script>
@@ -4113,7 +4200,7 @@ Game.Config = {
 /* 强制横屏判定与逻辑尺寸: 竖屏触控设备时CSS旋转#app,逻辑宽高与屏幕交换 */
 Game.vvSize = function () { const vv = window.visualViewport; return { w: (vv && vv.width) || window.innerWidth || 0, h: (vv && vv.height) || window.innerHeight || 0, x: (vv && vv.offsetLeft) || 0, y: (vv && vv.offsetTop) || 0 }; };
 Game.layoutViewport = function () { const v = Game.vvSize(); if (!(v.w > 0) || !(v.h > 0)) return; const r = document.documentElement.style; r.setProperty('--vvw', v.w + 'px'); r.setProperty('--vvh', v.h + 'px'); r.setProperty('--vvx', v.x + 'px'); r.setProperty('--vvy', v.y + 'px'); try { window.scrollTo(0, 0); } catch (e) {} };
-Game.forcedLandscape = function () { const v = Game.vvSize(); return (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && v.h > v.w; };
+Game.forcedLandscape = function () { const v = Game.vvSize(); return window.__platformMode === 'mobile' && v.h > v.w; }; // 电脑版永不强制旋转(触屏笔记本曾被误判)
 Game.layoutViewport();
 window.addEventListener('resize', Game.layoutViewport);
 window.addEventListener('orientationchange', () => { Game.layoutViewport(); setTimeout(Game.layoutViewport, 150); setTimeout(Game.layoutViewport, 400); });
@@ -4378,7 +4465,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
 <script>
 (function () {
   const C = Game.Config;
-  const I = { move: { x: 0, y: 0 }, sprint: false, crouch: false, lookDX: 0, lookDY: 0, interact: false, flashlight: false, jump: false, camera: false, flashWeapon: false, isTouch: false, lookSensitivityTouch: C.look.touchSensitivity, lookSensitivityDesktop: C.look.desktopSensitivity,
+  const I = { move: { x: 0, y: 0 }, sprint: false, crouch: false, lookDX: 0, lookDY: 0, interact: false, flashlight: false, jump: false, camera: false, flashWeapon: false, isTouch: false, mode: 'desktop', keys: {}, lookSensitivityTouch: C.look.touchSensitivity, lookSensitivityDesktop: C.look.desktopSensitivity,
     consumeLook() { const d = { dx: this.lookDX, dy: this.lookDY }; this.lookDX = 0; this.lookDY = 0; return d; },
     consumeInteract() { const v = this.interact; this.interact = false; return v; },
     consumeFlashlight() { const v = this.flashlight; this.flashlight = false; return v; },
@@ -4389,12 +4476,34 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     setSensitivity(v) { this.lookSensitivityTouch = v; this.lookSensitivityDesktop = v * (C.look.desktopSensitivity / C.look.touchSensitivity); try { localStorage.setItem('campus_look_sens', String(v)); } catch (e) {} }
   };
   function bindDesktop() {
-    const keys = {};
-    window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyF') I.flashlight = true; if (e.code === 'KeyE') I.interact = true; if (e.code === 'KeyQ') I.camera = true; if (e.code === 'KeyR') I.flashWeapon = true; if ((e.code === 'KeyC' || e.code === 'ControlLeft') && !e.repeat) I.crouch = !I.crouch; if (e.code === 'Space') { I.jump = true; e.preventDefault(); } if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) I.sprint = !I.sprint; });
-    window.addEventListener('keyup', e => keys[e.code] = false);
+    const keys = I.keys;
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.repeat) return; // 按住不连发: 手电/爆闪/拍照只触发一次
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return; // 设置滑杆聚焦时不抢键
+      if (e.code === 'KeyF') I.flashlight = true;
+      else if (e.code === 'KeyE') I.interact = true;
+      else if (e.code === 'KeyQ') I.camera = true;
+      else if (e.code === 'KeyR') I.flashWeapon = true;
+      else if (e.code === 'KeyC') { I.crouch = !I.crouch; document.getElementById('btn-crouch').classList.toggle('on', I.crouch); }
+      else if (e.code === 'ControlLeft' || e.code === 'ControlRight') { I.crouch = true; e.preventDefault(); }
+      else if (e.code === 'Space') { I.jump = true; e.preventDefault(); if (e.target && e.target.blur) e.target.blur(); }
+      else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') I.sprint = true; // 电脑版按住奔跑
+    });
+    window.addEventListener('keyup', e => {
+      keys[e.code] = false;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { if (!keys['ShiftLeft'] && !keys['ShiftRight']) I.sprint = false; }
+      if (e.code === 'ControlLeft' || e.code === 'ControlRight') { if (!keys['ControlLeft'] && !keys['ControlRight']) I.crouch = false; }
+    });
+    window.addEventListener('blur', () => { Object.keys(keys).forEach(k => keys[k] = false); I.sprint = false; }); // 切窗口防按键粘连
     let lx = 0, ly = 0, init = false;
-    window.addEventListener('mousemove', e => { if (document.pointerLockElement) { I.lookDX += e.movementX || 0; I.lookDY += e.movementY || 0; return; } if (!init) { init = true; lx = e.clientX; ly = e.clientY; return; } I.lookDX += e.clientX - lx; I.lookDY += e.clientY - ly; lx = e.clientX; ly = e.clientY; });
-    I.pollDesktop = function () { I.move.x = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0); I.move.y = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0); };
+    window.addEventListener('mousemove', e => { if (I.mode !== 'desktop') return; if (document.pointerLockElement) { I.lookDX += e.movementX || 0; I.lookDY += e.movementY || 0; return; } if (!init) { init = true; lx = e.clientX; ly = e.clientY; return; } I.lookDX += e.clientX - lx; I.lookDY += e.clientY - ly; lx = e.clientX; ly = e.clientY; });
+    I.pollDesktop = function () {
+      const kx = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+      const ky = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
+      if (I.mode === 'desktop' || kx || ky) { I.move.x = kx; I.move.y = ky; } // 移动端不覆盖摇杆, 除非真按了WASD
+    };
   }
   function bindTouch() {
     const joyZone = document.getElementById('joystick-zone'), joyBase = document.getElementById('joystick-base'), joyKnob = document.getElementById('joystick-knob'), joyDir = document.getElementById('joystick-dir');
@@ -4425,7 +4534,9 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     document.getElementById('btn-camera').addEventListener('pointerdown', e => { e.preventDefault(); I.camera = true; });
     document.getElementById('btn-flash').addEventListener('pointerdown', e => { e.preventDefault(); I.flashWeapon = true; });
   }
-  I.init = function () { I.isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0); document.body.classList.toggle('touch', I.isTouch); try { const saved = parseFloat(localStorage.getItem('campus_look_sens')); if (!isNaN(saved)) I.setSensitivity(Math.min(C.look.max, Math.max(C.look.min, saved))); } catch (e) {} if (I.isTouch) bindTouch(); else bindDesktop(); };
+  I.setMode = function (mode) { I.mode = mode; I.isTouch = mode === 'mobile'; document.body.classList.toggle('touch', I.isTouch); document.body.classList.toggle('desktop', !I.isTouch); };
+  let _bound = false;
+  I.init = function () { I.setMode(window.__platformMode || 'desktop'); try { const saved = parseFloat(localStorage.getItem('campus_look_sens')); if (!isNaN(saved)) I.setSensitivity(Math.min(C.look.max, Math.max(C.look.min, saved))); } catch (e) {} if (!_bound) { _bound = true; bindDesktop(); bindTouch(); } }; // 键盘+触控双绑定, 切平台不用刷新
   Game.Input = I;
 })();
 </script>
@@ -5821,7 +5932,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
   }
   function resolve(p, r, list) { for (let i = 0; i < list.length; i++) resolveBox(p, r, list[i]); }
   P.update = function (dt, input) {
-    if (!input.isTouch) input.pollDesktop();
+    input.pollDesktop();
     const look = input.consumeLook();
     const ls = input.isTouch ? input.lookSensitivityTouch : input.lookSensitivityDesktop;
     yaw.rotation.y -= look.dx * ls;
@@ -5917,20 +6028,22 @@ Game.Story = {
 <script>
 (function () {
   const C = Game.Config;
-  function init() { try { initInner(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }
-  function initInner() {
-    if (window.BootUI) BootUI.step('正在启动画面引擎', 20);
+  function init() { initInner().catch(e => { if (window.BootUI) BootUI.fail(e); }); }
+  async function initInner() {
+    const _bootT0 = performance.now();
+    if (window.BootUI) await BootUI.yield('正在启动画面引擎', 12, '检测 WebGL / 显卡');
     const canvas = document.getElementById('game');
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: C.quality.antialias, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); }
     catch (e) { throw new Error('这台设备开不了 WebGL，请换浏览器（Chrome/系统浏览器）再试：' + e.message); }
+    try { const _dbg = renderer.getContext().getExtension('WEBGL_debug_renderer_info'); const _glName = _dbg ? String(renderer.getContext().getParameter(_dbg.UNMASKED_RENDERER_WEBGL) || '') : ''; window.__bootGLRenderer = _glName; window.__bootSoftwareGL = /swiftshader|basic render|llvmpipe|software/i.test(_glName); } catch (e) { window.__bootSoftwareGL = false; } // Windows没装显卡驱动=Basic Render Driver软件渲染, 编译极慢
     renderer.setPixelRatio(C.quality.pixelRatio); const _vs1 = Game.viewSize(); renderer.setSize(_vs1.w, _vs1.h); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.shadowMap.autoUpdate = false;
     if (C.quality.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; } // PCF省GPU,暗场景与Soft差别极小
-    if (window.BootUI) BootUI.step('正在构建教学楼场景…', 45);
+    if (window.BootUI) await BootUI.yield('正在构建教学楼场景…', 25, (renderer.capabilities.isWebGL2 ? 'WebGL2 正常' : 'WebGL1 模式：后期深度效果自动关闭') + ' · 保安模型后台加载，不阻塞进游戏');
     const world = Game.Scene.build(); const input = Game.Input; input.init();
     try {
       const _savedQ = (() => { try { return localStorage.getItem('campus_quality'); } catch (e) { return null; } })();
-      if (_savedQ === 'low' || (navigator.hardwareConcurrency || 8) <= 4) throw new Error('skip-pmrem');
+      if (_savedQ === 'low' || (navigator.hardwareConcurrency || 8) <= 4 || performance.now() - _bootT0 > 6000) throw new Error('skip-pmrem'); // 启动已慢就跳过环境反射生成, 保进游戏
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
       envScene.background = new THREE.Color(0x0a0e14);
@@ -5947,7 +6060,7 @@ Game.Story = {
       world.scene.environment = world.envTex;
       pmrem.dispose(); envScene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     } catch (e) { world.envTex = null; }
-    if (window.BootUI) BootUI.step('正在准备玩家与保安', 70);
+    if (window.BootUI) await BootUI.yield('正在准备玩家与保安', 55, '合并静态几何、准备碰撞');
     const player = Game.Player.create({ scene: world.scene, collidersByFloor: world.collidersByFloor, collidersAlways: world.collidersAlways, collidersBasement: world.basement.colliders, stairs: world.stairs, floorHeight: C.building.floorHeight, floors: C.building.floors });
     // ===== v2.3 静态几何合并: 5480个mesh是卡顿主因(draw call+剔除), 按材质+空间分块合并保视锥剔除 =====
     const _animRoots = [world.guard.mesh, player.yawObj, world.hatchDoor, world.principalDoor.group, world.hatchChain, world.basement && world.basement.folder];
@@ -6417,7 +6530,7 @@ Game.Story = {
       }, { skipText: '点 击 跳 过 序 章', prologue: true });
       // 安卓：全屏+锁定横屏（需用户手势触发，失败不影响游戏）
       try { const el=document.documentElement; if (el.requestFullscreen) { const p=el.requestFullscreen(); if (p&&p.then) p.then(()=>{ if (screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }).catch(()=>{}); } } catch(e){}
-      if (!input.isTouch && canvas.requestPointerLock) canvas.requestPointerLock(); });
+      if (!input.isTouch && canvas.requestPointerLock) { try { const _pl = canvas.requestPointerLock(); if (_pl && _pl.catch) _pl.catch(() => {}); } catch (e) {} } });
     const existingSave = loadSave();
     if (existingSave) document.getElementById('btn-continue').style.display = 'block';
     document.getElementById('btn-continue').addEventListener('click', () => {
@@ -6443,7 +6556,7 @@ Game.Story = {
       started = true; armFirstFrameWatchdog(); updateObjective();
       showHint('已恢复进度，继续调查……小心保安', 3.5);
       try { const el = document.documentElement; if (el.requestFullscreen) { const p = el.requestFullscreen(); if (p && p.then) p.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {}); } } catch (e) {}
-      if (!input.isTouch && canvas.requestPointerLock) canvas.requestPointerLock();
+      if (!input.isTouch && canvas.requestPointerLock) { try { const _pl = canvas.requestPointerLock(); if (_pl && _pl.catch) _pl.catch(() => {}); } catch (e) {} }
     });
     document.getElementById('btn-menu-settings').addEventListener('click', () => { Game.Audio.unlock(); document.getElementById('settings-panel').classList.add('open'); });
     document.getElementById('btn-menu-help').addEventListener('click', () => { Game.Audio.unlock(); document.getElementById('help-panel').classList.add('open'); });
@@ -6492,9 +6605,10 @@ Game.Story = {
     const pauseOverlay = document.getElementById('pause-overlay');
     function setPaused(v) { paused = v; pauseOverlay.classList.toggle('open', v); }
     document.getElementById('btn-pause').addEventListener('click', () => setPaused(true));
-    document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
+    document.getElementById('btn-resume').addEventListener('click', () => { setPaused(false); if (!input.isTouch && started && canvas.requestPointerLock) { try { const _pl = canvas.requestPointerLock(); if (_pl && _pl.catch) _pl.catch(() => {}); } catch (e) {} } });
     document.getElementById('btn-restart').addEventListener('pointerdown', e => { e.preventDefault(); try { if (/^https?:$/.test(location.protocol)) location.replace(location.pathname + '?r=' + Date.now()); else location.reload(); } catch (err) { location.reload(); } });
-    window.addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') setPaused(!paused); });
+    window.addEventListener('keydown', e => { if (e.code === 'KeyP' && started) setPaused(!paused); }); // Esc在指针锁定时由浏览器退出锁定, 下面监听统一暂停
+    let _wasPointerLocked = false; document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { _wasPointerLocked = true; return; } if (_wasPointerLocked) { _wasPointerLocked = false; if (!input.isTouch && started && !caught && !won && !storyMode) setPaused(true); } }); // 锁定失败不暂停, 只有锁过再退出(Esc)才暂停
     const fpsEl = document.getElementById('fps'); let fpsFrames = 0, fpsTime = 0;
     const IS_IOS = /iPhone|iPad/.test(navigator.userAgent || '');
     const QUALITY = {
@@ -6515,6 +6629,7 @@ Game.Story = {
       } catch (e) {}
     }
     function detectQuality() {
+      if (window.__bootSoftwareGL) return 'low';
       try { const saved = localStorage.getItem('campus_quality'); if (saved && QUALITY[saved]) return saved; } catch (e) {}
       const ua = navigator.userAgent || '';
       const cores = navigator.hardwareConcurrency || 8;
@@ -6524,7 +6639,7 @@ Game.Story = {
       return 'mid';
     }
     let currentQuality = detectQuality(); let fpsCap = 60; try { const _sf = parseInt(localStorage.getItem('campus_fps_cap'), 10); if ([30, 60, 120].indexOf(_sf) >= 0) fpsCap = _sf; } catch (e) {}
-    function applyQuality(q, persist) {
+    function applyQuality(q, persist, skipCompile) {
       currentQuality = q;
       const cfg = QUALITY[q];
       renderer.setPixelRatio(cfg.pixelRatio);
@@ -6536,31 +6651,52 @@ Game.Story = {
       // 阴影分档: 低全关 / 中只手电 / 高月光+手电。切换时预编译,避免进游戏现编译卡顿
       if (world.moon) { world.moon.castShadow = (q === 'high'); const ms = IS_IOS ? 1024 : 2048; if (world.moon.shadow.mapSize.x !== ms) { world.moon.shadow.mapSize.set(ms, ms); if (world.moon.shadow.map) { world.moon.shadow.map.dispose(); world.moon.shadow.map = null; } } }
       if (player.spot) { player.spot.castShadow = (q !== 'low'); if (cfg.shadowSize && player.spot.shadow.mapSize.x !== cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
-      if (!started) { try { renderer.compile(world.scene, player.camera); } catch (e) {} }
+      if (!started && !skipCompile) { try { renderer.compile(world.scene, player.camera); } catch (e) {} } // 首次启动的编译交给可跳过的预热阶段, 不在这里同步卡死
       document.querySelectorAll('.quality-btn').forEach(b => { b.style.borderColor = b.dataset.q === q ? '#7ee2a0' : '#3a434c'; b.style.color = b.dataset.q === q ? '#7ee2a0' : '#e6ebf0'; });
       const hint = document.getElementById('quality-hint'); if (hint) hint.textContent = cfg.label;
       if (persist !== false) { try { localStorage.setItem('campus_quality', q); } catch (e) {} }
     }
     document.querySelectorAll('.quality-btn').forEach(b => b.addEventListener('click', () => applyQuality(b.dataset.q)));
-    applyQuality(currentQuality);
-    // 预热: 编译shader+上传贴图+各区域视角各渲染一帧(楼梯/校园/地下室),进入新区域零卡顿
-    try {
-      renderer.compile(world.scene, player.camera);
-      if (renderer.initTexture) { const _seen = new Set(); world.scene.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material)) { const m = o.material; ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(k => { const t = m[k]; if (t && !_seen.has(t.uuid)) { _seen.add(t.uuid); try { renderer.initTexture(t); } catch (e) {} } }); } }); }
+    if (window.BootUI) await BootUI.yield('正在应用画质设置', 75, '当前档位：' + currentQuality);
+    applyQuality(currentQuality, true, true);
+    // 预热(v2.3.3 改异步分片): 编译shader+上传贴图+各区域视角各渲染一帧。
+    // 旧版全同步一口气跑完, 桌面核显/慢显卡上长时间假死触发看门狗。
+    // 现在每步让出主线程画进度, 总时限7秒, 可点按钮跳过, 超时自动跳过进游戏。
+    {
+      let warmSkip = !!window.__bootSoftwareGL; // 软件渲染跳过全部预热编译
+      const warmDeadline = Date.now() + 7000;
+      const warmAlive = () => !warmSkip && Date.now() < warmDeadline;
+      if (window.BootUI) { await BootUI.yield('正在预热画面', 82, window.__bootSoftwareGL ? '检测到软件渲染（显卡驱动可能未装），已自动低画质并跳过预热' : '编译着色器、上传贴图；慢的话可跳过，不影响玩'); BootUI.showSkip(() => { warmSkip = true; }); }
       const _svPos = player.pos.clone(), _svYaw = player.yawObj.rotation.y, _svPr = renderer.getPixelRatio();
-      const _warmViews = [
-        [-2.6, 1.62, -14, -Math.PI / 2], [0, 1.62, -2, 0], [0, 3.32, -31, Math.PI],
-        [-6.4, 3.32, 6, 0], [0, 1.62, 18, 0], [0, -1.78, 18, Math.PI], [-5, 8.42, -6, Math.PI / 2]
-      ];
-      renderer.setPixelRatio(0.5); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
-      if (player.spot) player.spot.intensity = 1.6; // 连手电阴影program一起预热
-      renderer.shadowMap.needsUpdate = true;
-      for (const v of _warmViews) { player.pos.set(v[0], v[1], v[2]); player.yawObj.rotation.y = v[3]; refreshPointLights(); renderFrame(0); }
-      if (player.spot && !player.flashlightOn) player.spot.intensity = 0;
-      player.pos.copy(_svPos); player.yawObj.rotation.y = _svYaw;
-      renderer.setPixelRatio(_svPr); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
-      PostFX.resize(); refreshPointLights(); renderFrame(0); renderedFrames++;
-    } catch (e) {}
+      try {
+        if (warmAlive() && performance.now() - _bootT0 < 15000) { const _ct = performance.now(); renderer.compile(world.scene, player.camera); if (performance.now() - _ct > 4000) warmSkip = true; }
+        if (warmAlive() && renderer.initTexture) {
+          const _texs = [], _seen = new Set();
+          world.scene.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material)) { const m = o.material; ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(k => { const t = m[k]; if (t && !_seen.has(t.uuid)) { _seen.add(t.uuid); _texs.push(t); } }); } });
+          for (let i = 0; i < _texs.length && warmAlive(); i++) { try { renderer.initTexture(_texs[i]); } catch (e) {} if (i % 12 === 11 && window.BootUI) await BootUI.yield('正在预热画面', 84, '上传贴图 ' + (i + 1) + '/' + _texs.length); }
+        }
+        const _warmViews = [
+          [-2.6, 1.62, -14, -Math.PI / 2], [0, 1.62, -2, 0], [0, 3.32, -31, Math.PI],
+          [-6.4, 3.32, 6, 0], [0, 1.62, 18, 0], [0, -1.78, 18, Math.PI], [-5, 8.42, -6, Math.PI / 2]
+        ];
+        const _views = currentQuality === 'low' ? _warmViews.slice(0, 3) : _warmViews;
+        renderer.setPixelRatio(0.5); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
+        if (player.spot) player.spot.intensity = 1.6; // 连手电阴影program一起预热
+        renderer.shadowMap.needsUpdate = true;
+        for (let i = 0; i < _views.length && warmAlive(); i++) {
+          const v = _views[i];
+          player.pos.set(v[0], v[1], v[2]); player.yawObj.rotation.y = v[3]; refreshPointLights(); renderFrame(0);
+          if (window.BootUI) await BootUI.yield('正在预热画面', 86 + Math.round(i / _views.length * 8), '预渲染区域 ' + (i + 1) + '/' + _views.length);
+        }
+      } catch (e) { /* 预热失败不阻塞进游戏 */ }
+      finally {
+        if (player.spot && !player.flashlightOn) player.spot.intensity = 0;
+        player.pos.copy(_svPos); player.yawObj.rotation.y = _svYaw;
+        renderer.setPixelRatio(_svPr); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
+        if (window.BootUI) BootUI.hideSkip();
+        try { PostFX.resize(); refreshPointLights(); } catch (e) {}
+      }
+    }
 
     // ===== 保安怪 AI（Granny 式巡逻/追击）=====
     const FH = C.building.floorHeight;
@@ -6571,7 +6707,7 @@ Game.Story = {
     const G = { x: 0, y: 0, z: 6, wp: 1, dir: 1, state: 'patrol', loseT: 0, walkT: 0, stepT: 0, heartT: 0, chaseHinted: false,
       lastX: 0, lastY: 0, lastZ: 6, searchT: 0, searchPt: null, inv: null, invWait: 0, queue: [], hunt: null, stareT: 0, stareCd: 9 + Math.random() * 8,
       route: [], routeTx: 0, routeTy: 0, routeTz: 0, voiceCd: {}, lastVoiceAt: -99, whisperT: 14 + Math.random() * 14, chaseVoiceT: 0, twitchT: 3 + Math.random() * 5, twitchOn: 0, stuckT: 0, prevX: 0, prevZ: 6, blindedUntil: -1 };
-    window.__game = { player: player, guard: guard, G: G, world: world, renderer: renderer, mergeStats: mergeStats, applyQuality: applyQuality, refreshPointLights: refreshPointLights, prog: prog, runStats: runStats, startEnding: startEnding, evidenceInView: evidenceInView }; // 自测钩子(无副作用)
+    window.__game = { player: player, guard: guard, G: G, world: world, renderer: renderer, mergeStats: mergeStats, applyQuality: applyQuality, refreshPointLights: refreshPointLights, prog: prog, runStats: runStats, startEnding: startEnding, evidenceInView: evidenceInView, input: input, getInventory: () => inventory, isStarted: () => started, flashCdUntil: () => flashCdUntil, gameTime: () => gameTime }; // 自测钩子(无副作用)
     // ===== 保安语录（字幕条 + 低沉合成音，带冷却防刷屏）=====
     const guardVoiceEl = document.getElementById('guard-voice');
     let guardVoiceHideAt = 0;
@@ -7963,7 +8099,7 @@ Game.Story = {
         } else shadow.style.opacity = '0';
       }
       lightPoolT -= dt; if (lightPoolT <= 0) { lightPoolT = 0.4; refreshPointLights(); } // 最近点光源池,数量恒定不重编译
-      if (guard.modelReady && !guard._warmed) { guard._warmed = true; try { renderer.compile(world.scene, player.camera); } catch (e) {} } // 保安模型shader预编译
+      if (guard.modelReady && !guard._warmed) { guard._warmed = true; } // v2.3.3: 不再全场景compile(桌面上会卡数秒), 模型材质首帧自行编译
       player.speedMul = gameTime < buffs.adrenalineUntil ? 1.3 : 1;
       player.staminaRegenMul = gameTime < buffs.glucoseUntil ? 2.2 : 1;
       renderFrame(player.sprinting ? 0.85 : (gameTime < buffs.adrenalineUntil ? 0.45 : 0)); renderedFrames++;
@@ -7975,15 +8111,15 @@ Game.Story = {
         try { renderer.render(world.scene, player.camera); } catch (e2) {}
       }
     }
+    if (window.BootUI) await BootUI.yield('正在渲染第一帧', 96, '马上进主菜单');
     animate();
-    if (window.BootUI) BootUI.step('正在渲染第一帧', 92);
     onResize(); // 强制尺寸+渲染首帧，成功后才允许点开始
     if (window.BootUI) BootUI.ready();
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel')) return; e.preventDefault(); }, { passive: false });
   }
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
-  function bootInit() { requestAnimationFrame(() => setTimeout(() => { try { init(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
+  function bootInit() { if (window.BootUI) BootUI.step('游戏文件已下载，正在启动', 8); requestAnimationFrame(() => setTimeout(() => { try { init(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
 })();
 </script>
 </body>
