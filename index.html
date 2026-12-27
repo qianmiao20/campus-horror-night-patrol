@@ -227,6 +227,22 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
 #objective { position:absolute; left:50%; top:calc(8px + env(safe-area-inset-top)); transform:translateX(-50%); color:rgba(244,233,220,0.92); font-size:12px; font-weight:500; letter-spacing:1px;
   background:rgba(8,8,10,0.32); padding:4px 12px; border-radius:999px; z-index:30; pointer-events:none; white-space:nowrap;
   text-shadow:0 1px 6px rgba(0,0,0,0.9); max-width:64%; overflow:hidden; text-overflow:ellipsis; }
+#escape-guide { position:absolute; left:50%; top:calc(42px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:31;
+  display:none; align-items:center; gap:7px; color:#ffe9b8; font-size:14px; font-weight:700; letter-spacing:1px;
+  background:rgba(40,26,6,0.55); border:1px solid rgba(255,205,110,0.55); padding:5px 14px 5px 10px; border-radius:999px;
+  pointer-events:none; text-shadow:0 1px 6px rgba(0,0,0,0.9); animation:escapePulse 1s ease-in-out infinite alternate; }
+#escape-guide.on { display:flex; }
+#escape-arrow { display:inline-block; font-size:19px; line-height:1; color:#ffd76a; transition:transform 0.12s linear; }
+@keyframes escapePulse { from{box-shadow:0 0 0 rgba(255,200,90,0)} to{box-shadow:0 0 16px rgba(255,200,90,0.55)} }
+#cutscene-overlay { position:absolute; inset:0; z-index:96; display:none; cursor:pointer; }
+#cutscene-overlay.open { display:block; }
+#cutscene-fade { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; }
+#cutscene-caption { position:absolute; left:50%; bottom:calc(9% + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  color:#f4ead8; font-size:clamp(16px,3.4vw,24px); font-weight:600; letter-spacing:2px; text-align:center; white-space:nowrap;
+  text-shadow:0 2px 12px rgba(0,0,0,0.95); opacity:0; transition:opacity 0.35s; pointer-events:none; }
+#cutscene-skip { position:absolute; right:calc(16px + env(safe-area-inset-right)); bottom:calc(14px + env(safe-area-inset-bottom));
+  color:rgba(230,225,215,0.55); font-size:12px; letter-spacing:2px; pointer-events:none; }
+body.ending-mode #escape-guide { display:none !important; }
 #status-hud { position:absolute; left:calc(10px + env(safe-area-inset-left)); top:calc(68px + env(safe-area-inset-top)); opacity:0.9; display:flex; align-items:center; gap:8px; color:#f0e4cc; font-size:12px; letter-spacing:1px;
   background:linear-gradient(145deg, rgba(255,255,255,0.12), rgba(14,12,16,0.48)); backdrop-filter:blur(10px) saturate(1.3); -webkit-backdrop-filter:blur(10px) saturate(1.3);
   border:1px solid rgba(255,220,170,0.18); padding:4px 9px; border-radius:999px; z-index:30; pointer-events:none;
@@ -338,14 +354,14 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
         <button class="menu-btn" id="btn-menu-help">操作与生存指南</button>
       </nav>
     </div>
-    <div id="version-badge">v2.3.1 · 通关仪式版</div>
+    <div id="version-badge">v2.3.2 · 结局过场版</div>
     <div id="menu-foot">建议横屏 · 佩戴耳机</div>
     <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
   <div id="help-panel"><div class="help-box">
     <h2>操作与生存指南</h2>
     <h3>你要做的事</h3>
-    <p>你是记者，夜里潜入教学楼查学生失踪案。按左上角目标走：找钥匙、进校长室、下地下室拿档案，再活着逃出去。沿途用<b>相机</b>拍下 5 处证据，集齐才是真结局。</p>
+    <p>你是记者，夜里潜入教学楼查学生失踪案。按左上角目标走：找钥匙、进校长室、下地下室拿档案，再跟着箭头跑到校园南门，同伴开车在门外接你。沿途用<b>相机</b>拍下 5 处证据，集齐才是真结局。</p>
     <h3>操作</h3>
     <p>左手摇杆移动，右手滑动看方向。按钮：<b>互动</b>（拾取/翻找/躲藏）、<b>手电</b>、<b>相机</b>拍照取证、<b>爆闪</b>致盲保安、奔跑、蹲下、跳跃。电脑：WASD 移动，E 互动，F 手电，Q 拍照，R 爆闪，Shift 奔跑，C 蹲下，1-6 用物品。</p>
     <h3>躲保安</h3>
@@ -357,6 +373,8 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   <div id="vignette"></div>
   <div id="film-grain"></div>
   <div id="objective">🎯 去一楼储物间找校长室钥匙 · 证据 0/5</div>
+  <div id="escape-guide"><span id="escape-arrow">⬆</span><span id="escape-dist">南门 30m</span></div>
+  <div id="cutscene-overlay"><div id="cutscene-fade"></div><div id="cutscene-caption"></div><div id="cutscene-skip">点击跳过过场</div></div>
   <div id="broadcast-bar"></div>
   <div id="hide-mask"><div id="hide-slit"></div><div id="hide-shadow"></div></div>
   <div id="camera-flash"></div>
@@ -5042,7 +5060,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     perimeterWall(-35, 34, -3.9, 34); perimeterWall(3.9, 34, 35, 34);
     perimeterWall(-35, -45, -35, 34); perimeterWall(35, -45, 35, 34);
     perimeterWall(-35, -45, 35, -45);
-    addBox(70, 2, 0.2, 0, 1, 34, brickMat, { collider: 'always' });
+    addBox(31.1, 2, 0.2, -19.45, 1, 34, brickMat, { collider: 'always' }); addBox(31.1, 2, 0.2, 19.45, 1, 34, brickMat, { collider: 'always' });
     addCollider(70, 0.2, 0, -45, 'always'); addCollider(0.2, 90, -35, -5, 'always'); addCollider(0.2, 90, 35, -5, 'always');
     // 长椅/垃圾桶/指示牌
     [[-5.5, 15.5], [5.8, 26.5], [-11, 20]].forEach(b => { addBox(1.9, 0.08, 0.55, b[0], 0.46, b[1], M.woodDesk, { collider: 'always' });
@@ -6253,7 +6271,7 @@ Game.Story = {
     function keyCount() { return (prog.principalKey ? 1 : 0) + (prog.basementKey ? 1 : 0); }
     function updateStatus() { document.getElementById('status-keys').textContent = keyCount(); document.getElementById('status-evidence').textContent = prog.evidence.size + '/5'; }
     function updateObjective() {
-      if (secretFound) setObjective('带着档案逃出学校（往南跑）· 证据 ' + prog.evidence.size + '/5');
+      if (secretFound) setObjective('跑到校园南门！跟着箭头走· 证据 ' + prog.evidence.size + '/5');
       else if (!prog.principalKey) setObjective('去一楼储物间找校长室钥匙（西侧走廊尽头）');
       else if (!prog.basementKey) setObjective('上三楼进校长室，拿地下室钥匙');
       else if (!prog.hatchUnlocked) setObjective('去教学楼南侧空地，打开地下室井盖');
@@ -7014,8 +7032,8 @@ Game.Story = {
         Game.Audio.click(); saveGame();
       } else if (target === 'exit') {
         player.teleport(4, 0, 17.8, Math.PI, false);
-        showHint(secretFound ? '带着证据，离开学校！别被保安抓住' : '回到地面了', 3, secretFound ? 3 : 2);
-        if (secretFound) setObjective('带着档案逃出学校（往南跑）· 证据 ' + prog.evidence.size + '/5');
+        showHint(secretFound ? '跟着箭头跑到校园南门！同伴在门外接你，别被保安抓住' : '回到地面了', 3, secretFound ? 3 : 2);
+        if (secretFound) setObjective('跑到校园南门！跟着箭头走· 证据 ' + prog.evidence.size + '/5');
         else updateObjective();
         Game.Audio.click(); saveGame();
       } else if (target === 'archive') {
@@ -7026,7 +7044,7 @@ Game.Story = {
           '「地下补习班」——学校把成绩最差的学生关在地下室，整夜刷题，对外只说转学。',
           '最后一张纸上只有一行字：「第 8 个，记者。今晚。」',
           '他早就知道你会来。跑！'
-        ], () => { updateObjective(); showHint('拿到证据了！从铁梯上去，往南逃出学校', 4, 3); saveGame(); }, { skipText: '点 击 继 续', advance: true });
+        ], () => { updateObjective(); showHint('拿到证据了！从铁梯上去，跟着箭头跑到校园南门！', 4, 3); saveGame(); }, { skipText: '点 击 继 续', advance: true });
       } else if (target === 'student') {
         const st = nearStudent(); if (st) talkStudent(st);
       } else if (target === 'search') {
@@ -7038,6 +7056,250 @@ Game.Story = {
       }
     }
 
+
+
+    // ===== v2.3.2 逃跑引导 + 南门结局过场(车来接/保安追/镜头上摇 -> 报纸仪式) =====
+    const SOUTH_GATE = { x: 0, z: 34 };
+    const escapeGuideEl = document.getElementById('escape-guide');
+    const escapeArrowEl = document.getElementById('escape-arrow');
+    const escapeDistEl = document.getElementById('escape-dist');
+    function textSpriteTexture(text, bg, fg) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+      const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 512, 160);
+      x.strokeStyle = fg; x.lineWidth = 6; x.strokeRect(10, 10, 492, 140);
+      x.fillStyle = fg; x.font = 'bold 92px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(text, 256, 86); return new THREE.CanvasTexture(c);
+    }
+    // 南门标识:「南门」牌 + 引导光柱/光圈(拿到档案后亮起)
+    const gateSign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.6),
+      new THREE.MeshBasicMaterial({ map: textSpriteTexture('南 门', '#14202e', '#ffd76a'), side: THREE.DoubleSide }));
+    gateSign.position.set(-3.4, 2.55, 33.45); gateSign.rotation.y = Math.PI; world.scene.add(gateSign);
+    const gateBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.38, 15, 18, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffc95e, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    gateBeam.position.set(SOUTH_GATE.x, 7.5, SOUTH_GATE.z); gateBeam.visible = false; world.scene.add(gateBeam);
+    const gateRing = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.07, 8, 36),
+      new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    gateRing.rotation.x = Math.PI / 2; gateRing.position.set(SOUTH_GATE.x, 0.12, 32.6); gateRing.visible = false; world.scene.add(gateRing);
+    // 门外马路
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(110, 7.5), new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.95 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(0, 0.02, 39.6); world.scene.add(road);
+    for (let i = -8; i <= 8; i++) {
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.02, 0.16), new THREE.MeshBasicMaterial({ color: 0x8f8a70 }));
+      dash.position.set(i * 5, 0.045, 39.6); world.scene.add(dash);
+    }
+    // 接应车(低模几何拼:车身/车窗/轮子/车灯光束/尾灯),车头朝 +X
+    const car = new THREE.Group();
+    {
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x274b63, roughness: 0.35, metalness: 0.55 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x0d1620, roughness: 0.12, metalness: 0.7 });
+      const tyreMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.95 });
+      const hubMat = new THREE.MeshStandardMaterial({ color: 0x9aa2ac, roughness: 0.4, metalness: 0.7 });
+      const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; car.add(m); return m; };
+      add(new THREE.BoxGeometry(4.3, 0.58, 1.82), bodyMat, 0, 0.58, 0);                 // 车身
+      add(new THREE.BoxGeometry(4.42, 0.2, 1.88), bodyMat, 0, 0.32, 0);                 // 底盘裙边
+      add(new THREE.BoxGeometry(2.25, 0.58, 1.66), glassMat, -0.25, 1.12, 0);           // 车窗舱
+      add(new THREE.BoxGeometry(2.35, 0.09, 1.74), bodyMat, -0.25, 1.45, 0);            // 车顶
+      add(new THREE.BoxGeometry(0.7, 0.16, 1.7), bodyMat, 1.95, 0.82, 0);               // 引擎盖前沿
+      car.userData.wheels = [];
+      [[1.45, 0.92], [1.45, -0.92], [-1.45, 0.92], [-1.45, -0.92]].forEach(w => {
+        const wheel = new THREE.Group(); wheel.position.set(w[0], 0.36, w[1]);
+        const tyre = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 18), tyreMat);
+        tyre.rotation.x = Math.PI / 2; wheel.add(tyre);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.26, 12), hubMat);
+        hub.rotation.x = Math.PI / 2; wheel.add(hub);
+        car.add(wheel); car.userData.wheels.push(wheel);
+      });
+      const headMat = new THREE.MeshBasicMaterial({ color: 0xfff2c4 });
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2a22 });
+      [-0.62, 0.62].forEach(z => {
+        add(new THREE.SphereGeometry(0.13, 12, 10), headMat, 2.18, 0.66, z);
+        add(new THREE.BoxGeometry(0.06, 0.14, 0.42), tailMat, -2.18, 0.72, z);
+        const beam = new THREE.Mesh(new THREE.ConeGeometry(1.15, 7.5, 16, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+        beam.rotation.z = Math.PI / 2; beam.position.set(5.8, 0.62, z); car.add(beam);
+      });
+      // 打开的副驾车门(朝校门一侧 -Z)
+      const door = add(new THREE.BoxGeometry(1.05, 0.85, 0.06), bodyMat, 0.55, 0.78, -0.95);
+      door.geometry.translate(0.52, 0, 0); door.position.x = 0.05; car.userData.door = door;
+    }
+    car.position.set(-32, 0, 38.7); car.visible = false; world.scene.add(car);
+    // 记者同伴(简单人形+记者证,招手)
+    const companion = new THREE.Group();
+    let companionArmR = null;
+    {
+      const jacket = new THREE.MeshStandardMaterial({ color: 0x2e6b5e, roughness: 0.9 });
+      const pants = new THREE.MeshStandardMaterial({ color: 0x23262e, roughness: 0.95 });
+      const skin = new THREE.MeshStandardMaterial({ color: 0xd9b48f, roughness: 0.85 });
+      const add = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
+      add(companion, new THREE.BoxGeometry(0.17, 0.82, 0.2), pants, -0.13, 0.41, 0);
+      add(companion, new THREE.BoxGeometry(0.17, 0.82, 0.2), pants, 0.13, 0.41, 0);
+      add(companion, new THREE.BoxGeometry(0.46, 0.68, 0.27), jacket, 0, 1.16, 0);      // 躯干
+      add(companion, new THREE.SphereGeometry(0.17, 16, 12), skin, 0, 1.72, 0);         // 头
+      const hair = add(companion, new THREE.SphereGeometry(0.18, 16, 10), new THREE.MeshStandardMaterial({ color: 0x1c1611, roughness: 1 }), 0, 1.78, -0.02);
+      hair.scale.set(1, 0.72, 1);
+      const armL = new THREE.Group(); armL.position.set(-0.3, 1.42, 0); companion.add(armL);
+      add(armL, new THREE.BoxGeometry(0.13, 0.62, 0.15), jacket, 0, -0.28, 0);
+      companionArmR = new THREE.Group(); companionArmR.position.set(0.3, 1.42, 0); companion.add(companionArmR);
+      add(companionArmR, new THREE.BoxGeometry(0.13, 0.62, 0.15), jacket, 0, -0.28, 0);
+      add(companionArmR, new THREE.SphereGeometry(0.075, 10, 8), skin, 0, -0.62, 0);
+      const card = add(companion, new THREE.BoxGeometry(0.17, 0.23, 0.015), new THREE.MeshBasicMaterial({ color: 0xf2ead6 }), 0.1, 1.12, 0.155);
+      add(companion, new THREE.BoxGeometry(0.17, 0.05, 0.017), new THREE.MeshBasicMaterial({ color: 0xb03a2e }), 0.1, 1.2, 0.156); // 记者证红头
+      add(companion, new THREE.BoxGeometry(0.03, 0.3, 0.01), new THREE.MeshBasicMaterial({ color: 0xb03a2e }), 0.1, 1.36, 0.145);  // 挂绳
+    }
+    companion.visible = false; world.scene.add(companion);
+
+    const cutscene = { active: false, t: 0, isTrue: false, phase: '', said: {}, startPos: null, bg0: null, fog0: null };
+    const cutOverlay = document.getElementById('cutscene-overlay');
+    const cutCaption = document.getElementById('cutscene-caption');
+    const cutFade = document.getElementById('cutscene-fade');
+    function cutSay(key, text) {
+      if (cutscene.said[key]) return; cutscene.said[key] = true;
+      cutCaption.textContent = text; cutCaption.style.opacity = '1';
+      setTimeout(() => { if (cutscene.active) cutCaption.style.opacity = '0'; }, 2600);
+    }
+    function updateEscapeGuide() {
+      const show = secretFound && !won && !cutscene.active && started && !caught;
+      escapeGuideEl.classList.toggle('on', !!show);
+      gateBeam.visible = !!(show && !player.inBasement);
+      gateRing.visible = gateBeam.visible;
+      if (!show) return;
+      const target = player.inBasement ? world.basement.exit : SOUTH_GATE;
+      const dx = target.x - player.pos.x, dz = target.z - player.pos.z;
+      const dist = Math.hypot(dx, dz);
+      let diff = Math.atan2(-dx, -dz) - player.yawObj.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
+      escapeArrowEl.style.transform = 'rotate(' + (-diff * 180 / Math.PI).toFixed(0) + 'deg)';
+      escapeDistEl.textContent = player.inBasement ? '先从铁梯上地面 · ' + Math.round(dist) + 'm' : '南门 ' + Math.round(dist) + 'm';
+      const pulse = 0.07 + Math.sin(performance.now() * 0.004) * 0.03;
+      gateBeam.material.opacity = pulse; gateRing.material.opacity = 0.55 + Math.sin(performance.now() * 0.004) * 0.25;
+      gateRing.scale.setScalar(1 + Math.sin(performance.now() * 0.004) * 0.08);
+    }
+    const _cutV = new THREE.Vector3();
+    function cutCamera(px, py, pz, lx, ly, lz) {
+      player.yawObj.position.set(px, py, pz);
+      const dx = lx - px, dy = ly - py, dz = lz - pz;
+      player.yawObj.rotation.y = Math.atan2(-dx, -dz);
+      player.camera.position.set(0, 0, 0); player.camera.rotation.z = 0;
+      player.camera.rotation.x = Math.atan2(dy, Math.hypot(dx, dz));
+    }
+    function cutGuardMove(x, z, speed, dt, t) {
+      const dx = x - G.x, dz = z - G.z, dist = Math.hypot(dx, dz);
+      if (dist > 0.05 && speed > 0) {
+        const step = Math.min(dist, speed * dt);
+        G.x += dx / dist * step; G.z += dz / dist * step;
+        guard.mesh.rotation.y = Math.atan2(dx, dz);
+      }
+      G.y = 0; guard.mesh.position.set(G.x, 0, G.z);
+      if (guard.updateModel) guard.updateModel(dt, speed, speed > 3);
+      const swing = Math.sin(t * (speed > 3 ? 11 : 7)) * (speed > 0.2 ? 0.75 : 0.05);
+      if (guard.armL) guard.armL.rotation.x = swing;
+      if (guard.armR) guard.armR.rotation.x = -swing;
+      if (guard.legL) guard.legL.rotation.x = -swing;
+      if (guard.legR) guard.legR.rotation.x = swing;
+    }
+    function startEscapeCutscene() {
+      if (cutscene.active || endingStarted) return;
+      cutscene.active = true; cutscene.t = 0; cutscene.said = {};
+      cutscene.isTrue = prog.evidence.size >= 5;
+      cutscene.startPos = { x: player.pos.x, z: player.pos.z };
+      cutscene.bg0 = world.scene.background.clone(); cutscene.fog0 = world.scene.fog.color.clone();
+      won = true; clearSave();
+      escapeGuideEl.classList.remove('on'); gateBeam.visible = false; gateRing.visible = false;
+      document.body.classList.add('ending-mode');
+      if (document.exitPointerLock) document.exitPointerLock();
+      cutOverlay.classList.add('open'); cutFade.style.opacity = '0'; cutCaption.style.opacity = '0';
+      car.visible = true; car.position.set(-32, 0, 38.7); car.rotation.y = 0;
+      car.userData.door.rotation.y = 0;
+      companion.visible = false;
+      // 保安从教学楼南侧追出来
+      G.x = 0; G.z = 15; G.state = 'chase'; guard.mesh.position.set(0, 0, 15); guard.mesh.visible = true;
+      if (guard.spot) guard.spot.intensity = 2.4;
+      Game.Audio.windGust(); Game.Audio.heartbeat(0.85);
+    }
+    function finishEscapeCutscene() {
+      if (!cutscene.active) return;
+      cutscene.active = false; cutOverlay.classList.remove('open');
+      cutCaption.style.opacity = '0'; cutFade.style.opacity = '0';
+      startEnding(cutscene.isTrue); // 接现有天亮/报纸头版/印章/结算仪式
+    }
+    cutOverlay.addEventListener('pointerdown', e => { e.preventDefault(); finishEscapeCutscene(); });
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const easeOut = v => 1 - Math.pow(1 - clamp01(v), 3);
+    const easeIn = v => { v = clamp01(v); return v * v * (0.6 + 0.4 * v); };
+    const lerp = (a, b, k) => a + (b - a) * k;
+    function updateEscapeCutscene(dt) {
+      cutscene.t += dt;
+      const t = cutscene.t, isTrue = cutscene.isTrue;
+      world.update(t);
+      // 保安:先逼近南门,车开动后全速追车,逐渐被甩开
+      if (t < 6.4) cutGuardMove(0, 30.5, 2.5, dt, t);
+      else if (t < 9.6) cutGuardMove(0, 37.6, 4.6, dt, t);
+      else if (t < 12.4) cutGuardMove(car.position.x - 6.5, 38.0, 5.2, dt, t);
+      else cutGuardMove(G.x, G.z, 0, dt, t);
+      if (t > 6.4) cutSay('guard', '保安：「站住——！照片交出来！」');
+      // 车:驶来停下 -> 等人上车 -> 加速开走
+      let carX;
+      if (t < 3.2) carX = lerp(-32, 3.2, easeOut(t / 3.2));
+      else if (t < 8.2) carX = 3.2;
+      else carX = 3.2 + 42 * easeIn((t - 8.2) / 4.6);
+      const prevCarX = car.position.x;
+      car.position.x = carX;
+      car.position.y = (t >= 8.2 && t < 12.8) ? Math.abs(Math.sin(t * 17)) * 0.018 : 0;
+      const carSpeed = dt > 0 ? (carX - prevCarX) / dt : 0;
+      car.userData.wheels.forEach(w => { w.rotation.z -= carSpeed * dt / 0.36; });
+      // 同伴:停车后下车招手,上车时坐回驾驶位
+      if (t >= 2.7 && t < 7.4) {
+        companion.visible = true;
+        companion.position.set(carX + 0.9, 0, 37.15); companion.rotation.y = Math.PI;
+        if (companionArmR) companionArmR.rotation.z = -2.5 + Math.sin(t * 7) * 0.55; // 招手
+        car.userData.door.rotation.y = -0.95;
+        cutSay('come', isTrue ? '同伴：「上车！快——！」' : '同伴：「上车！证据够吗？」');
+        if (!isTrue && t > 4.6) cutSay('shake', '记者摇了摇头。');
+      } else if (t >= 7.4) {
+        companion.visible = true;
+        companion.position.set(carX + 0.35, 0.28, 39.15); companion.rotation.y = Math.PI / 2;
+        if (companionArmR) companionArmR.rotation.z = -0.5;
+        car.userData.door.rotation.y = 0;
+      }
+      if (t > 7.4) cutSay('go', isTrue ? '「档案拿到了，走！」' : '「先走，回去再想办法。」');
+      // 镜头
+      if (t < 3.2) { // 站在南门内看车灯扫过来
+        cutCamera(cutscene.startPos.x, 1.62, Math.min(cutscene.startPos.z, 32.4), carX, 0.9, 38.7);
+        cutscene.phase = 'car-arrive';
+      } else if (t < 7.0) { // 自动跑向车(过铁门瞬间短暂淡黑,不穿模)
+        const k = clamp01((t - 3.2) / 3.8), e = k * k * (3 - 2 * k);
+        const px = lerp(cutscene.startPos.x, carX + 0.9, e);
+        const pz = lerp(Math.min(cutscene.startPos.z, 32.4), 37.0, e);
+        const bob = Math.abs(Math.sin(t * 10.5)) * 0.07;
+        cutCamera(px, 1.58 + bob, pz, carX + 0.9, 1.35, 37.4);
+        cutFade.style.opacity = (k > 0.3 && k < 0.46) ? String(Math.sin((k - 0.3) / 0.16 * Math.PI) * 0.92) : '0';
+        if (Math.floor(t * 2.6) !== Math.floor((t - dt) * 2.6)) Game.Audio.footstep(true);
+        cutscene.phase = 'run-to-car';
+      } else if (t < 8.2) { // 上车坐进副驾
+        const k = easeOut((t - 7.0) / 1.2);
+        cutFade.style.opacity = '0';
+        cutCamera(lerp(carX + 0.9, carX + 0.35, k), lerp(1.58, 1.32, k), lerp(37.0, 38.15, k), carX + 12, 1.1, 38.7);
+        if (t > 7.55) cutSay('door', '砰。车门关上。');
+        if (!cutscene.said.doorSound && t > 7.55) { cutscene.said.doorSound = true; Game.Audio.click(); Game.Audio.doorCreak(); }
+        cutscene.phase = 'get-in';
+      } else if (t < 12.2) { // 车开跑,外景跟拍:保安在后面追,越追越远
+        const k = clamp01((t - 8.2) / 4.0);
+        cutCamera(carX - 9.5 - k * 3, 2.9 + k * 1.6, 34.6, (carX + G.x) / 2, 1.1, 38.4);
+        cutscene.phase = 'chase';
+      } else { // 镜头慢慢往上摇/拉远,俯瞰校园+天边微亮,淡出进评级
+        const k = easeOut((t - 12.2) / 2.8);
+        cutCamera(carX - 12.5 - k * 10, 4.5 + k * 15, 34.6 - k * 12, lerp(carX, 0, k * 0.75), 1.5 + k * 2, lerp(38, 16, k));
+        const dawn = new THREE.Color(isTrue ? 0x8d7a5c : 0x565b61);
+        world.scene.background.copy(cutscene.bg0).lerp(dawn, k * 0.75);
+        world.scene.fog.color.copy(cutscene.fog0).lerp(dawn, k * 0.6);
+        cutFade.style.opacity = String(clamp01((t - 14.1) / 0.9));
+        cutscene.phase = 'rise';
+      }
+      if (t >= 15.1) finishEscapeCutscene();
+    }
+    window.__game.startEscapeCutscene = startEscapeCutscene;
+    window.__game.cutscene = cutscene;
+    window.__game.setSecretFound = v => { secretFound = !!v; updateObjective(); };
 
     // ===== v2.3.1 通关仪式: 天亮 -> 字幕收尾 -> 报纸头版/压稿 -> 印章 -> 结算 =====
     let endingStarted = false;
@@ -7601,6 +7863,7 @@ Game.Story = {
         if (started && performance.memory && performance.memory.jsHeapSizeLimit > 0 && performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit > 0.85) autoDegrade('内存吃紧'); }
       frameNo++; renderer.shadowMap.needsUpdate = (currentQuality !== 'low' && frameNo % 2 === 0); // 阴影隔帧更新,低档无阴影
       if (!started || storyMode) return; // 开始页/字幕全屏遮挡: 不渲染, 防进游戏发热卡顿
+      if (cutscene.active) { try { updateEscapeCutscene(dt); } catch (e) { finishEscapeCutscene(); } renderFrame(0); renderedFrames++; return; }
       if (paused || caught || won) { if (!idleRendered) { renderFrame(0); idleRendered = true; } return; }
       idleRendered = false;
       try {
@@ -7676,9 +7939,9 @@ Game.Story = {
         else if (tg === 'student') showHint('✋ 按互动键：跟那个学生说话', 0.7, 1, true);
         else if (tg === 'hide') { const h = nearHideSpot(); if (h) showHint('✋ 按互动键：躲进' + h.label, 0.7, 1, true); }
         else clearPromptHint(); } // 离开互动范围:提示立刻清掉,不残留
-      if (secretFound && !won && !player.inBasement && player.pos.z > 24) {
-        won = true; clearSave();
-        startEnding(prog.evidence.size >= 5); // 通关仪式:天亮/字幕/报纸/印章/结算
+      updateEscapeGuide();
+      if (secretFound && !won && !cutscene.active && !player.inBasement && player.pos.z > 30.2 && Math.abs(player.pos.x) < 7.5) {
+        startEscapeCutscene(); // 到南门:同伴开车接应过场,之后接通关仪式
       }
       refreshDebug();
       if (hintT > 0) { hintT -= dt; if (hintT <= 0) { hintEl.style.opacity = '0'; hintPrio = -1; hintIsPrompt = false; } }
