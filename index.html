@@ -467,6 +467,16 @@ body.ending-mode #escape-guide { display:none !important; }
     #menu-photos{top:10%}
   }
   body.desktop #menu-fullscreen-tip{display:none}
+
+  /* v2.4.1 安卓联机面板滚动 + 保安听觉方位 */
+  #multi-panel{touch-action:pan-y;overflow:hidden}
+  .multi-box{max-height:calc(100% - 4px);overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+  .multi-box *{touch-action:pan-y}
+  .multi-box button{touch-action:pan-y}
+  #multi-join-code{touch-action:manipulation;-webkit-user-select:text;user-select:text;text-transform:none}
+  #guard-sense{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:33;display:none;align-items:center;gap:7px;color:rgba(236,229,216,.9);font-size:12px;letter-spacing:2px;pointer-events:none;text-shadow:0 1px 6px #000;opacity:0;transition:opacity .25s}
+  #guard-sense-arrow{display:inline-block;color:#c8a86a;font-size:15px;line-height:1;transition:transform .12s linear}
+  @media (max-height:520px){.multi-box{padding:10px 14px}.multi-box h2{font-size:16px;margin-bottom:2px}.multi-box p{font-size:12px;line-height:1.45;margin:3px 0}.multi-row{margin:6px 0}.multi-btn{min-height:40px;padding:7px 10px;font-size:14px}#multi-code{font-size:26px;padding:4px;margin:4px 0}#multi-join-code{min-height:42px;font-size:20px}#multi-status{min-height:18px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -531,7 +541,7 @@ body.ending-mode #escape-guide { display:none !important; }
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.4 · 联机版</div>
+    <div id="version-badge">v2.4.1 · 联机修复版</div>
     <div id="menu-foot">建议横屏 · 佩戴耳机</div>
     <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
@@ -545,7 +555,7 @@ body.ending-mode #escape-guide { display:none !important; }
     <p>他巡逻整栋楼，听得见奔跑，看得见手电光。被追时<b>躲进衣柜或厕所隔间</b>，躲好他就找不到你；或者回头一记<b>爆闪</b>晃瞎他 3 秒再跑——胶卷有限，冷却 30 秒，别乱用。</p>
     <h3>道具</h3>
     <p>翻抽屉柜子能找到纸条、电池和药。<b>肾上腺素</b>跑得快，<b>葡萄糖</b>回体力，点物品栏格子使用。教学楼有南北两座楼梯，跑不过就绕圈。</p>
-    <h3>双人联机</h3><p>主菜单点「双人联机」：房主选记者或保安并创建房间，把 6 位房间码发给朋友加入，房主点开始。保安真人追记者，记者照常找钥匙、拍证据、跑南门；爆闪能晃瞎保安 3 秒。</p><button id="btn-close-help" class="panel-back">返 回</button>
+    <h3>双人联机</h3><p>主菜单点「双人联机」：房主选记者或保安并创建房间，把 6 位数字房间码发给朋友加入，房主点开始。保安真人追记者，记者照常找钥匙、拍证据、跑南门；爆闪能晃瞎保安 3 秒。</p><button id="btn-close-help" class="panel-back">返 回</button>
   </div></div>
 
   <div id="multi-panel"><div class="multi-box"><button class="panel-x" id="btn-close-multi" aria-label="关闭联机">✕</button>
@@ -554,13 +564,13 @@ body.ending-mode #escape-guide { display:none !important; }
     <div class="multi-row"><button class="multi-btn multi-role sel" data-role="reporter">记者 — 查案，跑到南门</button><button class="multi-btn multi-role" data-role="guard">保安 — 抓住记者</button></div>
     <div class="multi-row"><button class="multi-btn primary" id="btn-multi-create">创建房间</button></div>
     <div id="multi-code"></div>
-    <div class="multi-row"><input id="multi-join-code" maxlength="6" placeholder="房间码" autocomplete="off"><button class="multi-btn" id="btn-multi-join">加入房间</button></div>
+    <div class="multi-row"><input id="multi-join-code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="6位数字" autocomplete="off" enterkeyhint="go"><button class="multi-btn" id="btn-multi-join">加入房间</button></div>
     <div id="multi-status">还没连接。创建或加入一个房间。</div>
     <div class="multi-row"><button class="multi-btn primary" id="btn-multi-start" disabled>开始联机</button></div>
     <p>保安速度比记者步行快、比奔跑慢；记者的爆闪能晃瞎保安 3 秒。抓到记者保安胜，记者跑到南门记者胜。</p>
     <button class="panel-back" id="btn-multi-back">返 回</button>
   </div></div>
-  <div id="multi-hud"></div><div id="multi-blind"></div>
+  <div id="multi-hud"></div><div id="guard-sense"><span id="guard-sense-arrow">▲</span><span id="guard-sense-text"></span></div><div id="multi-blind"></div>
   <div id="multi-result"><div class="multi-result-box"><h2 id="multi-result-title">联机结束</h2><p id="multi-result-text"></p><button class="multi-btn primary" id="btn-multi-menu">返回主菜单</button></div></div>
   <div id="vignette"></div>
   <div id="film-grain"></div>
@@ -4404,6 +4414,16 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     tap(t, 0.2 + power * 0.3, 200 + power * 220);
     tap(t + 0.16, (0.2 + power * 0.3) * 0.32, 170 + power * 160); // 走廊回声
     tap(t + 0.34, (0.2 + power * 0.3) * 0.13, 140 + power * 110); };
+  A.remoteFootstep = function (power, pan) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.12);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 180 + power * 260; bp.Q.value = 0.8;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500 + power * 1400;
+    const g = ctx.createGain(); const vol = Math.max(0.001, Math.min(0.55, power));
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+    src.connect(bp); bp.connect(lp); lp.connect(g);
+    if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = Math.max(-0.85, Math.min(0.85, pan || 0)); g.connect(pn); pn.connect(A.master); }
+    else g.connect(A.master);
+    src.start(t); src.stop(t + 0.18); };
   A.click = function () { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime; const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 820; const g = ctx.createGain(); g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); o.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.06); };
   A.heartbeat = function (power) { const ctx = ensure(); if (!ctx) return; const t = ctx.currentTime;
     [[0, 1], [0.17, 0.55]].forEach(([off, amp]) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(60, t + off); o.frequency.exponentialRampToValueAtTime(37, t + off + 0.15); const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t + off); g.gain.exponentialRampToValueAtTime((0.3 + power * 0.55) * amp, t + off + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.2); o.connect(g); g.connect(A.master); o.start(t + off); o.stop(t + off + 0.24); }); };
@@ -8180,7 +8200,7 @@ Game.Story = {
     }
     // ===== v2.4 双人联机: PeerJS/WebRTC P2P, 一人记者一人保安 =====
     const MP = { active:false, started:false, over:false, host:false, role:'reporter', peer:null, conn:null, code:'', connected:false,
-      remote:null, remoteCur:null, lastSend:0, lastRecv:0, blindUntil:0, evidence:0, resultSent:false, reconnects:0, connectTimer:0 };
+      remote:null, remoteCur:null, lastSend:0, lastRecv:0, blindUntil:0, evidence:0, resultSent:false, reconnects:0, connectTimer:0, attempt:0, retryTimer:0, statusTimer:0, mode:'', stepTimer:0, pingTimer:0 };
     window.__mpActive = false;
     const mpEl = id => document.getElementById(id);
     const mpStatus = t => { const e = mpEl('multi-status'); if (e) e.textContent = t; };
@@ -8191,9 +8211,9 @@ Game.Story = {
       e.textContent = '联机 · 你是' + (MP.role === 'guard' ? '保安' : '记者') + ' · 证据 ' + (MP.role === 'guard' ? MP.evidence : prog.evidence.size) + '/5' + (MP.connected ? '' : ' · ⚠ 已断线');
     }
     function mpSend(obj) { try { if (MP.conn && MP.conn.open) MP.conn.send(obj); } catch (e) {} }
-    function mpMakeCode() { const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)]; return c; }
+    function mpMakeCode() { return String(100000 + Math.floor(Math.random() * 900000)); } // 纯6位数字, 好念好输
     function mpPeerId(code) { return 'weikangao-' + code.toLowerCase(); }
-    function mpResetConn() { try { if (MP.conn) MP.conn.close(); } catch (e) {} try { if (MP.peer) MP.peer.destroy(); } catch (e) {} MP.conn = null; MP.peer = null; MP.connected = false; }
+    function mpResetConn() { clearTimeout(MP.connectTimer); clearTimeout(MP.retryTimer); clearInterval(MP.statusTimer); try { if (MP.conn) MP.conn.close(); } catch (e) {} try { if (MP.peer) MP.peer.destroy(); } catch (e) {} MP.conn = null; MP.peer = null; MP.connected = false; }
     function mpRoleUI() {
       document.querySelectorAll('.multi-role').forEach(b => { b.classList.toggle('sel', b.dataset.role === MP.role); b.disabled = !MP.host && MP.connected; });
       const st = mpEl('btn-multi-start'); if (st) st.disabled = !(MP.host && MP.connected && !MP.started);
@@ -8201,12 +8221,13 @@ Game.Story = {
     function mpBindConn(conn) {
       MP.conn = conn;
       conn.on('open', () => {
-        MP.connected = true; MP.lastRecv = performance.now(); clearTimeout(MP.connectTimer); mpEl('btn-multi-create').disabled = false; mpEl('btn-multi-join').disabled = false;
+        MP.connected = true; MP.lastRecv = performance.now(); clearTimeout(MP.connectTimer); clearTimeout(MP.retryTimer); clearInterval(MP.statusTimer); mpEl('btn-multi-create').disabled = false; mpEl('btn-multi-join').disabled = false;
         if (MP.host) { mpStatus('朋友已加入！你是' + (MP.role === 'guard' ? '保安' : '记者') + '，对方是' + (MP.role === 'guard' ? '记者' : '保安') + '。点「开始联机」。'); mpSend({ t:'hello', hostRole: MP.role }); }
         else mpStatus('已连接房主，等待房主开始…');
         mpRoleUI(); mpHud();
       });
       conn.on('data', mpOnData);
+      try { const pc = conn.peerConnection; if (pc) pc.oniceconnectionstatechange = () => { const st = pc.iceConnectionState; if (!MP.started && !MP.connected) mpStatus((MP.mode === 'join' ? '正在加入房间 ' + MP.code : '朋友正在连接') + '…网络通道：' + ({checking:'打通中',connected:'已打通',completed:'已打通',disconnected:'不稳定',failed:'失败，准备重试'}[st] || st)); if (st === 'failed' && !MP.started && MP.mode === 'join') mpScheduleRetry('网络通道没打通'); }; } catch (e) {}
       conn.on('close', () => mpOnDisconnect('对方已断开连接'));
       conn.on('error', e => mpOnDisconnect('连接出错：' + (e && e.type ? e.type : '网络异常')));
     }
@@ -8215,42 +8236,74 @@ Game.Story = {
       if (MP.started && !MP.over) { showHint('⚠ 联机断线：' + msg + '。画面先停在这里，返回主菜单重开一局。', 8, 3); mpStatus('已断线：' + msg); }
       else if (was || MP.peer) mpStatus(msg + '。可以重新创建/加入房间。');
     }
+    const MP_ICE = { iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.miwifi.com:3478' },
+      { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }
+    ], sdpSemantics: 'unified-plan', iceCandidatePoolSize: 4 };
+    function mpBusy(busy) { mpEl('btn-multi-create').disabled = busy; mpEl('btn-multi-join').disabled = busy; }
+    function mpWaitStatus(base, attempt) {
+      clearInterval(MP.statusTimer); const t0 = Date.now();
+      const tick = () => { if (!MP.connected) mpStatus(base + '（第 ' + (attempt + 1) + '/4 次，已等 ' + Math.floor((Date.now() - t0) / 1000) + ' 秒，别关页面）'); };
+      tick(); MP.statusTimer = setInterval(tick, 1000);
+    }
+    function mpScheduleRetry(reason) {
+      if (MP.connected || MP.started) return;
+      clearTimeout(MP.connectTimer); clearInterval(MP.statusTimer);
+      if (MP.attempt >= 3) { mpBusy(false); mpStatus(reason + '，自动重试 3 次还没连上。换个网络（关/开 Wi-Fi、用流量）或让朋友反过来创建房间，你来加入。单机不受影响。'); return; }
+      const next = MP.attempt + 1, delay = 1800 * next;
+      mpStatus(reason + '，' + (delay / 1000) + ' 秒后自动重试（第 ' + (next + 1) + '/4 次）…');
+      clearTimeout(MP.retryTimer);
+      MP.retryTimer = setTimeout(() => { if (MP.mode === 'create') mpCreate(next); else if (MP.mode === 'join') mpJoin(next); }, delay);
+    }
     function mpNewPeer(id) {
-      if (typeof Peer === 'undefined') { mpStatus('联机库没加载出来（离线包/网络问题），单机可以正常玩。联网后刷新再试。'); return null; }
-      const peer = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      if (typeof Peer === 'undefined') { mpStatus('联机库没加载出来（离线包/网络问题），单机可以正常玩。联网后刷新再试。'); mpBusy(false); return null; }
+      const peer = id ? new Peer(id, { debug: 0, secure: true, pingInterval: 3000, config: MP_ICE }) : new Peer({ debug: 0, secure: true, pingInterval: 3000, config: MP_ICE });
       MP.peer = peer;
       peer.on('error', e => {
         const ty = e && e.type;
-        if (ty === 'unavailable-id') mpStatus('房间码撞了，点「创建房间」再生成一个。');
-        else if (ty === 'peer-unavailable') mpStatus('找不到这个房间：检查房间码，或让朋友先创建房间。');
-        else if (ty === 'network' || ty === 'server-error' || ty === 'socket-error' || ty === 'socket-closed') mpStatus('连不上联机信令服务器（公共服务可能抽风），检查网络后重试。单机不受影响。');
-        else mpStatus('联机出错（' + (ty || '未知') + '），重试一次。');
-        if (!MP.started) { MP.connected = false; mpEl('btn-multi-create').disabled = false; mpEl('btn-multi-join').disabled = false; mpRoleUI(); }
+        if (MP.started || MP.connected) return;
+        if (ty === 'unavailable-id' && MP.mode === 'create') { mpStatus('房间码撞了，自动换一个…'); clearTimeout(MP.retryTimer); MP.retryTimer = setTimeout(() => mpCreate(MP.attempt), 600); }
+        else if (ty === 'peer-unavailable') mpScheduleRetry('还没找到房间 ' + MP.code + '（朋友可能还没建好，或房间码不对）');
+        else if (ty === 'network' || ty === 'server-error' || ty === 'socket-error' || ty === 'socket-closed') mpScheduleRetry('连不上联机信令服务器');
+        else mpScheduleRetry('联机出错（' + (ty || '未知') + '）');
       });
-      peer.on('disconnected', () => { if (MP.reconnects >= 3) { if (!MP.started) mpStatus('信令连不上（公共服务可能抽风或网络拦了），换个网络或稍后再试。单机不受影响。'); return; } MP.reconnects++; if (!MP.started) mpStatus('信令连接断了，正在重连（' + MP.reconnects + '/3）…'); try { peer.reconnect(); } catch (e) {} });
+      peer.on('disconnected', () => {
+        if (MP.started || MP.connected) return;
+        if (MP.reconnects >= 8) { mpScheduleRetry('信令连接反复断开'); return; }
+        MP.reconnects++; mpStatus('信令连接断了，正在重连（' + MP.reconnects + '/8）…');
+        try { peer.reconnect(); } catch (e) {}
+      });
       return peer;
     }
-    function mpCreate() {
-      Game.Audio.unlock(); mpResetConn(); MP.host = true; MP.started = false; MP.over = false;
-      MP.code = mpMakeCode();
-      mpStatus('正在创建房间…'); mpEl('multi-code').style.display = 'none'; MP.reconnects = 0; mpEl('btn-multi-create').disabled = true; mpEl('btn-multi-join').disabled = true; clearTimeout(MP.connectTimer); MP.connectTimer = setTimeout(() => { if (!MP.connected && MP.host && mpEl('multi-code').style.display !== 'block') { mpStatus('创建超时：信令服务器没响应，检查网络后重试。'); mpEl('btn-multi-create').disabled = false; mpEl('btn-multi-join').disabled = false; } }, 15000);
+    function mpCreate(attempt) {
+      Game.Audio.unlock(); attempt = attempt || 0;
+      const keepRole = MP.role;
+      mpResetConn(); MP.host = true; MP.started = false; MP.over = false; MP.mode = 'create'; MP.attempt = attempt; MP.role = keepRole;
+      MP.code = mpMakeCode(); MP.reconnects = 0;
+      mpEl('multi-code').style.display = 'none'; mpBusy(true);
+      mpWaitStatus('正在创建房间', attempt);
+      MP.connectTimer = setTimeout(() => { if (!MP.connected && mpEl('multi-code').style.display !== 'block') mpScheduleRetry('创建房间超时，信令服务器没响应'); }, 30000);
       const peer = mpNewPeer(mpPeerId(MP.code)); if (!peer) return;
       peer.on('open', () => {
-        clearTimeout(MP.connectTimer); mpEl('btn-multi-create').disabled = false; mpEl('btn-multi-join').disabled = false; const c = mpEl('multi-code'); c.textContent = MP.code; c.style.display = 'block';
-        mpStatus('房间码 ' + MP.code + '，发给朋友让他加入。你是' + (MP.role === 'guard' ? '保安' : '记者') + '。等朋友进来…');
+        clearTimeout(MP.connectTimer); clearInterval(MP.statusTimer); mpBusy(false);
+        const c = mpEl('multi-code'); c.textContent = MP.code; c.style.display = 'block';
+        mpStatus('房间码 ' + MP.code + '，发给朋友让他加入。你是' + (MP.role === 'guard' ? '保安' : '记者') + '。等朋友进来…（保持这个页面打开）');
         mpRoleUI();
       });
-      peer.on('connection', conn => { if (MP.conn && MP.conn.open) { try { conn.close(); } catch (e) {} return; } mpBindConn(conn); });
+      peer.on('connection', conn => { if (MP.conn && MP.conn.open) { try { conn.close(); } catch (e) {} return; } mpStatus('朋友正在连接…'); mpBindConn(conn); });
       mpRoleUI();
     }
-    function mpJoin() {
-      Game.Audio.unlock();
-      const code = (mpEl('multi-join-code').value || '').trim().toUpperCase();
-      if (code.length !== 6) { mpStatus('房间码是 6 位，先填对再加入。'); return; }
-      mpResetConn(); MP.host = false; MP.started = false; MP.over = false; MP.code = code;
-      mpStatus('正在加入房间 ' + code + '…'); MP.reconnects = 0; mpEl('btn-multi-create').disabled = true; mpEl('btn-multi-join').disabled = true; clearTimeout(MP.connectTimer); MP.connectTimer = setTimeout(() => { if (!MP.connected) { mpStatus('加入超时：房间不存在、房主已退出，或信令没响应。核对房间码后重试。'); mpEl('btn-multi-create').disabled = false; mpEl('btn-multi-join').disabled = false; } }, 15000);
+    function mpJoin(attempt) {
+      Game.Audio.unlock(); attempt = attempt || 0;
+      const code = (mpEl('multi-join-code').value || '').replace(/\D/g, '').slice(0, 6);
+      mpEl('multi-join-code').value = code;
+      if (code.length !== 6) { mpStatus('房间码是 6 位数字，先填对再加入。'); return; }
+      mpResetConn(); MP.host = false; MP.started = false; MP.over = false; MP.mode = 'join'; MP.attempt = attempt; MP.code = code; MP.reconnects = 0;
+      mpBusy(true); mpWaitStatus('正在加入房间 ' + code, attempt);
+      MP.connectTimer = setTimeout(() => { if (!MP.connected) mpScheduleRetry('加入超时（房间不存在、房主退出，或网络没打通）'); }, 35000);
       const peer = mpNewPeer(null); if (!peer) return;
-      peer.on('open', () => { const conn = peer.connect(mpPeerId(code), { reliable: true }); mpBindConn(conn); });
+      peer.on('open', () => { mpStatus('已连上信令，正在打通到房主的网络通道…'); const conn = peer.connect(mpPeerId(code), { reliable: true }); mpBindConn(conn); });
       mpRoleUI();
     }
     // 记者模型(保安视角看对方): 简单人形+相机+手电光
@@ -8283,7 +8336,7 @@ Game.Story = {
         player.speedMul = 1;
         guard.mesh.visible = true;
         G.x = 0; G.y = 0; G.z = 6; G.state = 'patrol';
-        mpReporter.group.visible = false;
+        mpReporter.group.visible = false; { const se = mpEl('guard-sense'); if (se) se.style.display = 'none'; }
         updateObjective();
         showHint('联机开始：你是记者，查案拿档案，跑到南门！小心真人保安', 5, 3);
       } else {
@@ -8338,6 +8391,7 @@ Game.Story = {
           setTimeout(() => { if (performance.now() >= MP.blindUntil - 50) { b.style.opacity = '0'; if (MP.role === 'guard') { player.locked = false; player.lockPos = null; } } }, (d.dur || 3) * 1000 + 60);
           showHint('⚡ 被爆闪晃瞎了！', 2.5, 3); Game.Audio.flashPop();
         }
+      } else if (d.t === 'ping') { mpSend({ t:'pong' });
       } else if (d.t === 'result') {
         mpFinish(d.winner, d.text || '', true);
       }
@@ -8369,7 +8423,7 @@ Game.Story = {
             sprint: !!player.sprinting, hidden: !!player.hidden, evidence: prog.evidence.size,
             blinded: now < MP.blindUntil });
         }
-        if (MP.connected && MP.started && !MP.over && now - MP.lastRecv > 6000) { MP.connected = false; mpHud(); showHint('⚠ 对方好像掉线了（6 秒没消息）', 5, 3); }
+        if (MP.connected && MP.started && !MP.over && now - MP.lastRecv > 12000) { MP.connected = false; mpHud(); showHint('⚠ 对方好像掉线了（12 秒没消息）', 5, 3); }
         const r = MP.remote; if (!r || !MP.remoteCur) return;
         const k = 1 - Math.exp(-12 * dt), c = MP.remoteCur;
         const px = c.x, pz = c.z;
@@ -8407,12 +8461,41 @@ Game.Story = {
           mpReporter.legL.rotation.x = swing; mpReporter.legR.rotation.x = -swing; mpReporter.armL.rotation.x = -swing;
           const dist = Math.hypot(player.pos.x - c.x, player.pos.z - c.z);
           const sameFloor = Math.abs(c.floorY - (player.floorY || 0)) < 1.8 && !r.basement;
+          // 保安优势: 听记者脚步(距离衰减+左右声道) + 克制的方位指示(只给方向/远近/楼层, 不透视位置)
+          {
+            const senseEl = mpEl('guard-sense');
+            const range = r.hidden ? 0 : (r.sprint ? 24 : (r.crouch ? 7 : 15));
+            const floorDiff = (r.floorY || 0) - (player.floorY || 0);
+            const audible = range > 0 && spd > 0.6 && dist < range && !MP.over;
+            if (audible) {
+              const dx = (c.x - player.pos.x) / (dist || 1), dz = (c.z - player.pos.z) / (dist || 1);
+              const yaw = player.yawObj.rotation.y, sy = Math.sin(yaw), cy = Math.cos(yaw);
+              const fwdDot = dx * -sy + dz * -cy, rightDot = dx * cy + dz * -sy;
+              const bearing = Math.atan2(rightDot, fwdDot);
+              const closeness = Math.max(0, 1 - dist / range);
+              const floorMul = r.basement ? 0.25 : (Math.abs(floorDiff) > 1.8 ? 0.45 : 1);
+              MP.stepTimer -= dt;
+              if (MP.stepTimer <= 0) {
+                MP.stepTimer = r.sprint ? 0.34 : (r.crouch ? 0.75 : 0.52);
+                Game.Audio.remoteFootstep((0.04 + Math.pow(closeness, 1.5) * 0.5) * floorMul * (r.sprint ? 1.25 : r.crouch ? 0.5 : 1), Math.sin(bearing));
+              }
+              if (senseEl) {
+                senseEl.style.display = 'flex';
+                senseEl.style.opacity = String(0.35 + closeness * 0.65);
+                mpEl('guard-sense-arrow').style.transform = 'rotate(' + bearing.toFixed(3) + 'rad)';
+                const nearTxt = dist < 5 ? '很近' : dist < 10 ? '不远' : '还远';
+                const floorTxt = r.basement ? ' · 地下室' : (floorDiff > 1.8 ? ' · 楼上' : floorDiff < -1.8 ? ' · 楼下' : '');
+                mpEl('guard-sense-text').textContent = '脚步声 · ' + nearTxt + floorTxt;
+              }
+            } else if (senseEl) { senseEl.style.opacity = '0'; }
+          }
           if (!MP.over && sameFloor && dist < 0.9 && !r.hidden && performance.now() >= MP.blindUntil) {
             mpFinish('guard', '你抓住了记者。今晚，稿子发不出去。', false);
           }
         }
       }
     };
+    setInterval(() => { if (MP.connected) mpSend({ t:'ping' }); }, 3000); // 心跳保活, 防 NAT/信令空闲断开
     window.MPGame = MPGame;
     window.__mp = MP; // 自测钩子
     // 联机 UI 绑定
@@ -8438,6 +8521,23 @@ Game.Story = {
       mpStartLocal(MP.role);
     });
     mpEl('btn-multi-menu').addEventListener('click', () => { try { location.replace(location.pathname + '?r=' + Date.now()); } catch (e) { location.reload(); } });
+    mpEl('multi-join-code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+    // 安卓兜底滚动: 强制横屏旋转时原生 pan-y 在部分安卓浏览器失效, 手动拖动滚动联机面板
+    {
+      const box = document.querySelector('.multi-box');
+      let lastX = 0, lastY = 0, dragging = false, moved = 0, dragEndAt = 0;
+      box.addEventListener('touchstart', e => { if (e.target.closest('input')) return; const t = e.touches[0]; lastX = t.clientX; lastY = t.clientY; dragging = true; moved = 0; }, { passive: true });
+      box.addEventListener('touchmove', e => {
+        if (!dragging || e.target.closest('input')) return;
+        const t = e.touches[0], dx = t.clientX - lastX, dy = t.clientY - lastY;
+        lastX = t.clientX; lastY = t.clientY; moved += Math.abs(dx) + Math.abs(dy);
+        const rotated = window.Game && Game.forcedLandscape && Game.forcedLandscape();
+        box.scrollTop += rotated ? dx : -dy; // 旋转90度时视觉上下对应屏幕左右
+        if (moved > 6 && e.cancelable) e.preventDefault();
+      }, { passive: false });
+      box.addEventListener('touchend', () => { dragging = false; dragEndAt = Date.now(); setTimeout(() => { moved = 0; }, 350); }, { passive: true });
+      box.addEventListener('click', e => { if (moved > 14 && Date.now() - dragEndAt < 350) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+    }
     mpRoleUI();
 
     function animate() {
