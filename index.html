@@ -476,6 +476,25 @@ body.ending-mode #escape-guide { display:none !important; }
   #multi-join-code{touch-action:manipulation;-webkit-user-select:text;user-select:text;text-transform:none}
   #guard-sense{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:33;display:none;align-items:center;gap:7px;color:rgba(236,229,216,.9);font-size:12px;letter-spacing:2px;pointer-events:none;text-shadow:0 1px 6px #000;opacity:0;transition:opacity .25s}
   #guard-sense-arrow{display:inline-block;color:#c8a86a;font-size:15px;line-height:1;transition:transform .12s linear}
+  /* v2.4.2 Grok稳定性补丁: 面板原生滚动优先, 旋转时手动兜底保留 */
+  #multi-panel{overscroll-behavior:contain}
+  .multi-box{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+  .multi-box input{touch-action:manipulation}
+  /* v2.4.2 自定义键位: 大小(--btn-scale)/位置(--lx,--ly)可调, 存localStorage */
+  .btn.skill{width:calc(50px*var(--btn-scale,1));height:calc(50px*var(--btn-scale,1));transform:translate(var(--lx,0px),var(--ly,0px))}
+  .btn.skill.main{width:calc(68px*var(--btn-scale,1));height:calc(68px*var(--btn-scale,1))}
+  #btn-sprint,#btn-crouch{width:calc(48px*var(--btn-scale,1));height:calc(48px*var(--btn-scale,1))}
+  .btn.skill svg{width:calc(20px*var(--btn-scale,1));height:calc(20px*var(--btn-scale,1))}
+  .btn.skill.main svg{width:calc(28px*var(--btn-scale,1));height:calc(28px*var(--btn-scale,1))}
+  .btn.skill:active{transform:translate(var(--lx,0px),var(--ly,0px)) scale(0.9)}
+  #layout-toolbar{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:96;display:none;align-items:center;gap:12px;background:rgba(16,17,20,.94);border:1px solid rgba(255,255,255,.22);border-radius:3px;padding:10px 14px;color:#e8e2d8;font-size:13px;letter-spacing:1px;pointer-events:auto;max-width:96%;box-sizing:border-box;flex-wrap:wrap;justify-content:center}
+  body.layout-editing #layout-toolbar{display:flex}
+  body.layout-editing #touch-ui{display:block!important;z-index:94}
+  body.layout-editing #joystick-zone,body.layout-editing #look-zone{display:none}
+  body.layout-editing #buttons{opacity:1}
+  body.layout-editing .btn.skill{border-color:rgba(200,168,106,.95);border-style:dashed;cursor:move}
+  #layout-toolbar input[type=range]{width:120px}
+  #layout-toolbar button{padding:8px 14px;border:1px solid rgba(255,255,255,.3);background:#17181c;color:#e8e2d8;border-radius:2px;font-family:inherit;font-size:13px;letter-spacing:2px;cursor:pointer;touch-action:manipulation}
   @media (max-height:520px){.multi-box{padding:10px 14px}.multi-box h2{font-size:16px;margin-bottom:2px}.multi-box p{font-size:12px;line-height:1.45;margin:3px 0}.multi-row{margin:6px 0}.multi-btn{min-height:40px;padding:7px 10px;font-size:14px}#multi-code{font-size:26px;padding:4px;margin:4px 0}#multi-join-code{min-height:42px;font-size:20px}#multi-status{min-height:18px;font-size:12.5px}}
 </style>
 </head>
@@ -521,10 +540,18 @@ body.ending-mode #escape-guide { display:none !important; }
         <button class="pause-btn fps-btn" data-fps="60" style="min-width:0;flex:1;padding:10px 0">60</button>
         <button class="pause-btn fps-btn" data-fps="120" style="min-width:0;flex:1;padding:10px 0">120</button>
       </div>
+      <p class="hint" id="fps-hint" style="color:#5c636b;font-size:12px"></p>
+      <label>触控键位（按钮大小 / 位置）</label>
+      <div style="display:flex;gap:8px">
+        <button class="pause-btn" id="btn-layout-edit" style="min-width:0;flex:1;padding:10px 0">自定义键位</button>
+        <button class="pause-btn" id="btn-layout-reset" style="min-width:0;flex:1;padding:10px 0">恢复默认</button>
+      </div>
+      <p class="hint" style="color:#5c636b;font-size:12px">点「自定义键位」后拖动按钮挪位置，滑杆调大小，自动保存。</p>
       <button id="btn-debug">碰撞体显示：关</button>
       <button id="btn-close-settings" class="panel-back">返 回</button>
     </div>
   </div>
+  <div id="layout-toolbar"><span>拖动按钮调整位置</span><label>大小 <input type="range" id="layout-size" min="0.7" max="1.5" step="0.05" value="1"></label><span id="layout-size-val">1.00x</span><button id="btn-layout-reset2">恢复默认</button><button id="btn-layout-done">完 成</button></div>
   <div id="start-overlay">
     <div id="menu-door"></div>
     <div id="menu-photos"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="empty"></i></div>
@@ -541,7 +568,7 @@ body.ending-mode #escape-guide { display:none !important; }
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.4.1 · 联机修复版</div>
+    <div id="version-badge">v2.4.2 · 稳定性版</div>
     <div id="menu-foot">建议横屏 · 佩戴耳机</div>
     <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
@@ -4377,7 +4404,7 @@ body.ending-mode #escape-guide { display:none !important; }
 <script>
 window.Game = window.Game || {};
 Game.Config = {
-  quality: { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.4), shadows: true, shadowMapSize: 512, antialias: !/Android/i.test(navigator.userAgent || '') },
+  quality: { pixelRatio: /Android/i.test(navigator.userAgent || '') ? ((navigator.deviceMemory || 8) <= 4 ? 0.8 : 1.0) : Math.min(window.devicePixelRatio || 1, 1.4), shadows: true, shadowMapSize: 512, antialias: !/Android/i.test(navigator.userAgent || '') }, // v2.4.2 安卓关抗锯齿(原有)+初始像素比封顶/低内存0.8, 之后以画质档位为准
   player: { walkSpeed: 3.0, sprintSpeed: 5.5, crouchSpeed: 1.6, acceleration: 14, gravity: 20, eyeHeight: 1.62, crouchEyeHeight: 1.0, radius: 0.3, invertY: false },
   look: { touchSensitivity: 0.007, desktopSensitivity: 0.0024, min: 0.003, max: 0.014, step: 0.0005 },
   building: { floorHeight: 3.4, floors: 3 },
@@ -6823,9 +6850,11 @@ Game.Story = {
     let _wasPointerLocked = false; document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { _wasPointerLocked = true; return; } if (_wasPointerLocked) { _wasPointerLocked = false; if (!input.isTouch && started && !caught && !won && !storyMode) setPaused(true); } }); // 锁定失败不暂停, 只有锁过再退出(Esc)才暂停
     const fpsEl = document.getElementById('fps'); let fpsFrames = 0, fpsTime = 0;
     const IS_IOS = /iPhone|iPad/.test(navigator.userAgent || '');
+    const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+    const ANDROID_LOW_MEM = IS_ANDROID && (navigator.deviceMemory || 8) <= 4;
     const QUALITY = {
-      low:  { pixelRatio: 1.0, shadows: false, shadowSize: 0, pointLights: 4, label: '低：直渲无后期/无阴影，流畅优先' },
-      mid:  { pixelRatio: IS_IOS ? 1.35 : 1.5, shadows: true, shadowSize: 512, pointLights: 6, label: '中：手电阴影+轻后期，60帧推荐档' },
+      low:  { pixelRatio: ANDROID_LOW_MEM ? 0.8 : 1.0, shadows: false, shadowSize: 0, pointLights: 4, label: '低：直渲无后期/无阴影，流畅优先' },
+      mid:  { pixelRatio: IS_IOS ? 1.35 : (IS_ANDROID ? 1.25 : 1.5), shadows: true, shadowSize: 512, pointLights: 6, label: '中：手电阴影+轻后期，60帧推荐档' },
       high: { pixelRatio: Math.min(window.devicePixelRatio || 1, IS_IOS ? 1.6 : 1.75), shadows: true, shadowSize: IS_IOS ? 768 : 1024, pointLights: 9, label: '高：电影画质，月光+手电双阴影' }
     };
     // 点光源池: 15盏全开是iOS卡顿主因之一。只开最近N盏且数量恒定,换灯不触发shader重编译
@@ -6868,7 +6897,7 @@ Game.Story = {
       const hint = document.getElementById('quality-hint'); if (hint) hint.textContent = cfg.label;
       if (persist !== false) { try { localStorage.setItem('campus_quality', q); } catch (e) {} }
     }
-    document.querySelectorAll('.quality-btn').forEach(b => b.addEventListener('click', () => applyQuality(b.dataset.q)));
+    document.querySelectorAll('.quality-btn').forEach(b => { const go = () => { const now = Date.now(); if (now - (b._tapAt || 0) < 400) return; b._tapAt = now; applyQuality(b.dataset.q); }; b.addEventListener('pointerdown', go); b.addEventListener('click', go); }); // 安卓部分机型旋转横屏click被吞, pointerdown立即生效+防重复
     if (window.BootUI) await BootUI.yield('正在应用画质设置', 75, '当前档位：' + currentQuality);
     applyQuality(currentQuality, true, true);
     // 预热(v2.3.3 改异步分片): 编译shader+上传贴图+各区域视角各渲染一帧。
@@ -8164,15 +8193,102 @@ Game.Story = {
     }
 
     // fpsCap 已在画质区提前声明
-    function applyFpsCap(v) {
-      fpsCap = v;
-      document.querySelectorAll('.fps-btn').forEach(b => { const on = parseInt(b.dataset.fps, 10) === v; b.style.borderColor = on ? '#9db29a' : '#3a434c'; b.style.color = on ? '#9db29a' : '#e6ebf0'; });
-      try { localStorage.setItem('campus_fps_cap', String(v)); } catch (e) {} PostFX.setQuality(currentQuality, v >= 120); PostFX.resize(); if (v >= 120 && currentQuality === 'high') showHint('120帧已自动降低后期效果保流畅', 2.5); else if (v >= 120 && started) showHint('120帧更费电发热，卡顿时建议切60帧', 2.5);
+    let frameAcc = 0;
+    let refreshHz = 0; // 实测RAF刷新率: 部分安卓浏览器/省电模式把120Hz屏锁60, 网页改不了, 只能如实提示
+    function fpsHintText() {
+      const el = document.getElementById('fps-hint'); if (!el) return;
+      let t = '已设上限 ' + fpsCap + ' 帧';
+      if (refreshHz) { t += ' · 屏幕实际刷新约 ' + refreshHz + 'Hz';
+        if (fpsCap > refreshHz + 5) t += '，当前浏览器/省电模式只给约 ' + refreshHz + ' 帧：关省电模式、系统设置开高刷、用系统浏览器再试';
+        else if (refreshHz >= 90 && fpsCap <= 60) t += '，可试 ' + (refreshHz >= 110 ? 120 : 90) + ' 档更跟手（更费电）'; }
+      else t += ' · 正在检测屏幕刷新率…';
+      el.textContent = t;
     }
-    document.querySelectorAll('.fps-btn').forEach(b => b.addEventListener('click', () => applyFpsCap(parseInt(b.dataset.fps, 10))));
-    applyFpsCap(fpsCap);
-    const clock = new THREE.Clock(); let frameNo = 0, frameAcc = 0;
+    function detectRefreshHz() {
+      const stamps = []; let last = 0;
+      function step(ts) { if (last) stamps.push(ts - last); last = ts;
+        if (stamps.length < 36) { requestAnimationFrame(step); return; }
+        stamps.sort((a, b) => a - b); const med = stamps[Math.floor(stamps.length / 2)];
+        let hz = Math.round(1000 / med);
+        [60, 90, 120, 144].forEach(x => { if (Math.abs(hz - x) <= 4) hz = x; });
+        refreshHz = hz; window.__refreshHz = hz; fpsHintText(); }
+      requestAnimationFrame(step);
+    }
+    function applyFpsCap(v) {
+      fpsCap = v; window.__fpsCap = v; frameAcc = 0;
+      document.querySelectorAll('.fps-btn').forEach(b => { const on = parseInt(b.dataset.fps, 10) === v; b.style.borderColor = on ? '#9db29a' : '#3a434c'; b.style.color = on ? '#9db29a' : '#e6ebf0'; });
+      let saved = true;
+      try { localStorage.setItem('campus_fps_cap', String(v)); saved = localStorage.getItem('campus_fps_cap') === String(v); } catch (e) { saved = false; }
+      PostFX.setQuality(currentQuality, v >= 120); PostFX.resize(); fpsHintText();
+      if (!saved) { const el = document.getElementById('fps-hint'); if (el) el.textContent += '（此浏览器不让保存设置，重启会恢复默认）'; }
+      if (v >= 120 && currentQuality === 'high') showHint('120帧已自动降低后期效果保流畅', 2.5); else if (v >= 120 && started) showHint('120帧更费电发热，卡顿时建议切60帧', 2.5);
+    }
+    document.querySelectorAll('.fps-btn').forEach(b => { const go = () => { const now = Date.now(); if (now - (b._tapAt || 0) < 400) return; b._tapAt = now; applyFpsCap(parseInt(b.dataset.fps, 10)); }; b.addEventListener('pointerdown', go); b.addEventListener('click', go); }); // 安卓旋转横屏click被吞时pointerdown兜底
+    applyFpsCap(fpsCap); detectRefreshHz();
+
+    // ===== v2.4.2 自定义键位: 拖动位置+滑杆大小, localStorage保存, 恢复默认 =====
+    const LAYOUT_IDS = ['btn-sprint','btn-crouch','btn-flashlight','btn-camera','btn-flash','btn-jump','btn-interact'];
+    const btnLayout = { scale: 1, pos: {} };
+    try { const saved = JSON.parse(localStorage.getItem('campus_btn_layout') || 'null');
+      if (saved) { if (saved.scale >= 0.7 && saved.scale <= 1.5) btnLayout.scale = saved.scale;
+        LAYOUT_IDS.forEach(id => { const p = saved.pos && saved.pos[id];
+          if (Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])) btnLayout.pos[id] = [Math.max(-640, Math.min(240, p[0])), Math.max(-420, Math.min(240, p[1]))]; }); } } catch (e) {}
+    function applyBtnLayout() {
+      const box = document.getElementById('buttons'); if (box) box.style.setProperty('--btn-scale', btnLayout.scale);
+      LAYOUT_IDS.forEach(id => { const el = document.getElementById(id); if (!el) return;
+        const p = btnLayout.pos[id] || [0, 0];
+        el.style.setProperty('--lx', p[0] + 'px'); el.style.setProperty('--ly', p[1] + 'px'); });
+      const slider = document.getElementById('layout-size'), val = document.getElementById('layout-size-val');
+      if (slider) slider.value = String(btnLayout.scale);
+      if (val) val.textContent = btnLayout.scale.toFixed(2) + 'x';
+      window.__btnLayout = btnLayout;
+    }
+    function saveBtnLayout() { try { localStorage.setItem('campus_btn_layout', JSON.stringify(btnLayout)); } catch (e) {} }
+    function resetBtnLayout() { btnLayout.scale = 1; btnLayout.pos = {}; applyBtnLayout(); saveBtnLayout(); showHint('键位已恢复默认', 2); }
+    applyBtnLayout();
+    let layoutPausedGame = false;
+    document.getElementById('btn-layout-edit').addEventListener('click', () => {
+      document.getElementById('settings-panel').classList.remove('open');
+      if (started && !paused) { paused = true; layoutPausedGame = true; } // 编辑时冻结游戏, 别被保安抓
+      document.body.classList.add('layout-editing'); applyBtnLayout();
+    });
+    document.getElementById('btn-layout-done').addEventListener('click', () => { document.body.classList.remove('layout-editing'); saveBtnLayout(); if (layoutPausedGame) { paused = false; layoutPausedGame = false; } showHint('键位已保存', 2); });
+    document.getElementById('btn-layout-reset').addEventListener('click', resetBtnLayout);
+    document.getElementById('btn-layout-reset2').addEventListener('click', resetBtnLayout);
+    document.getElementById('layout-size').addEventListener('input', e => {
+      btnLayout.scale = Math.max(0.7, Math.min(1.5, parseFloat(e.target.value) || 1));
+      applyBtnLayout(); saveBtnLayout();
+    });
+    { // 拖动: 捕获阶段拦截, 编辑时不触发按钮原功能; 旋转横屏坐标映射同摇杆
+      const box = document.getElementById('buttons');
+      let dragId = null, dragEl = null, startX = 0, startY = 0, baseDx = 0, baseDy = 0;
+      box.addEventListener('pointerdown', e => {
+        if (!document.body.classList.contains('layout-editing')) return;
+        const el = e.target.closest && e.target.closest('.btn.skill'); if (!el) return;
+        e.preventDefault(); e.stopPropagation();
+        dragId = e.pointerId; dragEl = el; startX = e.clientX; startY = e.clientY;
+        const p = btnLayout.pos[el.id] || [0, 0]; baseDx = p[0]; baseDy = p[1];
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      }, true);
+      window.addEventListener('pointermove', e => {
+        if (!dragEl || e.pointerId !== dragId) return;
+        let dx = e.clientX - startX, dy = e.clientY - startY;
+        if (Game.forcedLandscape()) { const t = dx; dx = dy; dy = -t; }
+        const vs = Game.viewSize(), size = 68 * btnLayout.scale;
+        const contX = vs.w - 10 - 196, contY = vs.h - 10 - 172;
+        const defLeft = contX + dragEl.offsetLeft, defTop = contY + dragEl.offsetTop;
+        const nx = Math.max(4 - defLeft, Math.min(vs.w - size - 4 - defLeft, baseDx + dx));
+        const ny = Math.max(4 - defTop, Math.min(vs.h - size - 4 - defTop, baseDy + dy));
+        btnLayout.pos[dragEl.id] = [Math.round(nx), Math.round(ny)];
+        dragEl.style.setProperty('--lx', nx + 'px'); dragEl.style.setProperty('--ly', ny + 'px');
+      });
+      const endDrag = e => { if (dragEl && e.pointerId === dragId) { dragEl = null; dragId = null; saveBtnLayout(); } };
+      window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
+    }
+    const clock = new THREE.Clock(); let frameNo = 0;
     let errCount = 0, errDegraded = false, lowFpsStreak = 0, lastDegradeT = -99, idleRendered = false, hudT = 0;
+    let rafId = 0, rafRunning = false; // v2.4.2 切后台停RAF省电/防大dt, 回前台再启动(防重复启动)
+    function scheduleAnimate() { if (rafRunning || document.hidden) return; rafRunning = true; rafId = requestAnimationFrame(() => { rafRunning = false; animate(); }); }
     const _sb = document.getElementById('stamina-bar'), _bb = document.getElementById('battery-bar'),
           _bt = document.getElementById('battery-text'), _flashBtn = document.getElementById('btn-flashlight'),
           _bcBar = document.getElementById('broadcast-bar');
@@ -8180,7 +8296,7 @@ Game.Story = {
     world.onBlackout = () => { Game.Audio.electricCrackle(1.1); showHint('⚡ 灯光短路了…打开手电筒', 3, 1); };
     world.onPowerBack = () => Game.Audio.electricCrackle(0.5);
     world.onPowerBack = () => showHint('灯光恢复了', 1.6, 0);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock.getDelta(); frameAcc = 0; scheduleResize(); try { Game.Audio.unlock(); } catch (e) {} } else { try{saveGame();}catch(e){} } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock.getDelta(); frameAcc = 0; scheduleResize(); try { Game.Audio.unlock(); } catch (e) {} scheduleAnimate(); } else { cancelAnimationFrame(rafId); rafRunning = false; try{saveGame();}catch(e){} } });
     window.addEventListener('unhandledrejection', e => { try { e.preventDefault(); } catch (err) {} }); // 异步异常不打断游戏循环
     window.addEventListener('pageshow', () => { clock.getDelta(); frameAcc = 0; scheduleResize(); });
     window.addEventListener('focus', () => { clock.getDelta(); frameAcc = 0; });
@@ -8192,7 +8308,7 @@ Game.Story = {
       lastDegradeT = gameTime;
       if (currentQuality === 'low') { // 低档再卡:降像素比到0.85保帧率(仍清晰)
         if (lowEmergencyDone) return; lowEmergencyDone = true;
-        renderer.setPixelRatio(0.85); const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h);
+        renderer.setPixelRatio(Math.max(0.7, Math.min(0.85, QUALITY.low.pixelRatio - 0.15))); const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h);
         showHint('⚙ 已自动优化流畅度（' + reason + '）', 3.5, 1); return;
       }
       applyQuality(currentQuality === 'high' ? 'mid' : 'low', false);
@@ -8210,7 +8326,9 @@ Game.Story = {
       e.style.display = 'block';
       e.textContent = '联机 · 你是' + (MP.role === 'guard' ? '保安' : '记者') + ' · 证据 ' + (MP.role === 'guard' ? MP.evidence : prog.evidence.size) + '/5' + (MP.connected ? '' : ' · ⚠ 已断线');
     }
-    function mpSend(obj) { try { if (MP.conn && MP.conn.open) MP.conn.send(obj); } catch (e) {} }
+    function mpSend(obj) { try { if (!MP.conn || !MP.conn.open) return;
+      if (obj && obj.t === 'state') { const dc = MP.conn.dataChannel || MP.conn._dc; if (dc && dc.bufferedAmount > 60000) return; } // v2.4.2 缓冲区堵了丢位置包, 不拖住后续包; 结果/爆闪/心跳不丢
+      MP.conn.send(obj); } catch (e) {} }
     function mpMakeCode() { return String(100000 + Math.floor(Math.random() * 900000)); } // 纯6位数字, 好念好输
     function mpPeerId(code) { return 'weikangao-' + code.toLowerCase(); }
     function mpResetConn() { clearTimeout(MP.connectTimer); clearTimeout(MP.retryTimer); clearInterval(MP.statusTimer); try { if (MP.conn) MP.conn.close(); } catch (e) {} try { if (MP.peer) MP.peer.destroy(); } catch (e) {} MP.conn = null; MP.peer = null; MP.connected = false; }
@@ -8228,42 +8346,57 @@ Game.Story = {
       });
       conn.on('data', mpOnData);
       try { const pc = conn.peerConnection; if (pc) pc.oniceconnectionstatechange = () => { const st = pc.iceConnectionState; if (!MP.started && !MP.connected) mpStatus((MP.mode === 'join' ? '正在加入房间 ' + MP.code : '朋友正在连接') + '…网络通道：' + ({checking:'打通中',connected:'已打通',completed:'已打通',disconnected:'不稳定',failed:'失败，准备重试'}[st] || st)); if (st === 'failed' && !MP.started && MP.mode === 'join') mpScheduleRetry('网络通道没打通'); }; } catch (e) {}
-      conn.on('close', () => mpOnDisconnect('对方已断开连接'));
-      conn.on('error', e => mpOnDisconnect('连接出错：' + (e && e.type ? e.type : '网络异常')));
+      conn.on('close', () => { if (!MP.started && !MP.connected && MP.mode === 'join') mpScheduleRetry('连接被关掉'); else mpOnDisconnect('对方已断开连接'); });
+      conn.on('error', e => { if (!MP.started && !MP.connected && MP.mode === 'join') mpScheduleRetry('连接出错（' + (e && e.type ? e.type : '网络异常') + '）'); else mpOnDisconnect('连接出错：' + (e && e.type ? e.type : '网络异常')); });
     }
     function mpOnDisconnect(msg) {
       const was = MP.connected; MP.connected = false; mpRoleUI(); mpHud();
       if (MP.started && !MP.over) { showHint('⚠ 联机断线：' + msg + '。画面先停在这里，返回主菜单重开一局。', 8, 3); mpStatus('已断线：' + msg); }
       else if (was || MP.peer) mpStatus(msg + '。可以重新创建/加入房间。');
     }
-    const MP_ICE = { iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.miwifi.com:3478' },
-      { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }
-    ], sdpSemantics: 'unified-plan', iceCandidatePoolSize: 4 };
+    // v2.4.2 ICE阶梯(Grok补丁): 0=仅STUN(小米/Cloudflare优先, Google最后, 国内常黑洞)
+    // 1=STUN+PeerJS TURN(TCP优先, 校园网/4G常只放行TCP) 2=强制relay且只要TURN/TCP
+    // 注: PeerJS公共TURN只有3478无443, Metered 443中继需自备key(不填假key/不进公开仓库), 故第3档为TCP中继而非443
+    const MP_STUN = [{ urls: 'stun:stun.miwifi.com:3478' }, { urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
+    const MP_TURN = { urls: ['turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp', 'turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' };
+    const MP_TURN_TCP = { urls: ['turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' };
+    function mpIce(stage) {
+      if (stage >= 2) return { iceServers: [MP_TURN_TCP], iceTransportPolicy: 'relay', sdpSemantics: 'unified-plan', iceCandidatePoolSize: 0 };
+      if (stage === 1) return { iceServers: MP_STUN.concat([MP_TURN]), sdpSemantics: 'unified-plan', iceCandidatePoolSize: 2 };
+      return { iceServers: MP_STUN.slice(), sdpSemantics: 'unified-plan', iceCandidatePoolSize: 2 };
+    }
+    const MP_ICE = mpIce(1); // 兼容旧引用/自测
     function mpBusy(busy) { mpEl('btn-multi-create').disabled = busy; mpEl('btn-multi-join').disabled = busy; }
     function mpWaitStatus(base, attempt) {
       clearInterval(MP.statusTimer); const t0 = Date.now();
-      const tick = () => { if (!MP.connected) mpStatus(base + '（第 ' + (attempt + 1) + '/4 次，已等 ' + Math.floor((Date.now() - t0) / 1000) + ' 秒，别关页面）'); };
+      const stageTxt = MP.mode === 'join' ? ['直连', '中继', '强制中继'][Math.min(attempt, 2)] : '信令';
+      const tick = () => { if (!MP.connected) mpStatus(base + '（第 ' + (attempt + 1) + '/3 次·' + stageTxt + '，已等 ' + Math.floor((Date.now() - t0) / 1000) + ' 秒，别关页面）'); };
       tick(); MP.statusTimer = setInterval(tick, 1000);
+    }
+    function mpGiveUp(reason) { // 三档都失败: 销毁Peer停在单机, 不在游戏循环里重试, 也不留僵尸房间
+      clearTimeout(MP.connectTimer); clearTimeout(MP.retryTimer); clearInterval(MP.statusTimer);
+      try { if (MP.conn) MP.conn.close(); } catch (e) {} try { if (MP.peer) MP.peer.destroy(); } catch (e) {}
+      MP.conn = null; MP.peer = null; MP.connected = false; mpBusy(false);
+      mpStatus(reason + '。直连/中继/强制中继三档都试过了，还是打不通。换个网络（关/开 Wi-Fi、用流量）或让朋友反过来创建房间，你来加入。单机可以正常玩。');
     }
     function mpScheduleRetry(reason) {
       if (MP.connected || MP.started) return;
       clearTimeout(MP.connectTimer); clearInterval(MP.statusTimer);
-      if (MP.attempt >= 3) { mpBusy(false); mpStatus(reason + '，自动重试 3 次还没连上。换个网络（关/开 Wi-Fi、用流量）或让朋友反过来创建房间，你来加入。单机不受影响。'); return; }
-      const next = MP.attempt + 1, delay = 1800 * next;
-      mpStatus(reason + '，' + (delay / 1000) + ' 秒后自动重试（第 ' + (next + 1) + '/4 次）…');
+      if (MP.attempt >= 2) { mpGiveUp(reason); return; }
+      const next = MP.attempt + 1, delay = 1200 * next;
+      mpStatus(reason + '，' + (delay / 1000) + ' 秒后自动重试（第 ' + (next + 1) + '/3 次）…');
       clearTimeout(MP.retryTimer);
       MP.retryTimer = setTimeout(() => { if (MP.mode === 'create') mpCreate(next); else if (MP.mode === 'join') mpJoin(next); }, delay);
     }
-    function mpNewPeer(id) {
+    function mpNewPeer(id, stage) {
       if (typeof Peer === 'undefined') { mpStatus('联机库没加载出来（离线包/网络问题），单机可以正常玩。联网后刷新再试。'); mpBusy(false); return null; }
-      const peer = id ? new Peer(id, { debug: 0, secure: true, pingInterval: 3000, config: MP_ICE }) : new Peer({ debug: 0, secure: true, pingInterval: 3000, config: MP_ICE });
+      const opt = { debug: 0, secure: true, pingInterval: 3000, config: mpIce(stage || 0) };
+      const peer = id ? new Peer(id, opt) : new Peer(opt);
       MP.peer = peer;
       peer.on('error', e => {
         const ty = e && e.type;
         if (MP.started || MP.connected) return;
-        if (ty === 'unavailable-id' && MP.mode === 'create') { mpStatus('房间码撞了，自动换一个…'); clearTimeout(MP.retryTimer); MP.retryTimer = setTimeout(() => mpCreate(MP.attempt), 600); }
+        if (ty === 'unavailable-id' && MP.mode === 'create') { mpStatus('房间码撞了，自动换一个…'); clearTimeout(MP.retryTimer); MP.retryTimer = setTimeout(() => mpCreate(MP.attempt), 600); } // 房主id就是房间码, 不能换空id(朋友没法输码加入), 换新码才是正解
         else if (ty === 'peer-unavailable') mpScheduleRetry('还没找到房间 ' + MP.code + '（朋友可能还没建好，或房间码不对）');
         else if (ty === 'network' || ty === 'server-error' || ty === 'socket-error' || ty === 'socket-closed') mpScheduleRetry('连不上联机信令服务器');
         else mpScheduleRetry('联机出错（' + (ty || '未知') + '）');
@@ -8277,14 +8410,14 @@ Game.Story = {
       return peer;
     }
     function mpCreate(attempt) {
-      Game.Audio.unlock(); attempt = attempt || 0;
+      Game.Audio.unlock(); attempt = (typeof attempt === 'number' && isFinite(attempt)) ? attempt : 0; // 点击事件曾被当attempt传入, 重试阶梯全乱
       const keepRole = MP.role;
       mpResetConn(); MP.host = true; MP.started = false; MP.over = false; MP.mode = 'create'; MP.attempt = attempt; MP.role = keepRole;
       MP.code = mpMakeCode(); MP.reconnects = 0;
       mpEl('multi-code').style.display = 'none'; mpBusy(true);
       mpWaitStatus('正在创建房间', attempt);
-      MP.connectTimer = setTimeout(() => { if (!MP.connected && mpEl('multi-code').style.display !== 'block') mpScheduleRetry('创建房间超时，信令服务器没响应'); }, 30000);
-      const peer = mpNewPeer(mpPeerId(MP.code)); if (!peer) return;
+      MP.connectTimer = setTimeout(() => { if (!MP.connected && mpEl('multi-code').style.display !== 'block') mpScheduleRetry('创建房间超时，信令服务器没响应'); }, attempt === 0 ? 8000 : 12000);
+      const peer = mpNewPeer(mpPeerId(MP.code), 1); if (!peer) return; // 房主恒带TURN: 加入方逐档升级时房主这边也要有中继候选, 否则阶梯白升
       peer.on('open', () => {
         clearTimeout(MP.connectTimer); clearInterval(MP.statusTimer); mpBusy(false);
         const c = mpEl('multi-code'); c.textContent = MP.code; c.style.display = 'block';
@@ -8295,14 +8428,14 @@ Game.Story = {
       mpRoleUI();
     }
     function mpJoin(attempt) {
-      Game.Audio.unlock(); attempt = attempt || 0;
+      Game.Audio.unlock(); attempt = (typeof attempt === 'number' && isFinite(attempt)) ? attempt : 0;
       const code = (mpEl('multi-join-code').value || '').replace(/\D/g, '').slice(0, 6);
       mpEl('multi-join-code').value = code;
       if (code.length !== 6) { mpStatus('房间码是 6 位数字，先填对再加入。'); return; }
       mpResetConn(); MP.host = false; MP.started = false; MP.over = false; MP.mode = 'join'; MP.attempt = attempt; MP.code = code; MP.reconnects = 0;
       mpBusy(true); mpWaitStatus('正在加入房间 ' + code, attempt);
-      MP.connectTimer = setTimeout(() => { if (!MP.connected) mpScheduleRetry('加入超时（房间不存在、房主退出，或网络没打通）'); }, 35000);
-      const peer = mpNewPeer(null); if (!peer) return;
+      MP.connectTimer = setTimeout(() => { if (!MP.connected) mpScheduleRetry('加入超时（房间不存在、房主退出，或网络没打通）'); }, attempt === 0 ? 8000 : 12000);
+      const peer = mpNewPeer(null, Math.min(attempt, 2)); if (!peer) return;
       peer.on('open', () => { mpStatus('已连上信令，正在打通到房主的网络通道…'); const conn = peer.connect(mpPeerId(code), { reliable: true }); mpBindConn(conn); });
       mpRoleUI();
     }
@@ -8327,7 +8460,7 @@ Game.Story = {
       MP.role = role; MP.active = true; MP.started = true; MP.over = false; MP.resultSent = false; MP.evidence = 0; MP.blindUntil = 0;
       window.__mpActive = true;
       Game.Audio.unlock();
-      mpEl('multi-panel').classList.remove('open'); document.body.classList.add('in-game');
+      mpPanelOpen(false); document.body.classList.add('in-game');
       document.getElementById('start-overlay').style.display = 'none';
       inventory = [null, null, null, null, null, null];
       if (role === 'reporter') {
@@ -8413,9 +8546,9 @@ Game.Story = {
         }
       },
       update: (dt, t) => {
-        // 发送自身状态 ~15Hz
+        // 发送自身状态 ~10Hz(本地立即动, 远端插值; 降频防可靠通道堵包)
         const now = performance.now();
-        if (now - MP.lastSend > 66) {
+        if (now - MP.lastSend >= 100) {
           MP.lastSend = now;
           mpSend({ t:'state', role: MP.role, x: player.pos.x, y: player.pos.y, z: player.pos.z,
             floorY: player.inBasement ? -FH : (player.floorY || 0), basement: !!player.inBasement,
@@ -8500,8 +8633,10 @@ Game.Story = {
     window.__mp = MP; // 自测钩子
     // 联机 UI 绑定
     mpEl('btn-multi').disabled = false;
-    mpEl('btn-multi').addEventListener('click', () => { Game.Audio.unlock(); mpEl('multi-panel').classList.add('open'); mpRoleUI(); });
-    const mpClose = () => mpEl('multi-panel').classList.remove('open');
+    function mpPanelOpen(open) { mpEl('multi-panel').classList.toggle('open', !!open); if (canvas) canvas.style.pointerEvents = open ? 'none' : ''; } // 面板打开时画布不抢触摸, 列表走原生滚动
+    window.__mpPanelOpen = mpPanelOpen;
+    mpEl('btn-multi').addEventListener('click', () => { Game.Audio.unlock(); mpPanelOpen(true); mpRoleUI(); });
+    const mpClose = () => mpPanelOpen(false);
     mpEl('btn-close-multi').addEventListener('pointerdown', e => { e.preventDefault(); mpClose(); });
     mpEl('btn-multi-back').addEventListener('click', mpClose);
     mpEl('multi-panel').addEventListener('pointerdown', e => { if (e.target === mpEl('multi-panel')) mpClose(); });
@@ -8512,9 +8647,9 @@ Game.Story = {
       if (MP.host && MP.connected) mpSend({ t:'role', hostRole: MP.role });
       mpStatus('你选了' + (MP.role === 'guard' ? '保安' : '记者') + '。' + (MP.connected ? '' : '创建房间后把房间码发给朋友。'));
     }));
-    mpEl('btn-multi-create').addEventListener('click', mpCreate);
-    mpEl('btn-multi-join').addEventListener('click', mpJoin);
-    mpEl('multi-join-code').addEventListener('keydown', e => { if (e.key === 'Enter') mpJoin(); e.stopPropagation(); });
+    mpEl('btn-multi-create').addEventListener('click', () => mpCreate(0));
+    mpEl('btn-multi-join').addEventListener('click', () => mpJoin(0));
+    mpEl('multi-join-code').addEventListener('keydown', e => { if (e.key === 'Enter') mpJoin(0); e.stopPropagation(); });
     mpEl('btn-multi-start').addEventListener('click', () => {
       if (!(MP.host && MP.connected)) return;
       mpSend({ t:'start', hostRole: MP.role });
@@ -8532,7 +8667,8 @@ Game.Story = {
         const t = e.touches[0], dx = t.clientX - lastX, dy = t.clientY - lastY;
         lastX = t.clientX; lastY = t.clientY; moved += Math.abs(dx) + Math.abs(dy);
         const rotated = window.Game && Game.forcedLandscape && Game.forcedLandscape();
-        box.scrollTop += rotated ? dx : -dy; // 旋转90度时视觉上下对应屏幕左右
+        if (!rotated) return; // 非旋转: 交给原生overflow滚动, 手动改scrollTop会和合成器打架(双倍滚动)
+        box.scrollTop += dx; // 旋转90度时视觉上下对应屏幕左右, 原生pan-y在部分安卓失效故手动兜底
         if (moved > 6 && e.cancelable) e.preventDefault();
       }, { passive: false });
       box.addEventListener('touchend', () => { dragging = false; dragEndAt = Date.now(); setTimeout(() => { moved = 0; }, 350); }, { passive: true });
@@ -8541,19 +8677,20 @@ Game.Story = {
     mpRoleUI();
 
     function animate() {
-      requestAnimationFrame(animate);
+      scheduleAnimate();
       const rawDt = clock.getDelta();
       frameAcc += rawDt;
-      const minInterval = fpsCap >= 120 ? 0 : (1 / fpsCap) - 0.0015;
+      const minInterval = fpsCap >= 120 ? 0 : (1 / fpsCap) - 0.0002; // 容差只留0.2ms防时间戳抖动, 大容差会让60档跑到66
       if (frameAcc < minInterval) return; // 限帧：跳过本帧渲染，时间累积到下一帧
-      const dt = Math.min(frameAcc, 0.05); frameAcc = 0;
+      const dt = Math.min(frameAcc, 0.05);
+      frameAcc = minInterval ? Math.min(frameAcc - minInterval, minInterval) : 0; // 保留余数: 90Hz屏上限60时旧版丢余数只有45帧, 现22/11ms交替平均60
       const t = clock.elapsedTime;
       fpsFrames++; fpsTime += dt;
       if (fpsTime >= 0.5) { const fps = fpsFrames / fpsTime; fpsEl.textContent = 'FPS ' + Math.round(fps); fpsFrames = 0; fpsTime = 0;
         // 动态分辨率: 卡顿时自动降,流畅后恢复,防楼梯间掉帧
         const base = QUALITY[currentQuality].pixelRatio; const cur = renderer.getPixelRatio();
         const targetFps = Math.min(fpsCap, 90);
-        const prFloor = Math.max(0.85, base * 0.8); // 下限保清晰,不糊
+        const prFloor = Math.min(base, Math.max(0.85, base * 0.8)); // 下限保清晰,不糊; 低内存安卓base=0.8时下限不高于base
         if (fps < targetFps * 0.6 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.16)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
         else if (fps < targetFps * 0.82 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.08)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
         else if (fps > targetFps * 0.97 && cur < base && !lowEmergencyDone) { renderer.setPixelRatio(Math.min(base, cur + 0.08)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
@@ -8676,7 +8813,7 @@ Game.Story = {
       }
     }
     if (window.BootUI) await BootUI.yield('正在渲染第一帧', 96, '马上进主菜单');
-    animate();
+    scheduleAnimate();
     onResize(); // 强制尺寸+渲染首帧，成功后才允许点开始
     if (window.BootUI) BootUI.ready();
     document.addEventListener('gesturestart', e => e.preventDefault());
