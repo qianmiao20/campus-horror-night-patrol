@@ -140,6 +140,7 @@ body.desktop #crosshair { width:5px; height:5px; margin:-2.5px; }
 #btn-sprint.on { background:radial-gradient(circle at 35% 28%, rgba(180,255,205,0.5), rgba(20,90,50,0.55) 70%); border-color:#7ee2a0; color:#dfffe9; box-shadow:0 0 16px rgba(126,226,160,0.45), inset 0 1px 0 rgba(255,255,255,0.4); }
 #vignette { position:absolute; inset:0; pointer-events:none; z-index:20; background:radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,0.68) 100%); box-shadow:inset 14px 0 34px -18px rgba(255,40,40,0.16), inset -14px 0 34px -18px rgba(40,120,255,0.16), inset 0 0 90px rgba(0,0,0,0.55); }
 body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+  body.in-game #menu-fx, body.in-game #film-grain { display:none !important; } /* v2.6.2 进游戏后菜单DOM动效彻底停,不占合成器 */
 #film-grain { position:absolute; inset:-60px; pointer-events:none; z-index:21; opacity:0.055; mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grainShift 0.9s steps(6) infinite; }
@@ -674,7 +675,7 @@ body.ending-mode #escape-guide { display:none !important; }
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.6.1 · 联机修复版</div>
+    <div id="version-badge">v2.6.2 · 性能版</div>
     <div id="menu-loading" style="position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(210,218,208,.5);font-size:11px;letter-spacing:2px;z-index:2"></div>
     <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
@@ -5052,8 +5053,8 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
   const stairs = [];
   let flicker = null, dustGeo = null, dustCount = 0, dustSpeed = null;
 
-  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 8; tex.encoding = THREE.sRGBEncoding; return tex; }
-  function makeDataTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 8; tex.encoding = THREE.LinearEncoding; return tex; }
+  function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = /iPhone|iPad/.test(navigator.userAgent || '') ? 1 : 4;; tex.encoding = THREE.sRGBEncoding; return tex; }
+  function makeDataTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = /iPhone|iPad/.test(navigator.userAgent || '') ? 1 : 4;; tex.encoding = THREE.LinearEncoding; return tex; }
   // 高度图 -> 法线贴图 (Sobel)，程序化生成，无外部资源
   function makeNormalTexture(size, painter, strength, rx, ry) {
     const c = document.createElement('canvas'); c.width = c.height = size; const ctx = c.getContext('2d');
@@ -5066,7 +5067,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       out.data[i] = (dx * inv * 0.5 + 0.5) * 255; out.data[i + 1] = (dy * inv * 0.5 + 0.5) * 255; out.data[i + 2] = inv * 255; out.data[i + 3] = 255;
     }
     ctx.putImageData(out, 0, 0);
-    const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = 8; tex.encoding = THREE.LinearEncoding; return tex;
+    const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = /iPhone|iPad/.test(navigator.userAgent || '') ? 1 : 4;; tex.encoding = THREE.LinearEncoding; return tex;
   }
   function grayStains(ctx, s, n, base, spread, minR, maxR, a) { for (let i = 0; i < n; i++) { const v = Math.max(0, Math.min(255, base + (Math.random() - 0.5) * spread)) | 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (a * (0.4 + Math.random() * 0.6)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(Math.random() * s, Math.random() * s, minR + Math.random() * (maxR - minR), 0, Math.PI * 2); ctx.fill(); } }
   function grayNoise(ctx, s, n, base, spread) { for (let i = 0; i < n; i++) { const v = Math.max(0, Math.min(255, base + (Math.random() - 0.5) * spread)) | 0; ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; ctx.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2); } }
@@ -5574,7 +5575,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       ctx.beginPath(); ctx.arc(256, 658, 42, 0, 6.29); ctx.stroke();
       ctx.strokeRect(66, 612, 92, 92); ctx.strokeRect(354, 612, 92, 92);
       ctx.fillStyle = 'rgba(10,12,10,0.16)'; for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 768, 14 + Math.random() * 42, 0, 6.29); ctx.fill(); } }
-    const fieldTex = new THREE.CanvasTexture(fieldCanvas); fieldTex.anisotropy = 4; fieldTex.encoding = THREE.sRGBEncoding;
+    const fieldTex = new THREE.CanvasTexture(fieldCanvas); fieldTex.anisotropy = /iPhone|iPad/.test(navigator.userAgent || '') ? 1 : 4; fieldTex.encoding = THREE.sRGBEncoding;
     flatPlane(18, 27, 23, 8.5, new THREE.MeshStandardMaterial({ map: fieldTex, roughnessMap: floorRoughTex, roughness: 0.42, metalness: 0.05, envMapIntensity: 1.15 }), 0.015);
     // 篮球架 x2 / 足球门 x2
     function hoop(x, z, dir) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.4, 8), M.metal); pole.position.set(x, 1.7, z); pole.castShadow = true; scene.add(pole);
@@ -6221,7 +6222,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
 
 
     // ===== 学校元素增补（静态，矩阵冻结规则自动覆盖）=====
-    function canvasTex(w, h, painter) { const c = document.createElement('canvas'); c.width = w; c.height = h; painter(c.getContext('2d'), w, h); const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8; return tex; }
+    function canvasTex(w, h, painter) { const c = document.createElement('canvas'); c.width = w; c.height = h; painter(c.getContext('2d'), w, h); const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = /iPhone|iPad/.test(navigator.userAgent || '') ? 1 : 4;; return tex; }
     function signPlane(w, h, tex, x, y, z, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }
     const eyeChartTex = canvasTex(256, 320, (ctx, w, h) => { ctx.fillStyle = '#d9d4c2'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#24304a'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('眼保健操', 128, 42);
       ctx.font = '19px sans-serif'; ctx.fillStyle = '#3a3a3a'; ['第一节 按揉攒竹穴', '第二节 按压睛明穴', '第三节 按揉四白穴', '第四节 按太阳穴', '轮刮眼眶'].forEach((t, i) => ctx.fillText(t, 128, 92 + i * 42));
@@ -6457,7 +6458,8 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     if (Math.sin(t * 1.7) > 0.995) { flicker.intensity = 0.05; return; }
     flicker.intensity = C.lighting.flicker.intensity * (0.82 + 0.18 * Math.sin(t * 3.2)) * (Math.sin(t * 0.9) > 0.96 ? 0.25 : 1);
   };
-  S.updateDust = function (dt, t) { if (S.dustMat) S.dustMat.uniforms.uTime.value = t; if (S.volumetricMats) S.volumetricMats.forEach(m => m.uniforms.uTime.value = t); if (!dustGeo) return; const arr = dustGeo.attributes.position.array; for (let i = 0; i < dustCount; i++) { arr[i * 3 + 1] += dustSpeed[i] * dt; if (arr[i * 3 + 1] > 2 * FLOOR_H + 3) arr[i * 3 + 1] = 0.02; arr[i * 3] += Math.sin(t * 0.5 + i * 0.7) * 0.0006; arr[i * 3 + 2] += Math.cos(t * 0.4 + i * 0.5) * 0.0006; } dustGeo.attributes.position.needsUpdate = true; };
+  S.dustLimit = 320; S.setDustLimit = function (n) { S.dustLimit = Math.min(dustCount, n); if (dustGeo) dustGeo.setDrawRange(0, S.dustLimit); };
+  S.updateDust = function (dt, t) { if (S.dustMat) S.dustMat.uniforms.uTime.value = t; if (S.volumetricMats) S.volumetricMats.forEach(m => m.uniforms.uTime.value = t); if (!dustGeo) return; const arr = dustGeo.attributes.position.array; for (let i = 0; i < S.dustLimit; i++) { arr[i * 3 + 1] += dustSpeed[i] * dt; if (arr[i * 3 + 1] > 2 * FLOOR_H + 3) arr[i * 3 + 1] = 0.02; arr[i * 3] += Math.sin(t * 0.5 + i * 0.7) * 0.0006; arr[i * 3 + 2] += Math.cos(t * 0.4 + i * 0.5) * 0.0006; } dustGeo.attributes.position.needsUpdate = true; };
 
   Game.Scene = S;
 })();
@@ -6656,7 +6658,7 @@ Game.Story = {
     if (window.BootUI) await BootUI.yield('正在启动画面引擎', 12, '检测 WebGL / 显卡');
     const canvas = document.getElementById('game');
     let renderer;
-    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: C.quality.antialias, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); }
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !/iPhone|iPad/.test(navigator.userAgent || '') && C.quality.antialias, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false }); } // v2.6.2 Grok:iOS关MSAA
     catch (e) { throw new Error('这台设备开不了 WebGL，请换浏览器（Chrome/系统浏览器）再试：' + e.message); }
     try { const _dbg = renderer.getContext().getExtension('WEBGL_debug_renderer_info'); const _glName = _dbg ? String(renderer.getContext().getParameter(_dbg.UNMASKED_RENDERER_WEBGL) || '') : ''; window.__bootGLRenderer = _glName; window.__bootSoftwareGL = /swiftshader|basic render|llvmpipe|software/i.test(_glName); } catch (e) { window.__bootSoftwareGL = false; } // Windows没装显卡驱动=Basic Render Driver软件渲染, 编译极慢
     renderer.setPixelRatio(C.quality.pixelRatio); const _vs1 = Game.viewSize(); renderer.setSize(_vs1.w, _vs1.h); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.shadowMap.autoUpdate = false;
@@ -6760,6 +6762,52 @@ Game.Story = {
         for (const o of list) if (o.parent) o.parent.remove(o);
       }
       world.scene.add(mergedGroup);
+      // v2.6.2 Grok楼层裁剪:合并块包围球太大视锥剔不掉,室内只画当前层±1,室外/序章全显
+      world.floorCullList = [];
+      function floorBandAt(x, y, z) {
+        if (y < -0.5) return 'B';
+        const outside = Math.abs(x) > 9.4 || z > 10.8 || z < -36.8;
+        if (outside && y < 8) return 'out';
+        if (y < 3.15) return 0;
+        if (y < 6.55) return 1;
+        return 2;
+      }
+      const _fp = new THREE.Vector3();
+      function tagFloor(o) {
+        let x, y, z;
+        if (o.geometry && o.geometry.boundingBox && o.parent === mergedGroup) {
+          const b = o.geometry.boundingBox;
+          x = (b.min.x + b.max.x) / 2; y = (b.min.y + b.max.y) / 2; z = (b.min.z + b.max.z) / 2;
+        } else {
+          o.getWorldPosition(_fp); x = _fp.x; y = _fp.y; z = _fp.z;
+        }
+        o.userData.floorBand = floorBandAt(x, y, z);
+        world.floorCullList.push(o);
+      }
+      mergedGroup.children.forEach(m => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); tagFloor(m); });
+      world.scene.traverse(o => {
+        if (!o.isMesh || o.parent === mergedGroup || _isAnim(o)) return;
+        const m = o.material;
+        if (!m || Array.isArray(m) || m.transparent || m.isShaderMaterial) return;
+        tagFloor(o);
+      });
+      world.applyFloorCull = function (floorIdx, inBasement, forceAll) {
+        const x = player.pos.x, y = player.pos.y, z = player.pos.z;
+        const outside = !inBasement && y >= -0.4 && (Math.abs(x) > 9.4 || z > 10.8 || z < -36.8);
+        const showAll = !!forceAll || outside;
+        for (let i = 0; i < world.floorCullList.length; i++) {
+          const o = world.floorCullList[i];
+          let v = true;
+          if (!showAll) {
+            const b = o.userData.floorBand;
+            if (inBasement) v = (b === 'B' || b === 'out');
+            else v = (b === 'out' || b === floorIdx || b === floorIdx - 1 || b === floorIdx + 1 || (floorIdx === 0 && b === 'B'));
+          }
+          if (o.visible !== v) o.visible = v;
+        }
+      };
+      world._cullF = -999; world._cullB = null;
+      try { world.applyFloorCull(player.floorIndex || 0, !!player.inBasement); } catch (e) {}
       world.scene.traverse(o => { if (o.isMesh) mergeStats.after++; });
     } catch (e) { /* 合并失败不影响游戏: 原场景照常 */ }
     // 静态场景冻结矩阵: 静态mesh不再每帧重算matrix
@@ -6770,7 +6818,7 @@ Game.Story = {
     // 场景仍由 renderer 做 ACES+sRGB 输出到 RT，最终 shader 只做分级等，避免双重 gamma。
     const PostFX = (function () {
       const state = { enabled: true, failed: false, quality: 'mid', w: 2, h: 2,
-        bloomLevels: 1, aoSamples: 6, dof: false, ca: 0.6, grain: 0.028, motion: 0, postScale: 1, fps120: false, direct: false };
+        bloomLevels: 1, aoSamples: 6, dof: false, ca: 0.6, grain: 0.028, motion: 0, postScale: 1, dynScale: 1, depthOn: -1, fps120: false, direct: false };
       let rtScene = null, rtBright = null, rtBlurA = null, rtBlurB = null, rtBright2 = null, rtBlur2A = null, rtBlur2B = null;
       const fsScene = new THREE.Scene();
       const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -6821,7 +6869,7 @@ Game.Story = {
         '  vec3 col;',
         '  if (coc > 0.03) {',
         '    col = sampleCA(uv); float wsum = 1.0; float rad = coc * 5.5;',
-        '    for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398 + hash12(uv * uRes) * 0.6;',
+        '    for (int i = 0; i < 4; i++) { float a = float(i) * 1.570796;',
         '      vec2 o = vec2(cos(a), sin(a)) * rad * texel * (0.55 + 0.45 * fract(float(i) * 0.618));',
         '      col += texture2D(tDiffuse, uv + o).rgb; wsum += 1.0; }',
         '    col /= wsum;',
@@ -6858,17 +6906,17 @@ Game.Story = {
         '    vec3 N = normalize(cross(dFdx(P), dFdy(P)));',
         '    if (dot(N, normalize(-P)) < 0.0) N = -N;',
         '    float radiusPx = clamp(0.68 / max(0.35, dist) * uProjScale, 5.0, 52.0);',
-        '    float rot = hash12(gl_FragCoord.xy) * 6.28318;',
+        '    float rot = 2.4;',
         '    float occ = 0.0;',
-        '    for (int i = 0; i < 12; i++) { if (i >= uAOSamples) break;',
+        '    for (int i = 0; i < 4; i++) {',
         '      float fi = float(i); float ang = rot + fi * 2.39996;',
-        '      float rr = sqrt((fi + 0.5) / 12.0) * radiusPx;',
+        '      float rr = sqrt((fi + 0.5) / 4.0) * radiusPx;',
         '      vec2 suv = uv + vec2(cos(ang), sin(ang)) * rr * texel;',
         '      if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) continue;',
         '      vec3 S = viewPos(suv); vec3 v = S - P; float d = length(v);',
         '      if (d < 0.02 || d > 1.4) continue;',
         '      occ += max(dot(N, v / d) - 0.12, 0.0) * (1.0 - smoothstep(0.12, 1.1, d)); }',
-        '    float ao = clamp(1.0 - occ / float(uAOSamples) * uAOStrength, 0.58, 1.0);',
+        '    float ao = clamp(1.0 - occ / float(uAOSamples) * uAOStrength, 0.72, 1.0);',
         '    col *= ao;',
         '  }',
         // ---- Bloom 合成（只让灯/月亮/闪光辉光）----
@@ -6885,7 +6933,7 @@ Game.Story = {
         '  float vig = 1.0 - smoothstep(0.42, 1.18, length((uv - 0.5) * vec2(1.25, 1.0)) * 1.55);',
         '  col *= mix(0.42, 1.0, vig);',
         '  float grain = hash12(gl_FragCoord.xy + fract(uTime) * 371.0) - 0.5;',
-        '  col += grain * uGrain * (0.35 + 0.65 * (1.0 - luma(col)));',
+        '  col += grain * uGrain;',
         '  gl_FragColor = vec4(col, 1.0);',
         '}'
       ].join('\n'),
@@ -6896,11 +6944,11 @@ Game.Story = {
         uBloom: { value: 0.32 }, uGrain: { value: 0.028 }, uCA: { value: 0.6 }, uMotion: { value: 0 }, uUseDepth: { value: 1 } });
       const dummyTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
       dummyTex.needsUpdate = true;
-      function makeRT(w, h, withDepth) {
+      function makeRT(w, h, withDepth, withDepthTex) {
         const opts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: !!withDepth, stencilBuffer: false };
         const rt = new THREE.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), opts);
         rt.texture.encoding = THREE.sRGBEncoding;
-        if (withDepth && renderer.capabilities.isWebGL2) {
+        if (withDepthTex && renderer.capabilities.isWebGL2) {
           rt.depthTexture = new THREE.DepthTexture(Math.max(2, w), Math.max(2, h));
           rt.depthTexture.format = THREE.DepthFormat; rt.depthTexture.type = THREE.UnsignedIntType;
         }
@@ -6909,7 +6957,7 @@ Game.Story = {
       function disposeRT(rt) { if (!rt) return; if (rt.depthTexture) rt.depthTexture.dispose(); rt.dispose(); }
       function alloc(w, h) {
         [rtScene, rtBright, rtBlurA, rtBlurB, rtBright2, rtBlur2A, rtBlur2B].forEach(disposeRT);
-        rtScene = makeRT(w, h, true);
+        rtScene = makeRT(w, h, true, state.aoSamples > 0 || state.dof); // 深度纹理按需:iOS无AO/DOF就不分配
         const hw = Math.max(2, w >> 1), hh = Math.max(2, h >> 1), qw = Math.max(2, w >> 2), qh = Math.max(2, h >> 2);
         rtBright = makeRT(hw, hh, false); rtBlurA = makeRT(hw, hh, false); rtBlurB = makeRT(hw, hh, false);
         rtBright2 = makeRT(qw, qh, false); rtBlur2A = makeRT(qw, qh, false); rtBlur2B = makeRT(qw, qh, false);
@@ -6927,12 +6975,22 @@ Game.Story = {
         get enabled() { return state.enabled && !state.failed && !state.direct; }, // 低画质直渲:零后期pass
         setQuality(q, fps120) {
           state.quality = q; if (fps120 != null) state.fps120 = !!fps120;
-          const IS_IOS = /iPhone|iPad/.test(navigator.userAgent || '');
-          state.direct = (q === 'low'); // 低:直渲+CSS暗角,iOS最流畅且不糊
-          if (q === 'high' && state.fps120) { state.bloomLevels = 1; state.aoSamples = 4; state.dof = false; state.ca = 0.25; state.grain = 0.01; state.postScale = 1; }
-          else if (q === 'high') { state.bloomLevels = 2; state.aoSamples = IS_IOS ? 8 : 10; state.dof = true; state.ca = 0.35; state.grain = 0.012; state.postScale = 1; }
-          else if (q === 'mid') { state.bloomLevels = 1; state.aoSamples = 6; state.dof = false; state.ca = 0.25; state.grain = 0.008; state.postScale = 1; }
-          else { state.bloomLevels = 0; state.aoSamples = 0; state.dof = false; state.ca = 0; state.grain = 0; state.postScale = 1; }
+          state.dynScale = 1;
+          const ios = /iPhone|iPad/.test(navigator.userAgent || '');
+          state.direct = (q === 'low');
+          if (q === 'high' && state.fps120) {
+            state.bloomLevels = 1; state.aoSamples = 0; state.dof = false;
+            state.ca = 0.15; state.grain = 0.004; state.postScale = ios ? 0.67 : 0.85;
+          } else if (q === 'high') {
+            state.bloomLevels = ios ? 1 : 2; state.aoSamples = ios ? 0 : 4; state.dof = !ios;
+            state.ca = 0.2; state.grain = ios ? 0.004 : 0.01; state.postScale = ios ? 0.72 : 1;
+          } else if (q === 'mid') {
+            state.bloomLevels = 1; state.aoSamples = ios ? 0 : 4; state.dof = false;
+            state.ca = 0.15; state.grain = 0.004; state.postScale = ios ? 0.75 : 0.9;
+          } else {
+            state.bloomLevels = 0; state.aoSamples = 0; state.dof = false;
+            state.ca = 0; state.grain = 0; state.postScale = 1;
+          }
           const vig = document.getElementById('vignette'), grain = document.getElementById('film-grain');
           if (vig) vig.style.display = this.enabled ? 'none' : 'block';
           if (grain) grain.style.display = 'none';
@@ -6941,11 +6999,23 @@ Game.Story = {
           if (state.direct) { if (world.dustMat) world.dustMat.uniforms.uPixelRatio.value = renderer.getPixelRatio(); return; }
           try {
             const size = new THREE.Vector2(); renderer.getDrawingBufferSize(size);
-            const w = Math.max(2, Math.round(size.x * state.postScale)), h = Math.max(2, Math.round(size.y * state.postScale));
-            if (w !== state.w || h !== state.h || !rtScene) alloc(w, h);
+            const s = state.postScale * (state.dynScale || 1);
+            const w = Math.max(2, Math.round(size.x * s)), h = Math.max(2, Math.round(size.y * s));
+            const depthOn = (state.aoSamples > 0 || state.dof) ? 1 : 0;
+            if (w !== state.w || h !== state.h || !rtScene || depthOn !== state.depthOn) {
+              state.depthOn = depthOn;
+              alloc(w, h);
+            }
             if (world.dustMat) world.dustMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
           } catch (e) { state.failed = true; }
         },
+        setDynScale(v) {
+          const s = Math.max(0.55, Math.min(1, v));
+          if (Math.abs(s - (state.dynScale || 1)) < 0.02) return;
+          state.dynScale = s;
+          this.resize();
+        },
+        getDynScale() { return state.dynScale || 1; },
         render(scene, camera, time, motion) {
           if (!this.enabled) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
           try {
@@ -6971,9 +7041,9 @@ Game.Story = {
             u.uProj11.value = camera.projectionMatrix.elements[5];
             u.uProjScale.value = state.h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
             u.uAOSamples.value = state.aoSamples;
-            u.uAOStrength.value = state.quality === 'high' ? 1.85 : 1.35;
+            u.uAOStrength.value = state.quality === 'high' ? 0.95 : 0.75;
             u.uDOF.value = state.dof ? 1 : 0;
-            u.uBloom.value = state.bloomLevels ? (state.quality === 'high' ? 0.52 : 0.42) : 0;
+            u.uBloom.value = state.bloomLevels ? (state.quality === 'high' ? 0.5 : 0.4) : 0;
             u.uGrain.value = state.grain; u.uCA.value = state.ca;
             u.uMotion.value = (state.quality === 'high') ? (motion || 0) : 0;
             pass(compMat, null);
@@ -7247,10 +7317,11 @@ Game.Story = {
     const IS_IOS = /iPhone|iPad/.test(navigator.userAgent || '');
     const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
     const ANDROID_LOW_MEM = IS_ANDROID && (navigator.deviceMemory || 8) <= 4;
+    // v2.6.2 档位重定标(Qian 14Pro实测:旧高档<30帧+满屏噪点,旧低档糊): 流畅优先,画质只降一点
     const QUALITY = {
-      low:  { pixelRatio: ANDROID_LOW_MEM ? 0.8 : 1.0, shadows: false, shadowSize: 0, pointLights: 4, label: '低：直渲无后期/无阴影，流畅优先' },
-      mid:  { pixelRatio: IS_IOS ? 1.35 : (IS_ANDROID ? 1.25 : 1.5), shadows: true, shadowSize: 512, pointLights: 6, label: '中：手电阴影+轻后期，60帧推荐档' },
-      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, IS_IOS ? 1.6 : 1.75), shadows: true, shadowSize: IS_IOS ? 768 : 1024, pointLights: 9, label: '高：电影画质，月光+手电双阴影' }
+      low:  { pixelRatio: ANDROID_LOW_MEM ? 0.75 : (IS_IOS ? 0.9 : 1.0), shadows: false, shadowSize: 0, pointLights: IS_IOS ? 2 : 4, dust: 120, label: '低：直渲无后期/无阴影，流畅优先（中端安卓/老iPhone）' },
+      mid:  { pixelRatio: IS_IOS ? 1.15 : (IS_ANDROID ? 1.25 : 1.5), shadows: true, shadowSize: 512, pointLights: IS_IOS ? 3 : 6, dust: 220, label: '中：手电阴影+轻后期，60帧推荐档（14Pro/小米15）' },
+      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, IS_IOS ? 1.25 : 1.75), shadows: true, shadowSize: IS_IOS ? 512 : 1024, pointLights: IS_IOS ? 4 : 8, dust: 320, label: IS_IOS ? '高：手电阴影+轻后期（旗舰机，卡就切中）' : '高：电影画质，月光+手电双阴影（电脑）' }
     };
     // 点光源池: 15盏全开是iOS卡顿主因之一。只开最近N盏且数量恒定,换灯不触发shader重编译
     let pointLightPool = null, pointLightBudget = 6, lightPoolT = 0;
@@ -7280,13 +7351,36 @@ Game.Story = {
       const cfg = QUALITY[q];
       renderer.setPixelRatio(cfg.pixelRatio);
       { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
-      renderer.shadowMap.enabled = true;
-      world.scene.environment = (q === 'low') ? null : (world.envTex || null); // 低档关环境反射省fragment
+      renderer.shadowMap.enabled = (q !== 'low');
+      world.scene.environment = (q === 'low') ? null : (world.envTex || null);
+      if (IS_IOS) { // 法线贴图iOS低/中卸、高装回(不dispose,共享材质判!==防重复编译)
+        world.scene.traverse(o => {
+          const m = o.material;
+          if (!m || Array.isArray(m) || m.isShaderMaterial) return;
+          if (m.userData._nm === undefined) m.userData._nm = m.normalMap || null;
+          const next = (q === 'high') ? m.userData._nm : null;
+          if (m.normalMap !== next) { m.normalMap = next; m.needsUpdate = true; }
+        });
+      }
       pointLightBudget = cfg.pointLights || 6; refreshPointLights();
-      document.body.classList.toggle('perf-mode', q !== 'high'); PostFX.setQuality(q, (typeof fpsCap !== 'undefined' && fpsCap >= 120)); PostFX.resize();
-      // 阴影分档: 低全关 / 中只手电 / 高月光+手电。切换时预编译,避免进游戏现编译卡顿
-      if (world.moon) { world.moon.castShadow = (q === 'high'); const ms = IS_IOS ? 1024 : 2048; if (world.moon.shadow.mapSize.x !== ms) { world.moon.shadow.mapSize.set(ms, ms); if (world.moon.shadow.map) { world.moon.shadow.map.dispose(); world.moon.shadow.map = null; } } }
-      if (player.spot) { player.spot.castShadow = (q !== 'low'); if (cfg.shadowSize && player.spot.shadow.mapSize.x !== cfg.shadowSize) { player.spot.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize); if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; } } }
+      if (world.setDustLimit) world.setDustLimit(cfg.dust || 320);
+      document.body.classList.add('perf-mode'); /* HUD毛玻璃全档关(适配保留) */ PostFX.setQuality(q, (typeof fpsCap !== 'undefined' && fpsCap >= 120)); PostFX.resize();
+      if (world.moon) {
+        world.moon.castShadow = (q === 'high' && !IS_IOS); // iOS月光不投阴影(光强0.12不值得全楼阴影pass)
+        const ms = 1024;
+        if (world.moon.shadow.mapSize.x !== ms) {
+          world.moon.shadow.mapSize.set(ms, ms);
+          if (world.moon.shadow.map) { world.moon.shadow.map.dispose(); world.moon.shadow.map = null; }
+        }
+      }
+      if (player.spot) {
+        player.spot.castShadow = (q !== 'low');
+        const ss = IS_IOS ? 512 : (cfg.shadowSize || 1024);
+        if (ss && player.spot.shadow.mapSize.x !== ss) {
+          player.spot.shadow.mapSize.set(ss, ss);
+          if (player.spot.shadow.map) { player.spot.shadow.map.dispose(); player.spot.shadow.map = null; }
+        }
+      }
       if (!started && !skipCompile) { try { renderer.compile(world.scene, player.camera); } catch (e) {} } // 首次启动的编译交给可跳过的预热阶段, 不在这里同步卡死
       document.querySelectorAll('.quality-btn').forEach(b => { b.style.borderColor = b.dataset.q === q ? '#9db29a' : '#3a434c'; b.style.color = b.dataset.q === q ? '#9db29a' : '#e6ebf0'; });
       const hint = document.getElementById('quality-hint'); if (hint) hint.textContent = cfg.label;
@@ -7320,6 +7414,7 @@ Game.Story = {
         if (player.spot) player.spot.intensity = 1.6; // 连手电阴影program一起预热
         if (player.beamCone) player.beamCone.visible = true; // v2.6 光锥shader也在预热期编译,消除首次开手电卡顿
         renderer.shadowMap.needsUpdate = true;
+        if (world.applyFloorCull) world.applyFloorCull(0, false, true); // 预热各区域视角全显
         for (let i = 0; i < _views.length && warmAlive(); i++) {
           const v = _views[i];
           player.pos.set(v[0], v[1], v[2]); player.yawObj.rotation.y = v[3]; refreshPointLights(); renderFrame(0);
@@ -7330,6 +7425,7 @@ Game.Story = {
         if (player.spot && !player.flashlightOn) player.spot.intensity = 0;
         if (player.beamCone) player.beamCone.visible = !!player.flashlightOn;
         player.pos.copy(_svPos); player.yawObj.rotation.y = _svYaw;
+        if (world.applyFloorCull) world.applyFloorCull(player.floorIndex || 0, !!player.inBasement);
         renderer.setPixelRatio(_svPr); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
         if (window.BootUI) BootUI.hideSkip();
         try { PostFX.resize(); refreshPointLights(); } catch (e) {}
@@ -7361,7 +7457,7 @@ Game.Story = {
     const G = { x: 0, y: 0, z: 6, wp: 1, dir: 1, state: 'patrol', loseT: 0, walkT: 0, stepT: 0, heartT: 0, chaseHinted: false,
       lastX: 0, lastY: 0, lastZ: 6, searchT: 0, searchPt: null, inv: null, invWait: 0, queue: [], hunt: null, stareT: 0, stareCd: 9 + Math.random() * 8,
       route: [], routeTx: 0, routeTy: 0, routeTz: 0, voiceCd: {}, lastVoiceAt: -99, whisperT: 14 + Math.random() * 14, chaseVoiceT: 0, twitchT: 3 + Math.random() * 5, twitchOn: 0, stuckT: 0, prevX: 0, prevZ: 6, blindedUntil: -1, pointT: 0, lungeT: 0, lungeCd: 0 }; // v2.5 指认/扑抓动作
-    window.__game = { player: player, guard: guard, G: G, world: world, renderer: renderer, mergeStats: mergeStats, applyQuality: applyQuality, refreshPointLights: refreshPointLights, prog: prog, runStats: runStats, startEnding: startEnding, evidenceInView: evidenceInView, input: input, getInventory: () => inventory, isStarted: () => started, flashCdUntil: () => flashCdUntil, gameTime: () => gameTime, difficulty: () => difficulty, setDifficulty: applyDifficulty, hideLeft: () => hideLeft, setHideLeft: v => { hideLeft = v; }, enterHide: enterHide, exitHide: exitHide, ghostFace: ghostFace, emitNoise: emitNoise, lockpick: () => lockpick, startLockpick: startLockpick, updateObjective: updateObjective, guardTest: { pathTo: guardPathTo, route: buildGuardRoute } }; // 自测钩子(无副作用)
+    window.__game = { player: player, guard: guard, G: G, world: world, renderer: renderer, mergeStats: mergeStats, applyQuality: applyQuality, refreshPointLights: refreshPointLights, prog: prog, runStats: runStats, startEnding: startEnding, evidenceInView: evidenceInView, input: input, getInventory: () => inventory, isStarted: () => started, flashCdUntil: () => flashCdUntil, gameTime: () => gameTime, difficulty: () => difficulty, setDifficulty: applyDifficulty, hideLeft: () => hideLeft, setHideLeft: v => { hideLeft = v; }, enterHide: enterHide, exitHide: exitHide, ghostFace: ghostFace, emitNoise: emitNoise, lockpick: () => lockpick, startLockpick: startLockpick, updateObjective: updateObjective, guardTest: { pathTo: guardPathTo, route: buildGuardRoute }, applyFloorCull: world.applyFloorCull, cullCount: () => (world.floorCullList || []).length, quality: () => currentQuality }; // 自测钩子(无副作用)
     // ===== 保安语录（字幕条 + 低沉合成音，带冷却防刷屏）=====
     const guardVoiceEl = document.getElementById('guard-voice');
     let guardVoiceHideAt = 0;
@@ -8241,6 +8337,7 @@ Game.Story = {
     }
     function startIntro() {
       intro.active = true; intro.t = 0; intro.said = {};
+      if (world.applyFloorCull) world.applyFloorCull(0, false, true); // 序章镜头在围栏外,整栋楼全显
       started = true; armFirstFrameWatchdog();
       prog.enteredBuilding = false; updateObjective();
       player.teleport(-10.5, 0, 31.2, 0, false); player.locked = true;
@@ -8255,6 +8352,7 @@ Game.Story = {
     function finishIntro() {
       if (!intro.active) return;
       intro.active = false; cutOverlay.classList.remove('open'); document.body.classList.remove('intro-mode');
+      if (world.applyFloorCull) world.applyFloorCull(player.floorIndex || 0, !!player.inBasement);
       cutCaption.style.opacity = '0'; cutFade.style.opacity = '0';
       car.visible = false; companion.visible = false;
       if (world.moon && intro.moonI != null) world.moon.intensity = intro.moonI;
@@ -9696,16 +9794,26 @@ Game.Story = {
       if (fpsTime >= 0.5) { const fps = fpsFrames / fpsTime; fpsEl.textContent = 'FPS ' + Math.round(fps); fpsFrames = 0; fpsTime = 0;
         // 动态分辨率: 卡顿时自动降,流畅后恢复,防楼梯间掉帧
         const base = QUALITY[currentQuality].pixelRatio; const cur = renderer.getPixelRatio();
-        const targetFps = Math.min(fpsCap, 90);
-        const prFloor = Math.min(base, Math.max(0.85, base * 0.8)); // 下限保清晰,不糊; 低内存安卓base=0.8时下限不高于base
-        if (fps < targetFps * 0.6 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.16)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
-        else if (fps < targetFps * 0.82 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.08)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
-        else if (fps > targetFps * 0.97 && cur < base && !lowEmergencyDone) { renderer.setPixelRatio(Math.min(base, cur + 0.08)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+        const targetFps = fpsCap; // 追满上限,120档追120
+        if (IS_IOS && currentQuality !== 'low' && PostFX.setDynScale) {
+          let s = PostFX.getDynScale();
+          const floorS = currentQuality === 'high' ? 0.62 : 0.7;
+          if (fps < targetFps * 0.72 && s > floorS) PostFX.setDynScale(s - 0.08);
+          else if (fps > targetFps * 0.96 && s < 1 && !lowEmergencyDone) PostFX.setDynScale(Math.min(1, s + 0.05));
+        } else {
+          const prFloor = Math.min(base, Math.max(IS_IOS ? 0.7 : 0.75, base * 0.62));
+          if (fps < targetFps * 0.6 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.12)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+          else if (fps < targetFps * 0.82 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.06)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+          else if (fps > targetFps * 0.97 && cur < base && !lowEmergencyDone) { renderer.setPixelRatio(Math.min(base, cur + 0.06)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
+        }
         // 持续低帧/内存吃紧 -> 自动降一档画质 (不覆盖用户保存的偏好)
         if (started && !paused && !storyMode && fps < Math.min(42, fpsCap * 0.7) && fpsCap > 30) { if (++lowFpsStreak >= 3) { lowFpsStreak = 0; autoDegrade('帧率过低'); } }
         else if (lowFpsStreak > 0) lowFpsStreak--;
         if (started && performance.memory && performance.memory.jsHeapSizeLimit > 0 && performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit > 0.85) autoDegrade('内存吃紧'); }
-      frameNo++; renderer.shadowMap.needsUpdate = (currentQuality !== 'low' && frameNo % 2 === 0); // 阴影隔帧更新,低档无阴影
+      frameNo++;
+      const flashMove = !!(player.flashlightOn && player.planarSpeed > 0.6);
+      const shadowEvery = flashMove ? 2 : 5;
+      renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled && (player.flashlightOn || (world.moon && world.moon.castShadow)) && (frameNo % shadowEvery === 0);
       if (!started || storyMode) return; // 开始页/字幕全屏遮挡: 不渲染, 防进游戏发热卡顿
       if (intro.active) { try { updateIntro(dt); } catch (e) { finishIntro(); } renderFrame(0); renderedFrames++; return; }
       if (cutscene.active) { try { updateEscapeCutscene(dt); } catch (e) { finishEscapeCutscene(); } renderFrame(0); renderedFrames++; return; }
@@ -9716,6 +9824,10 @@ Game.Story = {
       if (cameraCooldown > 0) cameraCooldown -= dt;
       if (window.MPGame) MPGame.beforePlayerUpdate(dt);
       player.update(dt, input);
+      if (world.applyFloorCull && (world._cullF !== player.floorIndex || world._cullB !== !!player.inBasement)) {
+        world._cullF = player.floorIndex; world._cullB = !!player.inBasement;
+        world.applyFloorCull(player.floorIndex, !!player.inBasement);
+      }
       if (window.MPGame && MPGame.isGuard()) { input.consumeInteract(); input.consumeCamera(); input.consumeFlashWeapon(); }
       else { if (input.consumeInteract()) doInteract(); if (input.consumeCamera()) doCamera(); if (input.consumeFlashWeapon()) doFlashWeapon(); }
       updateLockpick(dt); // v2.6 校长室五秒开锁(不再靠近秒开)
@@ -9772,11 +9884,11 @@ Game.Story = {
       hudT -= dt;
       if (hudT <= 0) { hudT = 0.12; // HUD 8次/秒足够, 避免每帧写DOM
         const _st = Math.round((player.stamina == null ? 130 : player.stamina) / 130 * 100);
-        _sb.style.width = _st + '%';
+        if (_sb._v !== _st) { _sb._v = _st; _sb.style.width = _st + '%'; }
         _sb.style.background = player.exhausted ? '#b04a42' : (player.stamina < 39 ? '#c8a86a' : '#9db29a');
-        _bb.style.width = Math.round(player.battery) + '%';
+        const _bw = Math.round(player.battery); if (_bb._v !== _bw) { _bb._v = _bw; _bb.style.width = _bw + '%'; }
         _bb.style.background = player.battery < 15 ? '#b04a42' : (player.battery < 35 ? '#c8a86a' : '#9db29a');
-        _bt.textContent = Math.ceil(player.battery) + '%';
+        const _btv = Math.ceil(player.battery) + '%'; if (_bt.textContent !== _btv) _bt.textContent = _btv;
         _flashBtn.classList.toggle('on', !!player.flashlightOn);
         const _bh = document.getElementById('buff-hud'); let _bhtml = '';
         if (gameTime < buffs.adrenalineUntil) _bhtml += '<span class="buff-chip">💉 移速 ' + Math.ceil(buffs.adrenalineUntil - gameTime) + 's</span>';
@@ -9784,7 +9896,7 @@ Game.Story = {
         if (_bh._last !== _bhtml) { _bh.innerHTML = _bhtml; _bh._last = _bhtml; }
         const _fl = document.getElementById('flash-label'), _fb = document.getElementById('btn-flash');
         const _cd = Math.ceil(flashCdUntil - gameTime);
-        _fl.textContent = _cd > 0 ? '冷却' + _cd : '爆闪x' + invCount('film');
+        const _flv = _cd > 0 ? '冷却' + _cd : '爆闪x' + invCount('film'); if (_fl.textContent !== _flv) _fl.textContent = _flv;
         _fb.classList.toggle('cd', _cd > 0 || invCount('film') <= 0); }
       if (world.batteries) for (const b of world.batteries) { if (b.taken) continue;
         b.mesh.rotation.y += dt * 2; b.mesh.position.y = b.y + Math.sin(t * 2.4 + b.x) * 0.04; } // 电池不再自动吸附：走近按互动键获取进物品栏
