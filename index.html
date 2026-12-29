@@ -675,7 +675,7 @@ body.ending-mode #escape-guide { display:none !important; }
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.6.2 · 性能版</div>
+    <div id="version-badge">v2.6.3 · 画质回调版</div>
     <div id="menu-loading" style="position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(210,218,208,.5);font-size:11px;letter-spacing:2px;z-index:2"></div>
     <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
@@ -5054,11 +5054,11 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
   let flicker = null, dustGeo = null, dustCount = 0, dustSpeed = null;
 
   function makeTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = /iPhone|iPad/.test(navigator.userAgent || '') ? 1 : 4;; tex.encoding = THREE.sRGBEncoding; return tex; }
-  function makeDataTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; painter(c.getContext('2d'), size); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = /iPhone|iPad/.test(navigator.userAgent || '') ? 1 : 4;; tex.encoding = THREE.LinearEncoding; return tex; }
+  function makeDataTexture(size, painter, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; const _ctx = c.getContext('2d'); _ctx.scale(size / 512, size / 512); painter(_ctx, 512); const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (rx) tex.repeat.set(rx, ry || rx); tex.anisotropy = /iPhone|iPad/.test(navigator.userAgent || '') ? 1 : 4;; tex.encoding = THREE.LinearEncoding; return tex; }
   // 高度图 -> 法线贴图 (Sobel)，程序化生成，无外部资源
   function makeNormalTexture(size, painter, strength, rx, ry) {
     const c = document.createElement('canvas'); c.width = c.height = size; const ctx = c.getContext('2d');
-    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, size, size); painter(ctx, size);
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, size, size); ctx.save(); ctx.scale(size / 512, size / 512); painter(ctx, 512); ctx.restore(); // v2.6.3 法线贴图256存储,Sobel计算量降为1/4
     const src = ctx.getImageData(0, 0, size, size).data;
     const out = ctx.createImageData(size, size); const h = (x, y) => src[(((y + size) % size) * size + ((x + size) % size)) * 4] / 255;
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
@@ -5125,31 +5125,31 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     ['y = ax² + bx + c', 'Δ = b² − 4ac', 'x = (−b ± √Δ) / 2a', '值日表：周一 张伟', '作业：练习册 P52'].forEach((t, i) => ctx.fillText(t, 40, 100 + i * 92));
     ctx.fillStyle = 'rgba(228,235,230,0.35)'; ctx.font = '34px sans-serif'; ctx.fillText('……不要回头', 620, 880);
     noise(ctx, s, 2200, 0.06); });
-  const newsTex = makeTexture(256, (ctx, s) => { ctx.fillStyle = '#243024'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#e8d8b0'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('黑板报', 128, 46); const cols = ['#7a9a7a', '#9a7a5a', '#5a7a9a', '#9a5a5a']; for (let i = 0; i < 6; i++) { ctx.fillStyle = cols[i % 4]; ctx.fillRect(18 + i * 38, 70, 32, 32); } ctx.fillStyle = 'rgba(230,230,222,0.75)'; ctx.font = '14px sans-serif'; ctx.fillText('学习园地 · 新学期', 128, 140); ctx.textAlign = 'left'; noise(ctx, s, 300, 0.06); });
+  const newsTex = makeTexture(512, (ctx, s) => { ctx.scale(2, 2); s = 256; ctx.fillStyle = '#243024'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#e8d8b0'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('黑板报', 128, 46); const cols = ['#7a9a7a', '#9a7a5a', '#5a7a9a', '#9a5a5a']; for (let i = 0; i < 6; i++) { ctx.fillStyle = cols[i % 4]; ctx.fillRect(18 + i * 38, 70, 32, 32); } ctx.fillStyle = 'rgba(230,230,222,0.75)'; ctx.font = '14px sans-serif'; ctx.fillText('学习园地 · 新学期', 128, 140); ctx.textAlign = 'left'; noise(ctx, s, 300, 0.06); });
   const certTex = makeTextTexture('奖状', '#b03a2e', '#f0dc9a', '#e8c86a');
   const schedTex = makeTexture(128, (ctx, s) => { ctx.fillStyle = '#ece9e0'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = '#6a6a64'; ctx.lineWidth = 2; for (let i = 0; i <= 5; i++) { ctx.beginPath(); ctx.moveTo(0, i * 22); ctx.lineTo(s, i * 22); ctx.stroke(); } for (let i = 0; i <= 5; i++) { ctx.beginPath(); ctx.moveTo(i * 24, 0); ctx.lineTo(i * 24, 110); ctx.stroke(); } ctx.fillStyle = '#2a2a26'; ctx.font = '13px sans-serif'; ctx.fillText('课 程 表', 8, 16); });
   const quoteTex = makeTextTexture('为中华之崛起而读书', '#ded9cb', '#4a4038', '#6a4a2a');
   const posterTex = makeTexture(128, (ctx, s) => { ctx.fillStyle = '#c9c2b0'; ctx.fillRect(0, 0, s, s); noise(ctx, s, 300, 0.08); ctx.fillStyle = 'rgba(60,58,50,0.7)'; for (let i = 0; i < 8; i++) ctx.fillRect(10, 14 + i * 13, s - 20, 2); });
-  const groundTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#1a211a'; ctx.fillRect(0, 0, s, s); noise(ctx, s, 3200, 0.08); stains(ctx, s, 10, 'rgba(8,10,8,{A})', 6, 24, 0.3); }, 30, 30);
+  const groundTex = makeTexture(256, (ctx, s) => { ctx.scale(0.5, 0.5); s = 512; ctx.fillStyle = '#1a211a'; ctx.fillRect(0, 0, s, s); noise(ctx, s, 3200, 0.08); stains(ctx, s, 10, 'rgba(8,10,8,{A})', 6, 24, 0.3); }, 30, 30);
 
   // ===== PBR 数据贴图：粗糙度 + 法线（全部程序化）=====
-  const floorRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#4d4d4d'; ctx.fillRect(0, 0, s, s); grayStains(ctx, s, 26, 70, 50, 20, 90, 0.28); grayStains(ctx, s, 18, 140, 55, 10, 50, 0.26); grayNoise(ctx, s, 5000, 90, 90); for (let i = 0; i < 60; i++) { ctx.fillStyle = 'rgba(190,190,190,' + (0.08 + Math.random() * 0.18) + ')'; ctx.fillRect(Math.random() * s, Math.random() * s, 10 + Math.random() * 50, 1.5); } }, 14, 14);
-  const floorNormalTex = makeNormalTexture(512, (ctx, s) => { grayNoise(ctx, s, 9000, 128, 70); grayStains(ctx, s, 20, 100, 60, 14, 60, 0.4); for (let i = 0; i < 40; i++) { ctx.strokeStyle = 'rgba(70,70,70,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); const x = Math.random() * s, y = Math.random() * s; ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 120, y + (Math.random() - 0.5) * 30); ctx.stroke(); } }, 1.6, 14, 14);
-  const tileRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#3f3f3f'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#b8b8b8'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 3, 0, 6, s); ctx.fillRect(0, i * 128 - 3, s, 6); } grayStains(ctx, s, 22, 120, 80, 12, 60, 0.4); grayNoise(ctx, s, 3600, 80, 80); }, 8, 8);
-  const tileNormalTex = makeNormalTexture(512, (ctx, s) => { ctx.fillStyle = '#a8a8a8'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#3a3a3a'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 3, 0, 6, s); ctx.fillRect(0, i * 128 - 3, s, 6); } grayNoise(ctx, s, 5000, 150, 50); }, 2.2, 8, 8);
-  const wallRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#e2e2e2'; ctx.fillRect(0, 0, s, s); grayStains(ctx, s, 30, 205, 50, 16, 80, 0.5); grayStains(ctx, s, 14, 165, 40, 8, 36, 0.4); grayNoise(ctx, s, 6000, 220, 45); }, 4, 2);
-  const wallNormalTex = makeNormalTexture(512, (ctx, s) => { grayNoise(ctx, s, 12000, 128, 42); grayStains(ctx, s, 24, 105, 45, 12, 60, 0.35); for (let i = 0; i < 8; i++) { ctx.strokeStyle = 'rgba(60,60,60,0.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); let x = Math.random() * s, y = Math.random() * s * 0.5; ctx.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (Math.random() - 0.5) * 40; y += 20 + Math.random() * 36; ctx.lineTo(x, y); } ctx.stroke(); } for (let i = 0; i < 18; i++) { ctx.fillStyle = 'rgba(96,96,96,0.35)'; ctx.fillRect(Math.random() * s, Math.random() * s * 0.35, 3 + Math.random() * 6, 70 + Math.random() * 180); } }, 1.35, 4, 2);
-  const wainRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#7a7a7a'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#c4c4c4'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 2, 0, 4, s); ctx.fillRect(0, i * 128 - 2, s, 4); } grayStains(ctx, s, 20, 150, 80, 10, 48, 0.45); grayNoise(ctx, s, 4000, 130, 80); }, 6, 1);
-  const wainNormalTex = makeNormalTexture(512, (ctx, s) => { ctx.fillStyle = '#a0a0a0'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#404040'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 2, 0, 4, s); ctx.fillRect(0, i * 128 - 2, s, 4); } grayNoise(ctx, s, 6000, 150, 55); }, 1.8, 6, 1);
+  const floorRoughTex = makeDataTexture(256, (ctx, s) => { ctx.fillStyle = '#4d4d4d'; ctx.fillRect(0, 0, s, s); grayStains(ctx, s, 26, 70, 50, 20, 90, 0.28); grayStains(ctx, s, 18, 140, 55, 10, 50, 0.26); grayNoise(ctx, s, 5000, 90, 90); for (let i = 0; i < 60; i++) { ctx.fillStyle = 'rgba(190,190,190,' + (0.08 + Math.random() * 0.18) + ')'; ctx.fillRect(Math.random() * s, Math.random() * s, 10 + Math.random() * 50, 1.5); } }, 14, 14);
+  const floorNormalTex = makeNormalTexture(256, (ctx, s) => { grayNoise(ctx, s, 9000, 128, 70); grayStains(ctx, s, 20, 100, 60, 14, 60, 0.4); for (let i = 0; i < 40; i++) { ctx.strokeStyle = 'rgba(70,70,70,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); const x = Math.random() * s, y = Math.random() * s; ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 120, y + (Math.random() - 0.5) * 30); ctx.stroke(); } }, 1.6, 14, 14);
+  const tileRoughTex = makeDataTexture(256, (ctx, s) => { ctx.fillStyle = '#3f3f3f'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#b8b8b8'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 3, 0, 6, s); ctx.fillRect(0, i * 128 - 3, s, 6); } grayStains(ctx, s, 22, 120, 80, 12, 60, 0.4); grayNoise(ctx, s, 3600, 80, 80); }, 8, 8);
+  const tileNormalTex = makeNormalTexture(256, (ctx, s) => { ctx.fillStyle = '#a8a8a8'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#3a3a3a'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 3, 0, 6, s); ctx.fillRect(0, i * 128 - 3, s, 6); } grayNoise(ctx, s, 5000, 150, 50); }, 2.2, 8, 8);
+  const wallRoughTex = makeDataTexture(256, (ctx, s) => { ctx.fillStyle = '#e2e2e2'; ctx.fillRect(0, 0, s, s); grayStains(ctx, s, 30, 205, 50, 16, 80, 0.5); grayStains(ctx, s, 14, 165, 40, 8, 36, 0.4); grayNoise(ctx, s, 6000, 220, 45); }, 4, 2);
+  const wallNormalTex = makeNormalTexture(256, (ctx, s) => { grayNoise(ctx, s, 12000, 128, 42); grayStains(ctx, s, 24, 105, 45, 12, 60, 0.35); for (let i = 0; i < 8; i++) { ctx.strokeStyle = 'rgba(60,60,60,0.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); let x = Math.random() * s, y = Math.random() * s * 0.5; ctx.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (Math.random() - 0.5) * 40; y += 20 + Math.random() * 36; ctx.lineTo(x, y); } ctx.stroke(); } for (let i = 0; i < 18; i++) { ctx.fillStyle = 'rgba(96,96,96,0.35)'; ctx.fillRect(Math.random() * s, Math.random() * s * 0.35, 3 + Math.random() * 6, 70 + Math.random() * 180); } }, 1.35, 4, 2);
+  const wainRoughTex = makeDataTexture(256, (ctx, s) => { ctx.fillStyle = '#7a7a7a'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#c4c4c4'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 2, 0, 4, s); ctx.fillRect(0, i * 128 - 2, s, 4); } grayStains(ctx, s, 20, 150, 80, 10, 48, 0.45); grayNoise(ctx, s, 4000, 130, 80); }, 6, 1);
+  const wainNormalTex = makeNormalTexture(256, (ctx, s) => { ctx.fillStyle = '#a0a0a0'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#404040'; for (let i = 0; i <= 4; i++) { ctx.fillRect(i * 128 - 2, 0, 4, s); ctx.fillRect(0, i * 128 - 2, s, 4); } grayNoise(ctx, s, 6000, 150, 55); }, 1.8, 6, 1);
   const ceilTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#b9b7ae'; ctx.fillRect(0, 0, s, s); for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) { ctx.fillStyle = 'rgba(255,255,248,' + (Math.random() * 0.1) + ')'; ctx.fillRect(tx * 256, ty * 256, 256, 256); } ctx.strokeStyle = '#6d6d66'; ctx.lineWidth = 5; for (let i = 0; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 256, 0); ctx.lineTo(i * 256, s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * 256); ctx.lineTo(s, i * 256); ctx.stroke(); } stains(ctx, s, 12, 'rgba(110,92,58,{A})', 14, 60, 0.2); stains(ctx, s, 10, 'rgba(70,70,64,{A})', 8, 34, 0.18); noise(ctx, s, 5200, 0.05); }, 6, 6);
-  const ceilNormalTex = makeNormalTexture(512, (ctx, s) => { ctx.fillStyle = '#9a9a9a'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#484848'; for (let i = 0; i <= 2; i++) { ctx.fillRect(i * 256 - 3, 0, 6, s); ctx.fillRect(0, i * 256 - 3, s, 6); } grayNoise(ctx, s, 9000, 145, 60); }, 1.7, 6, 6);
-  const woodRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#9a9a9a'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 110; i++) { const v = 110 + (Math.random() * 80) | 0; ctx.strokeStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.5)'; ctx.lineWidth = 0.8 + Math.random() * 2.4; ctx.beginPath(); const y = Math.random() * s; ctx.moveTo(0, y); for (let x = 0; x <= s; x += 64) ctx.lineTo(x, y + Math.sin(x * 0.02 + i) * 3); ctx.stroke(); } grayStains(ctx, s, 12, 175, 60, 12, 48, 0.4); grayNoise(ctx, s, 3000, 150, 60); });
-  const woodNormalTex = makeNormalTexture(512, (ctx, s) => { for (let i = 0; i < 130; i++) { const v = 92 + (Math.random() * 72) | 0; ctx.strokeStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.75)'; ctx.lineWidth = 0.8 + Math.random() * 2.6; ctx.beginPath(); const y = Math.random() * s; ctx.moveTo(0, y); for (let x = 0; x <= s; x += 64) ctx.lineTo(x, y + Math.sin(x * 0.02 + i) * 3); ctx.stroke(); } grayNoise(ctx, s, 4200, 128, 48); }, 1.5);
+  const ceilNormalTex = makeNormalTexture(256, (ctx, s) => { ctx.fillStyle = '#9a9a9a'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#484848'; for (let i = 0; i <= 2; i++) { ctx.fillRect(i * 256 - 3, 0, 6, s); ctx.fillRect(0, i * 256 - 3, s, 6); } grayNoise(ctx, s, 9000, 145, 60); }, 1.7, 6, 6);
+  const woodRoughTex = makeDataTexture(256, (ctx, s) => { ctx.fillStyle = '#9a9a9a'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 110; i++) { const v = 110 + (Math.random() * 80) | 0; ctx.strokeStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.5)'; ctx.lineWidth = 0.8 + Math.random() * 2.4; ctx.beginPath(); const y = Math.random() * s; ctx.moveTo(0, y); for (let x = 0; x <= s; x += 64) ctx.lineTo(x, y + Math.sin(x * 0.02 + i) * 3); ctx.stroke(); } grayStains(ctx, s, 12, 175, 60, 12, 48, 0.4); grayNoise(ctx, s, 3000, 150, 60); });
+  const woodNormalTex = makeNormalTexture(256, (ctx, s) => { for (let i = 0; i < 130; i++) { const v = 92 + (Math.random() * 72) | 0; ctx.strokeStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.75)'; ctx.lineWidth = 0.8 + Math.random() * 2.6; ctx.beginPath(); const y = Math.random() * s; ctx.moveTo(0, y); for (let x = 0; x <= s; x += 64) ctx.lineTo(x, y + Math.sin(x * 0.02 + i) * 3); ctx.stroke(); } grayNoise(ctx, s, 4200, 128, 48); }, 1.5);
   const metalTex = makeTexture(512, (ctx, s) => { ctx.fillStyle = '#565d63'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 420; i++) { ctx.fillStyle = 'rgba(' + (150 + Math.random() * 70) + ',' + (158 + Math.random() * 70) + ',' + (165 + Math.random() * 70) + ',' + (0.04 + Math.random() * 0.1) + ')'; ctx.fillRect(0, Math.random() * s, s, 1); } stains(ctx, s, 16, 'rgba(122,74,40,{A})', 5, 30, 0.3); stains(ctx, s, 12, 'rgba(30,34,38,{A})', 8, 40, 0.28); for (let i = 0; i < 26; i++) { ctx.strokeStyle = 'rgba(190,198,205,' + (0.1 + Math.random() * 0.22) + ')'; ctx.lineWidth = 1; ctx.beginPath(); const x = Math.random() * s, y = Math.random() * s; ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 90, y + (Math.random() - 0.5) * 12); ctx.stroke(); } noise(ctx, s, 2600, 0.05); });
-  const metalRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#5c5c5c'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 420; i++) { const v = 70 + (Math.random() * 70) | 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.35)'; ctx.fillRect(0, Math.random() * s, s, 1); } grayStains(ctx, s, 18, 215, 40, 5, 32, 0.65); grayNoise(ctx, s, 3600, 105, 80); });
-  const metalNormalTex = makeNormalTexture(512, (ctx, s) => { for (let i = 0; i < 460; i++) { const v = 108 + (Math.random() * 44) | 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.5)'; ctx.fillRect(0, Math.random() * s, s, 1); } grayStains(ctx, s, 16, 88, 50, 5, 30, 0.55); grayNoise(ctx, s, 3200, 128, 46); }, 1.1);
-  const boardRoughTex = makeDataTexture(512, (ctx, s) => { ctx.fillStyle = '#8c8c8c'; ctx.fillRect(0, 0, s, s); grayStains(ctx, s, 30, 120, 70, 18, 80, 0.45); grayNoise(ctx, s, 5200, 140, 70); });
-  const boardNormalTex = makeNormalTexture(512, (ctx, s) => { grayNoise(ctx, s, 10000, 128, 36); grayStains(ctx, s, 22, 112, 40, 16, 70, 0.3); }, 0.8);
+  const metalRoughTex = makeDataTexture(256, (ctx, s) => { ctx.fillStyle = '#5c5c5c'; ctx.fillRect(0, 0, s, s); for (let i = 0; i < 420; i++) { const v = 70 + (Math.random() * 70) | 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.35)'; ctx.fillRect(0, Math.random() * s, s, 1); } grayStains(ctx, s, 18, 215, 40, 5, 32, 0.65); grayNoise(ctx, s, 3600, 105, 80); });
+  const metalNormalTex = makeNormalTexture(256, (ctx, s) => { for (let i = 0; i < 460; i++) { const v = 108 + (Math.random() * 44) | 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.5)'; ctx.fillRect(0, Math.random() * s, s, 1); } grayStains(ctx, s, 16, 88, 50, 5, 30, 0.55); grayNoise(ctx, s, 3200, 128, 46); }, 1.1);
+  const boardRoughTex = makeDataTexture(256, (ctx, s) => { ctx.fillStyle = '#8c8c8c'; ctx.fillRect(0, 0, s, s); grayStains(ctx, s, 30, 120, 70, 18, 80, 0.45); grayNoise(ctx, s, 5200, 140, 70); });
+  const boardNormalTex = makeNormalTexture(256, (ctx, s) => { grayNoise(ctx, s, 10000, 128, 36); grayStains(ctx, s, 22, 112, 40, 16, 70, 0.3); }, 0.8);
   const glassNormalTex = makeNormalTexture(256, (ctx, s) => { for (let i = 0; i < 26; i++) { ctx.fillStyle = 'rgba(150,150,150,0.4)'; ctx.fillRect(Math.random() * s, 0, 2 + Math.random() * 5, s); } grayStains(ctx, s, 10, 140, 30, 10, 44, 0.3); }, 0.45, 2, 2);
 
   const M = {
@@ -5522,16 +5522,16 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
 
     // ===== 校园外围 v2.1:广场/操场/校门/路灯/围墙/天际线(雨后湿地面)=====
     addBox(240, 0.2, 240, 0, -0.32, 0, M.ground, {});
-    const cementTex = makeTexture(512, (ctx, s2) => { ctx.fillStyle = '#5d5f5c'; ctx.fillRect(0, 0, s2, s2);
+    const cementTex = makeTexture(256, (ctx, s2) => { ctx.scale(0.5, 0.5); s2 = 512; ctx.fillStyle = '#5d5f5c'; ctx.fillRect(0, 0, s2, s2);
       ctx.strokeStyle = 'rgba(30,32,30,0.65)'; ctx.lineWidth = 4; for (let i = 0; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(i * 128, 0); ctx.lineTo(i * 128, s2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * 128); ctx.lineTo(s2, i * 128); ctx.stroke(); }
       stains(ctx, s2, 20, 'rgba(24,26,24,{A})', 16, 70, 0.3); noise(ctx, s2, 4200, 0.06); }, 10, 10);
-    const asphaltTex = makeTexture(512, (ctx, s2) => { ctx.fillStyle = '#33363a'; ctx.fillRect(0, 0, s2, s2);
+    const asphaltTex = makeTexture(256, (ctx, s2) => { ctx.scale(0.5, 0.5); s2 = 512; ctx.fillStyle = '#33363a'; ctx.fillRect(0, 0, s2, s2);
       noise(ctx, s2, 9000, 0.09); stains(ctx, s2, 14, 'rgba(12,13,15,{A})', 20, 80, 0.35);
       for (let i = 0; i < 24; i++) { ctx.strokeStyle = 'rgba(16,17,19,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); const x = Math.random() * s2, y = Math.random() * s2; ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 130, y + (Math.random() - 0.5) * 40); ctx.stroke(); } }, 3, 14);
-    const grassTex = makeTexture(512, (ctx, s2) => { ctx.fillStyle = '#22301f'; ctx.fillRect(0, 0, s2, s2);
+    const grassTex = makeTexture(256, (ctx, s2) => { ctx.scale(0.5, 0.5); s2 = 512; ctx.fillStyle = '#22301f'; ctx.fillRect(0, 0, s2, s2);
       for (let i = 0; i < 7000; i++) { ctx.strokeStyle = 'rgba(' + (34 + Math.random() * 40) + ',' + (58 + Math.random() * 46) + ',' + (30 + Math.random() * 26) + ',0.7)'; const x = Math.random() * s2, y = Math.random() * s2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 3, y - 3 - Math.random() * 5); ctx.stroke(); }
       stains(ctx, s2, 12, 'rgba(18,24,16,{A})', 18, 66, 0.3); }, 12, 12);
-    const brickTex = makeTexture(512, (ctx, s2) => { ctx.fillStyle = '#4c3a34'; ctx.fillRect(0, 0, s2, s2);
+    const brickTex = makeTexture(256, (ctx, s2) => { ctx.scale(0.5, 0.5); s2 = 512; ctx.fillStyle = '#4c3a34'; ctx.fillRect(0, 0, s2, s2);
       for (let r = 0; r < 16; r++) for (let c = 0; c < 6; c++) { const x = c * 86 + (r % 2) * 43 - 43, y = r * 32;
         ctx.fillStyle = 'rgb(' + (96 + Math.random() * 30) + ',' + (58 + Math.random() * 18) + ',' + (48 + Math.random() * 14) + ')'; ctx.fillRect(x + 2, y + 2, 82, 28); }
       stains(ctx, s2, 16, 'rgba(26,22,20,{A})', 14, 60, 0.3); noise(ctx, s2, 2600, 0.06); }, 18, 1);
@@ -6223,11 +6223,11 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
 
     // ===== 学校元素增补（静态，矩阵冻结规则自动覆盖）=====
     function canvasTex(w, h, painter) { const c = document.createElement('canvas'); c.width = w; c.height = h; painter(c.getContext('2d'), w, h); const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = /iPhone|iPad/.test(navigator.userAgent || '') ? 1 : 4;; return tex; }
-    function signPlane(w, h, tex, x, y, z, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }
-    const eyeChartTex = canvasTex(256, 320, (ctx, w, h) => { ctx.fillStyle = '#d9d4c2'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#24304a'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('眼保健操', 128, 42);
+    const _signMatCache = new Map(); function signPlane(w, h, tex, x, y, z, ry) { let _sm = _signMatCache.get(tex.uuid); if (!_sm) { _sm = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }); _signMatCache.set(tex.uuid, _sm); } const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), _sm); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }
+    const eyeChartTex = canvasTex(512, 640, (ctx, w, h) => { ctx.scale(2, 2); w = 256; h = 320; ctx.fillStyle = '#d9d4c2'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#24304a'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('眼保健操', 128, 42);
       ctx.font = '19px sans-serif'; ctx.fillStyle = '#3a3a3a'; ['第一节 按揉攒竹穴', '第二节 按压睛明穴', '第三节 按揉四白穴', '第四节 按太阳穴', '轮刮眼眶'].forEach((t, i) => ctx.fillText(t, 128, 92 + i * 42));
       ctx.strokeStyle = 'rgba(120,20,20,0.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(28, 268); ctx.lineTo(228, 292); ctx.stroke(); ctx.textAlign = 'left'; noise(ctx, 256, 300, 0.06); });
-    const dutyTex = canvasTex(256, 320, (ctx, w, h) => { ctx.fillStyle = '#cfd6c8'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#24304a'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('值 日 表', 128, 40);
+    const dutyTex = canvasTex(512, 640, (ctx, w, h) => { ctx.scale(2, 2); w = 256; h = 320; ctx.fillStyle = '#cfd6c8'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#24304a'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('值 日 表', 128, 40);
       ctx.font = '18px sans-serif'; ctx.fillStyle = '#333'; ['周一 张小雨', '周二 李子航', '周三 王思琪', '周四 刘一诺', '周五 陈浩然', '周六 ——'].forEach((t, i) => ctx.fillText(t, 128, 86 + i * 38));
       ctx.strokeStyle = 'rgba(160,20,20,0.8)'; ctx.lineWidth = 2.5; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(48, 80 + i * 38); ctx.lineTo(208, 88 + i * 38); ctx.stroke(); } ctx.textAlign = 'left'; noise(ctx, 256, 300, 0.06); });
     const honorTex = canvasTex(384, 256, (ctx, w, h) => { ctx.fillStyle = '#2c2620'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#d8b86a'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('荣 誉 墙', 192, 42);
@@ -6236,9 +6236,9 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
         ctx.fillStyle = 'rgba(5,5,8,0.92)'; ctx.beginPath(); ctx.ellipse(x + 48, y + 30, 19, 16, 0.3, 0, Math.PI * 2); ctx.fill(); // 脸被涂黑
         ctx.fillStyle = '#3a3630'; ctx.font = '13px sans-serif'; ctx.fillText('三好学生', x + 48, y + 72); }
       ctx.textAlign = 'left'; noise(ctx, 256, 400, 0.07); });
-    const bannerTex = canvasTex(512, 80, (ctx, w, h) => { ctx.fillStyle = '#7a1420'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = '#d8b86a'; ctx.lineWidth = 3; ctx.strokeRect(5, 5, w - 10, h - 10);
+    const bannerTex = canvasTex(1024, 160, (ctx, w, h) => { ctx.scale(2, 2); w = 512; h = 80; ctx.fillStyle = '#7a1420'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = '#d8b86a'; ctx.lineWidth = 3; ctx.strokeRect(5, 5, w - 10, h - 10);
       ctx.fillStyle = '#f4e4b8'; ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('距中考还有 180 天', 256, 54); ctx.textAlign = 'left'; noise(ctx, 256, 200, 0.05); });
-    const stairSloganTex = canvasTex(384, 96, (ctx, w, h) => { ctx.fillStyle = '#1e3a2e'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#e8f0e4'; ctx.font = 'bold 44px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('上下楼梯靠右行', 192, 62); ctx.textAlign = 'left'; noise(ctx, 256, 200, 0.06); });
+    const stairSloganTex = canvasTex(768, 192, (ctx, w, h) => { ctx.scale(2, 2); w = 384; h = 96; ctx.fillStyle = '#1e3a2e'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#e8f0e4'; ctx.font = 'bold 44px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('上下楼梯靠右行', 192, 62); ctx.textAlign = 'left'; noise(ctx, 256, 200, 0.06); });
     const mirrorTex = canvasTex(256, 192, (ctx, w, h) => { const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#9fb2ba'); g.addColorStop(0.5, '#c3ced2'); g.addColorStop(1, '#87969e'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = 'rgba(240,244,246,0.55)'; for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 14 + Math.random() * 34, 0, Math.PI * 2); ctx.fill(); } // 雾面
       ctx.fillStyle = 'rgba(52,58,60,0.75)'; ctx.beginPath(); ctx.ellipse(158, 112, 21, 27, 0.2, 0, Math.PI * 2); ctx.fill(); // 手印掌心
@@ -6248,7 +6248,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       ctx.font = 'bold 30px sans-serif'; ctx.fillStyle = 'rgba(60,40,22,0.85)'; ctx.fillText('早', 36, 52); ctx.fillText('勿忘', 140, 96);
       ctx.beginPath(); ctx.moveTo(150, 30); ctx.lineTo(210, 58); ctx.moveTo(210, 30); ctx.lineTo(150, 58); ctx.stroke();
       for (let i = 0; i < 12; i++) { ctx.beginPath(); const x = Math.random() * w, y = Math.random() * h; ctx.moveTo(x, y); ctx.lineTo(x + 18 - Math.random() * 36, y + 8 - Math.random() * 16); ctx.stroke(); } });
-    const boardShowTex = canvasTex(384, 256, (ctx, w, h) => { ctx.fillStyle = '#20402e'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = '#c8b888'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, w - 16, h - 16);
+    const boardShowTex = canvasTex(768, 512, (ctx, w, h) => { ctx.scale(2, 2); w = 384; h = 256; ctx.fillStyle = '#20402e'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = '#c8b888'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, w - 16, h - 16);
       ctx.fillStyle = '#f0e6c8'; ctx.font = 'bold 36px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('黑 板 报', 192, 54);
       ctx.font = '20px sans-serif'; ctx.fillStyle = '#d8e4d0'; ['好好学习 天天向上', '讲文明 懂礼貌', '放学后请勿在校逗留'].forEach((t, i) => ctx.fillText(t, 192, 112 + i * 44));
       ctx.fillStyle = 'rgba(200,60,50,0.85)'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('天黑之前 必须离校', 192, 238); ctx.textAlign = 'left'; noise(ctx, 256, 500, 0.08); });
@@ -6377,7 +6377,9 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
           model.traverse(function (o) {
             if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
               const mats = Array.isArray(o.material) ? o.material : [o.material];
-              mats.forEach(function (m) { if (m.color) m.color.setRGB(0.94, 0.95, 1.0); m.roughness = 0.92; m.metalness = 0; }); } // 惨白偏冷,制服保持深蓝
+              mats.forEach(function (m) { if (m.color) m.color.setRGB(0.94, 0.95, 1.0); m.roughness = 0.92; m.metalness = 0;
+                try { const _q = localStorage.getItem('campus_quality'); const _a = /iPhone|iPad/.test(navigator.userAgent || '') ? (_q === 'high' ? 8 : (_q === 'mid' ? 4 : 1)) : 4;
+                  ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(function (k) { if (m[k] && m[k].isTexture) { m[k].anisotropy = _a; m[k].needsUpdate = true; } }); } catch (e) {} }); } // 惨白偏冷,制服保持深蓝; v2.6.3模型贴图各向异性随档位
           });
           const wrap = new THREE.Group(); wrap.add(model); guard.add(wrap);
           // 中国学校保安标识:肩章(深蓝+金边)/胸牌/红袖章,绑骨骼跟随动作
@@ -6658,7 +6660,7 @@ Game.Story = {
     if (window.BootUI) await BootUI.yield('正在启动画面引擎', 12, '检测 WebGL / 显卡');
     const canvas = document.getElementById('game');
     let renderer;
-    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !/iPhone|iPad/.test(navigator.userAgent || '') && C.quality.antialias, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false }); } // v2.6.2 Grok:iOS关MSAA
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: C.quality.antialias /* v2.6.3 iOS恢复canvas MSAA:低档直渲压齿轮锯齿,中高档场景走RT多重采样 */, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false }); } // v2.6.2 Grok:iOS关MSAA
     catch (e) { throw new Error('这台设备开不了 WebGL，请换浏览器（Chrome/系统浏览器）再试：' + e.message); }
     try { const _dbg = renderer.getContext().getExtension('WEBGL_debug_renderer_info'); const _glName = _dbg ? String(renderer.getContext().getParameter(_dbg.UNMASKED_RENDERER_WEBGL) || '') : ''; window.__bootGLRenderer = _glName; window.__bootSoftwareGL = /swiftshader|basic render|llvmpipe|software/i.test(_glName); } catch (e) { window.__bootSoftwareGL = false; } // Windows没装显卡驱动=Basic Render Driver软件渲染, 编译极慢
     renderer.setPixelRatio(C.quality.pixelRatio); const _vs1 = Game.viewSize(); renderer.setSize(_vs1.w, _vs1.h); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.shadowMap.autoUpdate = false;
@@ -6818,7 +6820,7 @@ Game.Story = {
     // 场景仍由 renderer 做 ACES+sRGB 输出到 RT，最终 shader 只做分级等，避免双重 gamma。
     const PostFX = (function () {
       const state = { enabled: true, failed: false, quality: 'mid', w: 2, h: 2,
-        bloomLevels: 1, aoSamples: 6, dof: false, ca: 0.6, grain: 0.028, motion: 0, postScale: 1, dynScale: 1, depthOn: -1, fps120: false, direct: false };
+        bloomLevels: 1, aoSamples: 6, dof: false, ca: 0.6, grain: 0.028, motion: 0, postScale: 1, dynScale: 1, depthOn: -1, msaa: 0, msaaOn: -1, fps120: false, direct: false };
       let rtScene = null, rtBright = null, rtBlurA = null, rtBlurB = null, rtBright2 = null, rtBlur2A = null, rtBlur2B = null;
       const fsScene = new THREE.Scene();
       const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -6846,7 +6848,7 @@ Game.Story = {
         'uniform vec2 uRes; uniform float uTime; uniform float uNear; uniform float uFar;',
         'uniform float uProj00; uniform float uProj11; uniform float uProjScale;',
         'uniform int uAOSamples; uniform float uAOStrength; uniform float uDOF; uniform float uFocus;',
-        'uniform float uBloom; uniform float uGrain; uniform float uCA; uniform float uMotion; uniform float uUseDepth;',
+        'uniform float uBloom; uniform float uGrain; uniform float uCA; uniform float uMotion; uniform float uUseDepth; uniform float uSharp;',
         'varying vec2 vUv;',
         'float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }',
         'float viewZ(float d){ return (uNear * uFar) / ((uFar - uNear) * d - uFar); }',
@@ -6875,25 +6877,26 @@ Game.Story = {
         '    col /= wsum;',
         '  } else {',
         '    vec3 cC = sampleCA(uv);',
-        '    float lC = luma(cC);',
-        '    float lN = luma(texture2D(tDiffuse, uv + vec2(0.0, texel.y)).rgb);',
-        '    float lS = luma(texture2D(tDiffuse, uv - vec2(0.0, texel.y)).rgb);',
-        '    float lE = luma(texture2D(tDiffuse, uv + vec2(texel.x, 0.0)).rgb);',
-        '    float lW = luma(texture2D(tDiffuse, uv - vec2(texel.x, 0.0)).rgb);',
+        '    vec3 cN = texture2D(tDiffuse, uv + vec2(0.0, texel.y)).rgb;',
+        '    vec3 cS = texture2D(tDiffuse, uv - vec2(0.0, texel.y)).rgb;',
+        '    vec3 cE = texture2D(tDiffuse, uv + vec2(texel.x, 0.0)).rgb;',
+        '    vec3 cW = texture2D(tDiffuse, uv - vec2(texel.x, 0.0)).rgb;',
+        '    float lC = luma(cC); float lN = luma(cN); float lS = luma(cS); float lE = luma(cE); float lW = luma(cW);',
         '    float lMin = min(lC, min(min(lN, lS), min(lE, lW)));',
         '    float lMax = max(lC, max(max(lN, lS), max(lE, lW)));',
         '    float range = lMax - lMin;',
-        '    if (range > max(0.0312, lMax * 0.125)) {',
+        '    if (range > max(0.028, lMax * 0.11)) {', // v2.6.3 FXAA阈值略降,更多锯齿边缘被处理
         '      vec2 dir = vec2(-(lN - lS), lE - lW);',
         '      float dirLen = max(abs(dir.x), abs(dir.y));',
         '      dir = dir / max(dirLen, 1e-5);',
-        '      dir = clamp(dir, vec2(-2.0), vec2(2.0)) * texel;',
+        '      dir = clamp(dir, vec2(-3.0), vec2(3.0)) * texel;', // v2.6.3 FXAA方向跨度放宽,斜边齿轮压得更平
         '      vec3 c1 = texture2D(tDiffuse, uv + dir * 0.5).rgb;',
         '      vec3 c2 = texture2D(tDiffuse, uv - dir * 0.5).rgb;',
         '      vec3 blended = (c1 + c2) * 0.5;',
         '      float lB = luma(blended);',
-        '      col = (lB < lMin || lB > lMax) ? cC : mix(cC, blended, 0.75);',
+        '      col = (lB < lMin || lB > lMax) ? cC : mix(cC, blended, 0.62);', // v2.6.3 混合减弱防糊
         '    } else col = cC;',
+        '    col += (cC - (cN + cS + cE + cW) * 0.25) * uSharp;', // v2.6.3 轻锐化抵消后期降分辨率的糊感
         '  }',
         // ---- 移动边缘模糊（高档，冲刺时）----
         '  if (uMotion > 0.01) { vec2 mo = (uv - 0.5) * uMotion * 0.012;',
@@ -6941,12 +6944,16 @@ Game.Story = {
         uRes: { value: new THREE.Vector2(2, 2) }, uTime: { value: 0 }, uNear: { value: 0.1 }, uFar: { value: 80 },
         uProj00: { value: 1 }, uProj11: { value: 1 }, uProjScale: { value: 500 },
         uAOSamples: { value: 6 }, uAOStrength: { value: 0.85 }, uDOF: { value: 0 }, uFocus: { value: 6 },
-        uBloom: { value: 0.32 }, uGrain: { value: 0.028 }, uCA: { value: 0.6 }, uMotion: { value: 0 }, uUseDepth: { value: 1 } });
+        uBloom: { value: 0.32 }, uGrain: { value: 0.028 }, uCA: { value: 0.6 }, uMotion: { value: 0 }, uUseDepth: { value: 1 }, uSharp: { value: 0.12 } });
       const dummyTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
       dummyTex.needsUpdate = true;
-      function makeRT(w, h, withDepth, withDepthTex) {
+      function makeRT(w, h, withDepth, withDepthTex, samples) {
         const opts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: !!withDepth, stencilBuffer: false };
-        const rt = new THREE.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), opts);
+        // v2.6.3 场景RT多重采样(WebGL2):canvas MSAA对RT无效,墙角/门框齿轮锯齿靠这里压
+        const rt = (samples > 0 && renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget)
+          ? new THREE.WebGLMultisampleRenderTarget(Math.max(2, w), Math.max(2, h), opts)
+          : new THREE.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), opts);
+        if (samples > 0 && rt.isWebGLMultisampleRenderTarget) rt.samples = samples;
         rt.texture.encoding = THREE.sRGBEncoding;
         if (withDepthTex && renderer.capabilities.isWebGL2) {
           rt.depthTexture = new THREE.DepthTexture(Math.max(2, w), Math.max(2, h));
@@ -6957,7 +6964,7 @@ Game.Story = {
       function disposeRT(rt) { if (!rt) return; if (rt.depthTexture) rt.depthTexture.dispose(); rt.dispose(); }
       function alloc(w, h) {
         [rtScene, rtBright, rtBlurA, rtBlurB, rtBright2, rtBlur2A, rtBlur2B].forEach(disposeRT);
-        rtScene = makeRT(w, h, true, state.aoSamples > 0 || state.dof); // 深度纹理按需:iOS无AO/DOF就不分配
+        rtScene = makeRT(w, h, true, state.aoSamples > 0 || state.dof, state.msaa); // 深度纹理按需;v2.6.3 RT MSAA抗锯齿
         const hw = Math.max(2, w >> 1), hh = Math.max(2, h >> 1), qw = Math.max(2, w >> 2), qh = Math.max(2, h >> 2);
         rtBright = makeRT(hw, hh, false); rtBlurA = makeRT(hw, hh, false); rtBlurB = makeRT(hw, hh, false);
         rtBright2 = makeRT(qw, qh, false); rtBlur2A = makeRT(qw, qh, false); rtBlur2B = makeRT(qw, qh, false);
@@ -6979,16 +6986,16 @@ Game.Story = {
           const ios = /iPhone|iPad/.test(navigator.userAgent || '');
           state.direct = (q === 'low');
           if (q === 'high' && state.fps120) {
-            state.bloomLevels = 1; state.aoSamples = 0; state.dof = false;
-            state.ca = 0.15; state.grain = 0.004; state.postScale = ios ? 0.67 : 0.85;
+            state.bloomLevels = 1; state.aoSamples = 0; state.dof = false; state.msaa = 2;
+            state.ca = 0.15; state.grain = 0.004; state.postScale = ios ? 0.8 : 0.85; // v2.6.3 120档回调清晰度,AO仍关保帧率
           } else if (q === 'high') {
-            state.bloomLevels = ios ? 1 : 2; state.aoSamples = ios ? 0 : 4; state.dof = !ios;
-            state.ca = 0.2; state.grain = ios ? 0.004 : 0.01; state.postScale = ios ? 0.72 : 1;
+            state.bloomLevels = ios ? 1 : 2; state.aoSamples = 4; state.dof = !ios; state.msaa = 4; // v2.6.3 iOS高档恢复4采样固定角度SSAO(无随机噪点),景深仍关
+            state.ca = 0.2; state.grain = ios ? 0.004 : 0.01; state.postScale = ios ? 0.95 : 1; // v2.6.3 高档实测60帧余量大,等效分辨率拉回接近v2.6.1
           } else if (q === 'mid') {
-            state.bloomLevels = 1; state.aoSamples = ios ? 0 : 4; state.dof = false;
-            state.ca = 0.15; state.grain = 0.004; state.postScale = ios ? 0.75 : 0.9;
+            state.bloomLevels = 1; state.aoSamples = ios ? 0 : 4; state.dof = false; state.msaa = 2;
+            state.ca = 0.15; state.grain = 0.004; state.postScale = ios ? 0.85 : 0.9;
           } else {
-            state.bloomLevels = 0; state.aoSamples = 0; state.dof = false;
+            state.bloomLevels = 0; state.aoSamples = 0; state.dof = false; state.msaa = 0;
             state.ca = 0; state.grain = 0; state.postScale = 1;
           }
           const vig = document.getElementById('vignette'), grain = document.getElementById('film-grain');
@@ -7002,8 +7009,8 @@ Game.Story = {
             const s = state.postScale * (state.dynScale || 1);
             const w = Math.max(2, Math.round(size.x * s)), h = Math.max(2, Math.round(size.y * s));
             const depthOn = (state.aoSamples > 0 || state.dof) ? 1 : 0;
-            if (w !== state.w || h !== state.h || !rtScene || depthOn !== state.depthOn) {
-              state.depthOn = depthOn;
+            if (w !== state.w || h !== state.h || !rtScene || depthOn !== state.depthOn || state.msaa !== state.msaaOn) {
+              state.depthOn = depthOn; state.msaaOn = state.msaa;
               alloc(w, h);
             }
             if (world.dustMat) world.dustMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
@@ -7044,7 +7051,7 @@ Game.Story = {
             u.uAOStrength.value = state.quality === 'high' ? 0.95 : 0.75;
             u.uDOF.value = state.dof ? 1 : 0;
             u.uBloom.value = state.bloomLevels ? (state.quality === 'high' ? 0.5 : 0.4) : 0;
-            u.uGrain.value = state.grain; u.uCA.value = state.ca;
+            u.uGrain.value = state.grain; u.uCA.value = state.ca; u.uSharp.value = state.quality === 'high' ? 0.18 : 0.12;
             u.uMotion.value = (state.quality === 'high') ? (motion || 0) : 0;
             pass(compMat, null);
           } catch (e) {
@@ -7317,11 +7324,11 @@ Game.Story = {
     const IS_IOS = /iPhone|iPad/.test(navigator.userAgent || '');
     const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
     const ANDROID_LOW_MEM = IS_ANDROID && (navigator.deviceMemory || 8) <= 4;
-    // v2.6.2 档位重定标(Qian 14Pro实测:旧高档<30帧+满屏噪点,旧低档糊): 流畅优先,画质只降一点
+    // v2.6.3 画质回调(Qian 14Pro实测v2.6.2高档糊/锯齿): 保留楼层裁剪等性能收益,分辨率/各向异性/法线/AO回调
     const QUALITY = {
-      low:  { pixelRatio: ANDROID_LOW_MEM ? 0.75 : (IS_IOS ? 0.9 : 1.0), shadows: false, shadowSize: 0, pointLights: IS_IOS ? 2 : 4, dust: 120, label: '低：直渲无后期/无阴影，流畅优先（中端安卓/老iPhone）' },
-      mid:  { pixelRatio: IS_IOS ? 1.15 : (IS_ANDROID ? 1.25 : 1.5), shadows: true, shadowSize: 512, pointLights: IS_IOS ? 3 : 6, dust: 220, label: '中：手电阴影+轻后期，60帧推荐档（14Pro/小米15）' },
-      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, IS_IOS ? 1.25 : 1.75), shadows: true, shadowSize: IS_IOS ? 512 : 1024, pointLights: IS_IOS ? 4 : 8, dust: 320, label: IS_IOS ? '高：手电阴影+轻后期（旗舰机，卡就切中）' : '高：电影画质，月光+手电双阴影（电脑）' }
+      low:  { pixelRatio: ANDROID_LOW_MEM ? 0.75 : 1.0, shadows: false, shadowSize: 0, pointLights: IS_IOS ? 2 : 4, dust: 120, label: '低：性能优先，直渲无后期/无阴影（中端安卓/老iPhone）' },
+      mid:  { pixelRatio: IS_IOS ? 1.25 : (IS_ANDROID ? 1.25 : 1.5), shadows: true, shadowSize: 512, pointLights: IS_IOS ? 4 : 6, dust: 220, label: '中：流畅推荐，手电阴影+轻后期，目标60帧（14Pro/小米15）' },
+      high: { pixelRatio: Math.min(window.devicePixelRatio || 1, IS_IOS ? 1.6 : 1.75), shadows: true, shadowSize: IS_IOS ? 512 : 1024, pointLights: IS_IOS ? 5 : 8, dust: 320, label: IS_IOS ? '高：画质优先，手电阴影+AO+轻后期，目标稳30帧（旗舰机）' : '高：画质优先，电影画质，月光+手电双阴影（电脑）' }
     };
     // 点光源池: 15盏全开是iOS卡顿主因之一。只开最近N盏且数量恒定,换灯不触发shader重编译
     let pointLightPool = null, pointLightBudget = 6, lightPoolT = 0;
@@ -7353,13 +7360,21 @@ Game.Story = {
       { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); }
       renderer.shadowMap.enabled = (q !== 'low');
       world.scene.environment = (q === 'low') ? null : (world.envTex || null);
-      if (IS_IOS) { // 法线贴图iOS低/中卸、高装回(不dispose,共享材质判!==防重复编译)
+      if (IS_IOS) { // v2.6.3 法线贴图只低档卸,中/高装回;各向异性高4/中2/低1,切档时遍历一次(不每帧)
+        const aniso = q === 'high' ? 8 : (q === 'mid' ? 4 : 1); // v2.6.3 高档各向异性8恢复,斜看墙面/黑板不糊
+        const seenMat = new Set(), seenTex = new Set();
         world.scene.traverse(o => {
-          const m = o.material;
-          if (!m || Array.isArray(m) || m.isShaderMaterial) return;
-          if (m.userData._nm === undefined) m.userData._nm = m.normalMap || null;
-          const next = (q === 'high') ? m.userData._nm : null;
-          if (m.normalMap !== next) { m.normalMap = next; m.needsUpdate = true; }
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach(m => {
+            if (!m || m.isShaderMaterial || seenMat.has(m)) return; seenMat.add(m);
+            if (m.userData._nm === undefined) m.userData._nm = m.normalMap || null;
+            const next = (q === 'low') ? null : m.userData._nm;
+            if (m.normalMap !== next) { m.normalMap = next; m.needsUpdate = true; }
+            ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','bumpMap'].forEach(k => {
+              const t = m[k] || (k === 'normalMap' ? m.userData._nm : null);
+              if (t && t.isTexture && !seenTex.has(t.uuid)) { seenTex.add(t.uuid); if (t.anisotropy !== aniso) { t.anisotropy = aniso; t.needsUpdate = true; } }
+            });
+          });
         });
       }
       pointLightBudget = cfg.pointLights || 6; refreshPointLights();
@@ -9797,9 +9812,10 @@ Game.Story = {
         const targetFps = fpsCap; // 追满上限,120档追120
         if (IS_IOS && currentQuality !== 'low' && PostFX.setDynScale) {
           let s = PostFX.getDynScale();
-          const floorS = currentQuality === 'high' ? 0.62 : 0.7;
-          if (fps < targetFps * 0.72 && s > floorS) PostFX.setDynScale(s - 0.08);
-          else if (fps > targetFps * 0.96 && s < 1 && !lowEmergencyDone) PostFX.setDynScale(Math.min(1, s + 0.05));
+          const floorS = currentQuality === 'high' ? 0.8 : 0.75; // v2.6.3 下限抬高,卡时不糊成一团
+          const dropAt = currentQuality === 'high' ? 0.6 : 0.72; // 高档实测60帧:只在真掉帧时才降,不一进游戏就糊住
+          if (fps < targetFps * dropAt && s > floorS) PostFX.setDynScale(s - 0.04); // 步进更平滑
+          else if (fps > targetFps * 0.92 && s < 1 && !lowEmergencyDone) PostFX.setDynScale(Math.min(1, s + 0.03));
         } else {
           const prFloor = Math.min(base, Math.max(IS_IOS ? 0.7 : 0.75, base * 0.62));
           if (fps < targetFps * 0.6 && cur > prFloor) { renderer.setPixelRatio(Math.max(prFloor, cur - 0.12)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
