@@ -493,6 +493,22 @@ body.ending-mode #escape-guide { display:none !important; }
   body.layout-editing #joystick-zone,body.layout-editing #look-zone{display:none}
   body.layout-editing #buttons{opacity:1}
   body.layout-editing .btn.skill{border-color:rgba(200,168,106,.95);border-style:dashed;cursor:move}
+  /* v2.5 小地图(简约细线) + 躲藏倒计时 + 手机按键简化 */
+  #minimap{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:104px;height:104px;z-index:30;pointer-events:none;opacity:.92;display:none}
+  #minimap.on{display:block}
+  body.desktop #minimap{width:128px;height:128px}
+  #hide-timer{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:36;color:#efe9dd;font-size:13px;letter-spacing:3px;text-shadow:0 2px 8px #000;pointer-events:none;display:none;text-align:center}
+  #hide-timer .bar{width:120px;height:2px;background:rgba(255,255,255,.18);margin:5px auto 0}
+  #hide-timer .bar i{display:block;height:100%;background:#c8a86a}
+  #hide-timer.warn{color:#d84a3e}
+  /* 默认布局简化:次要键(跳跃/爆闪)缩小压暗,常用键(互动/手电/奔跑)突出;自定义键位仍可调 */
+  #btn-jump,#btn-flash{opacity:.62}
+  #btn-jump{right:84px;bottom:6px}
+  #btn-camera{right:8px;bottom:88px}
+  #btn-flashlight{right:76px;bottom:80px}
+  #btn-sprint{right:146px;bottom:34px}
+  #btn-crouch{right:140px;bottom:98px}
+  #btn-flash{right:150px;bottom:148px;width:44px;height:44px}
   #layout-toolbar input[type=range]{width:120px}
   #layout-toolbar button{padding:8px 14px;border:1px solid rgba(255,255,255,.3);background:#17181c;color:#e8e2d8;border-radius:2px;font-family:inherit;font-size:13px;letter-spacing:2px;cursor:pointer;touch-action:manipulation}
   @media (max-height:520px){.multi-box{padding:10px 14px}.multi-box h2{font-size:16px;margin-bottom:2px}.multi-box p{font-size:12px;line-height:1.45;margin:3px 0}.multi-row{margin:6px 0}.multi-btn{min-height:40px;padding:7px 10px;font-size:14px}#multi-code{font-size:26px;padding:4px;margin:4px 0}#multi-join-code{min-height:42px;font-size:20px}#multi-status{min-height:18px;font-size:12.5px}}
@@ -516,6 +532,8 @@ body.ending-mode #escape-guide { display:none !important; }
   </div>
   <button class="btn top-btn" id="btn-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
   <div id="crosshair"></div>
+  <canvas id="minimap" width="208" height="208"></canvas>
+  <div id="hide-timer"><span id="hide-timer-text"></span><div class="bar"><i id="hide-timer-bar"></i></div></div>
   <div id="desktop-keys">WASD 移动 · 鼠标视角 · Shift 奔跑 · C/Ctrl 蹲下 · F 手电 · R 爆闪 · Q 拍照 · E 互动 · 空格跳 · 1-6 物品 · Esc 暂停</div>
   <button class="btn top-btn" id="btn-fullscreen" title="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div id="hint"></div>
@@ -541,6 +559,17 @@ body.ending-mode #escape-guide { display:none !important; }
         <button class="pause-btn fps-btn" data-fps="120" style="min-width:0;flex:1;padding:10px 0">120</button>
       </div>
       <p class="hint" id="fps-hint" style="color:#5c636b;font-size:12px"></p>
+      <label>难度（保安速度 / 感知 / 躲藏时长）</label>
+      <div style="display:flex;gap:8px">
+        <button class="pause-btn diff-btn" data-diff="easy" style="min-width:0;flex:1;padding:10px 0">简单</button>
+        <button class="pause-btn diff-btn" data-diff="normal" style="min-width:0;flex:1;padding:10px 0">普通</button>
+        <button class="pause-btn diff-btn" data-diff="hard" style="min-width:0;flex:1;padding:10px 0">困难</button>
+      </div>
+      <label>小地图</label>
+      <div style="display:flex;gap:8px">
+        <button class="pause-btn minimap-btn" data-mm="on" style="min-width:0;flex:1;padding:10px 0">开</button>
+        <button class="pause-btn minimap-btn" data-mm="off" style="min-width:0;flex:1;padding:10px 0">关</button>
+      </div>
       <label>触控键位（按钮大小 / 位置）</label>
       <div style="display:flex;gap:8px">
         <button class="pause-btn" id="btn-layout-edit" style="min-width:0;flex:1;padding:10px 0">自定义键位</button>
@@ -568,7 +597,7 @@ body.ending-mode #escape-guide { display:none !important; }
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.4.2 · 稳定性版</div>
+    <div id="version-badge">v2.5 · 同学反馈版</div>
     <div id="menu-foot">建议横屏 · 佩戴耳机</div>
     <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
@@ -6067,12 +6096,22 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
           function play(a, ts) { if (!a) return; a.timeScale = ts || 1; if (cur !== a) { a.reset().fadeIn(0.25).play(); if (cur) cur.fadeOut(0.25); cur = a; } }
           play(aIdle || aWalk, 1);
           S.guard.modelReady = true;
+          S.guard._pose = null; S.guard.setPose = function (pose) { S.guard._pose = pose; }; // v2.5 骨骼姿势:指认/扑抓/捂眼
           S.guard.updateModel = function (dt, speed, chasing) {
             try {
               if (speed < 0.15) play(aIdle || aWalk, 1);
               else if (chasing || speed > 3) play(aRun || aWalk, 1.08);
               else play(aWalk || aRun, Math.max(0.7, speed / 1.6)); // 巡逻步频跟移速对齐,不滑步
               mixer.update(dt);
+              // v2.5 姿势叠加(动画之后改骨骼):指认右臂直指/扑抓双臂前伸躯干前倾
+              try { const B = bones, pose = S.guard._pose;
+                // 骨骼动画走四元数,改Euler会被覆盖/失真:在动画姿势上叠加四元数旋转
+                if (!S.guard._qx) { const ax = new THREE.Vector3(1, 0, 0);
+                  S.guard._qx = a => new THREE.Quaternion().setFromAxisAngle(ax, a); }
+                const qx = S.guard._qx;
+                if (pose === 'point' && B.RightUpperArm) { B.RightUpperArm.quaternion.multiply(qx(-1.35)); if (B.RightLowerArm) B.RightLowerArm.quaternion.multiply(qx(-0.15)); }
+                else if (pose === 'lunge') { if (B.RightUpperArm) B.RightUpperArm.quaternion.multiply(qx(-1.25)); if (B.LeftUpperArm) B.LeftUpperArm.quaternion.multiply(qx(-1.25)); if (B.Chest) B.Chest.quaternion.multiply(qx(0.35)); }
+              } catch (e) {}
               wrap.rotation.z = Math.sin(performance.now() * 0.0011) * 0.008; // 轻微不自然晃动(真人感,不佝偻)
             } catch (e) {}
           };
@@ -6114,6 +6153,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
   const P = {};
   let yaw, camera, pos, vel, currentEye, pitch = 0;
   let bobT = 0, bob = 0, stepTimer = 0, isGrounded = true, sprinting = false, crouching = false;
+  let crumbs = [], crumbT = 0, wedgeT = 0; P.stuckRecoveries = 0; // v2.5 防卡墙:面包屑+楔入检测
   let stamina = 130, exhausted = false, staminaDelay = 0; P.stamina = 130; P.staminaMax = 130; // 体力上限+30%
   let battery = 100; P.battery = 100; P.flashlightOn = false;
   let currentFY = 0, FLOOR_H, FLOORS, stairs = [], colByFloor = [], colAlways = [], colBasement = [];
@@ -6206,12 +6246,43 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     vel.x = moveToward(vel.x, tx, C.player.acceleration * dt); vel.z = moveToward(vel.z, tz, C.player.acceleration * dt);
     if (input.consumeJump() && isGrounded && !crouching) { vel.y = 4.6; isGrounded = false; }
     vel.y -= C.player.gravity * dt;
-    pos.x += vel.x * dt; pos.z += vel.z * dt; pos.y += vel.y * dt;
+    // v2.5 碰撞审查:子步进(防低帧穿墙)+每步双迭代解算(墙角不抖/不楔入)
+    const _px0 = pos.x, _pz0 = pos.z;
+    const _steps = Math.max(1, Math.min(6, Math.ceil(dt / (1 / 90))));
+    const _sdt = dt / _steps;
+    for (let _si = 0; _si < _steps; _si++) {
+      pos.x += vel.x * _sdt; pos.z += vel.z * _sdt; pos.y += vel.y * _sdt;
+      for (let _it = 0; _it < 2; _it++) {
+        resolve(pos, C.player.radius, colAlways);
+        resolve(pos, C.player.radius, P.inBasement ? colBasement : (colByFloor[floorIdx] || []));
+        if (onStair && !P.inBasement) { const other = Math.max(0, Math.min(FLOORS - 1, floorIdx + (currentFY / FLOOR_H > floorIdx ? 1 : -1))); if (other !== floorIdx) resolve(pos, C.player.radius, colByFloor[other] || []); }
+      }
+    }
     if (pos.y <= currentEye) { pos.y = currentEye; vel.y = 0; isGrounded = true; } else isGrounded = false;
-
-    resolve(pos, C.player.radius, colAlways);
-    resolve(pos, C.player.radius, P.inBasement ? colBasement : (colByFloor[floorIdx] || []));
-    if (onStair && !P.inBasement) { const other = Math.max(0, Math.min(FLOORS - 1, floorIdx + (currentFY / FLOOR_H > floorIdx ? 1 : -1))); if (other !== floorIdx) resolve(pos, C.player.radius, colByFloor[other] || []); } // 楼梯间双层碰撞防穿模
+    // v2.5 楼梯防卡:梯段内钳制横向不出跑道;地面层不许钻进上行跑道下方(同学反馈楼梯容易卡进去)
+    if (!P.inBasement) {
+      if (onStair) { for (const st of stairs) { const zlo = Math.min(st.z0, st.z1), zhi = Math.max(st.z0, st.z1);
+        if (pos.z >= zlo && pos.z <= zhi && currentFY >= Math.min(st.y0, st.y1) - 0.4 && currentFY <= Math.max(st.y0, st.y1) + 0.4) {
+          pos.x = Math.max(st.x0 + 0.3, Math.min(st.x1 - 0.3, pos.x)); break; } } }
+      else if (currentFY < FLOOR_H * 0.4) {
+        if (pos.x > 0.1 && pos.x < 1.9 && pos.z < -24.4 && pos.z > -32.3) pos.z = -24.4; // 北楼梯东跑道下方
+        if (pos.x > -6.3 && pos.x < -4.5 && pos.z < 8.9 && pos.z > 4.0) pos.z = 8.9;   // 南楼梯东跑道下方
+      }
+    }
+    // v2.5 楔入脱困:有移动输入却几乎不动且身体压进碰撞体>1.1秒,退回面包屑点(贴墙走不触发)
+    { const _disp = Math.hypot(pos.x - _px0, pos.z - _pz0);
+      crumbT -= dt;
+      if (crumbT <= 0) { crumbT = 0.4; const last = crumbs[crumbs.length - 1];
+        if (!last || Math.hypot(pos.x - last.x, pos.z - last.z) > 0.35) { crumbs.push({ x: pos.x, z: pos.z, fy: currentFY }); if (crumbs.length > 8) crumbs.shift(); } }
+      let wedged = false;
+      if (moving && _disp < 0.35 * dt * Math.max(1, speed)) {
+        const lists = [colAlways, P.inBasement ? colBasement : (colByFloor[floorIdx] || [])];
+        outer: for (const list of lists) for (const b of list) {
+          if (pos.x > b.minX - 0.12 && pos.x < b.maxX + 0.12 && pos.z > b.minZ - 0.12 && pos.z < b.maxZ + 0.12) { wedged = true; break outer; } }
+      }
+      if (wedged) { wedgeT += dt;
+        if (wedgeT > 1.1 && crumbs.length > 2) { const c = crumbs[0]; pos.x = c.x; pos.z = c.z; currentFY = c.fy; vel.x = 0; vel.z = 0; crumbs = []; wedgeT = 0; P.stuckRecoveries++; }
+      } else wedgeT = 0; }
     P.sprinting = sprinting; P.crouching = crouching;
 
     const planar = Math.hypot(vel.x, vel.z);
@@ -6614,7 +6685,7 @@ Game.Story = {
     const runStats = { spotted: 0 }; // 通关结算:被保安发现次数
     // ===== 剧情进度状态 =====
     const prog = { principalKey: false, basementKey: false, principalUnlocked: false, hatchUnlocked: false, evidence: new Set() };
-    let hiddenSpot = null, hideGraceUntil = -1, renderedFrames = 0, watchdogStage = 0, gameTime = 0, lastSaveT = 0, nextAmbientAt = 7, breathT = 0;
+    let hiddenSpot = null, hideGraceUntil = -1, hideLeft = 0, hideWarned = false, renderedFrames = 0, watchdogStage = 0, gameTime = 0, lastSaveT = 0, nextAmbientAt = 7, breathT = 0;
     const statusEl = document.getElementById('status-hud');
     function keyCount() { return (prog.principalKey ? 1 : 0) + (prog.basementKey ? 1 : 0); }
     function updateStatus() { document.getElementById('status-keys').textContent = keyCount(); document.getElementById('status-evidence').textContent = prog.evidence.size + '/5'; }
@@ -6939,6 +7010,61 @@ Game.Story = {
       }
     }
 
+    // ===== v2.5 难度选项:保安速度/感知/躲藏时长,localStorage保存 =====
+    const DIFFS = {
+      easy:   { label: '简单', patrol: 1.35, chase: 3.8,  see: 7.5,  sprintSee: 10, flashSee: 5.5, hideSecs: 30, loseSecs: 3.5 },
+      normal: { label: '普通', patrol: 1.6,  chase: 4.2,  see: 9,    sprintSee: 12, flashSee: 7,   hideSecs: 20, loseSecs: 5 },
+      hard:   { label: '困难', patrol: 1.85, chase: 4.55, see: 10.5, sprintSee: 14, flashSee: 8.5, hideSecs: 14, loseSecs: 7 }
+    };
+    let difficulty = 'normal';
+    try { const _d = localStorage.getItem('campus_difficulty'); if (_d && DIFFS[_d]) difficulty = _d; } catch (e) {}
+    function DIFF() { return DIFFS[difficulty]; }
+    function applyDifficulty(d, persist) {
+      if (!DIFFS[d]) return; difficulty = d;
+      document.querySelectorAll('.diff-btn').forEach(b => { const on = b.dataset.diff === d; b.style.borderColor = on ? '#9db29a' : '#3a434c'; b.style.color = on ? '#9db29a' : '#e6ebf0'; });
+      if (persist !== false) { try { localStorage.setItem('campus_difficulty', d); } catch (e) {} }
+    }
+    document.querySelectorAll('.diff-btn').forEach(b => { const go = () => { const now = Date.now(); if (now - (b._tapAt || 0) < 400) return; b._tapAt = now; applyDifficulty(b.dataset.diff); showHint('难度：' + DIFF().label, 1.6); }; b.addEventListener('pointerdown', go); b.addEventListener('click', go); });
+    applyDifficulty(difficulty, false);
+    // ===== v2.5 小地图开关(简约细线,左下角) =====
+    let minimapOn = true;
+    try { minimapOn = localStorage.getItem('campus_minimap') !== 'off'; } catch (e) {}
+    const minimapEl = document.getElementById('minimap');
+    function applyMinimap(on, persist) {
+      minimapOn = !!on; minimapEl.classList.toggle('on', minimapOn);
+      document.querySelectorAll('.minimap-btn').forEach(b => { const sel = (b.dataset.mm === 'on') === minimapOn; b.style.borderColor = sel ? '#9db29a' : '#3a434c'; b.style.color = sel ? '#9db29a' : '#e6ebf0'; });
+      if (persist !== false) { try { localStorage.setItem('campus_minimap', minimapOn ? 'on' : 'off'); } catch (e) {} }
+    }
+    document.querySelectorAll('.minimap-btn').forEach(b => { const go = () => { const now = Date.now(); if (now - (b._tapAt || 0) < 400) return; b._tapAt = now; applyMinimap(b.dataset.mm === 'on'); }; b.addEventListener('pointerdown', go); b.addEventListener('click', go); });
+    applyMinimap(minimapOn, false);
+    function drawMinimap() {
+      if (!minimapOn || !started) return;
+      const ctx = minimapEl.getContext('2d'); const W = 208, H = 208;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(8,9,11,.55)'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(236,229,216,.35)'; ctx.lineWidth = 1; ctx.strokeRect(4.5, 4.5, W - 9, H - 9);
+      // 世界 x[-16,16] z[-38,38] -> 地图(北在上)
+      const mx = x => 8 + (x + 16) / 32 * (W - 16), mz = z => 8 + (z + 38) / 76 * (H - 16);
+      ctx.strokeStyle = 'rgba(236,229,216,.55)';
+      ctx.strokeRect(mx(-8.5), mz(-36), mx(8.5) - mx(-8.5), mz(10) - mz(-36)); // 教学楼
+      ctx.beginPath(); ctx.moveTo(mx(-1.5), mz(-36)); ctx.lineTo(mx(-1.5), mz(10)); ctx.moveTo(mx(1.5), mz(-36)); ctx.lineTo(mx(1.5), mz(10)); ctx.stroke(); // 走廊
+      ctx.strokeStyle = 'rgba(200,168,106,.8)'; ctx.beginPath(); ctx.moveTo(mx(-3), mz(34)); ctx.lineTo(mx(3), mz(34)); ctx.stroke(); // 南门
+      ctx.fillStyle = 'rgba(236,229,216,.75)'; ctx.font = '11px sans-serif';
+      ctx.fillText(player.inBasement ? '地下室' : ((player.floorIndex + 1) + 'F'), 10, 20);
+      ctx.fillText('南门', mx(3.4), mz(34) + 4);
+      // 保安(同层才显示红点,不同层不透视)
+      if (!window.__mpActive && !player.inBasement && Math.abs(G.y - (player.floorY || 0)) < 1.8) {
+        ctx.fillStyle = G.state === 'chase' ? '#ff3b2a' : 'rgba(216,74,62,.85)';
+        ctx.beginPath(); ctx.arc(mx(G.x), mz(G.z), 4, 0, Math.PI * 2); ctx.fill();
+      }
+      // 玩家箭头(朝向)
+      const px = mx(player.pos.x), pz = mz(player.pos.z), yaw = player.yawObj.rotation.y;
+      const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+      ctx.fillStyle = '#efe9dd'; ctx.beginPath();
+      ctx.moveTo(px + fx * 8, pz + fz * 8); ctx.lineTo(px - fz * 4.5 - fx * 4, pz + fx * 4.5 - fz * 4); ctx.lineTo(px + fz * 4.5 - fx * 4, pz - fx * 4.5 - fz * 4);
+      ctx.closePath(); ctx.fill();
+    }
+
     // ===== 保安怪 AI（Granny 式巡逻/追击）=====
     const FH = C.building.floorHeight;
     const guardWaypoints = [
@@ -6947,8 +7073,8 @@ Game.Story = {
     const guard = world.guard;
     const G = { x: 0, y: 0, z: 6, wp: 1, dir: 1, state: 'patrol', loseT: 0, walkT: 0, stepT: 0, heartT: 0, chaseHinted: false,
       lastX: 0, lastY: 0, lastZ: 6, searchT: 0, searchPt: null, inv: null, invWait: 0, queue: [], hunt: null, stareT: 0, stareCd: 9 + Math.random() * 8,
-      route: [], routeTx: 0, routeTy: 0, routeTz: 0, voiceCd: {}, lastVoiceAt: -99, whisperT: 14 + Math.random() * 14, chaseVoiceT: 0, twitchT: 3 + Math.random() * 5, twitchOn: 0, stuckT: 0, prevX: 0, prevZ: 6, blindedUntil: -1 };
-    window.__game = { player: player, guard: guard, G: G, world: world, renderer: renderer, mergeStats: mergeStats, applyQuality: applyQuality, refreshPointLights: refreshPointLights, prog: prog, runStats: runStats, startEnding: startEnding, evidenceInView: evidenceInView, input: input, getInventory: () => inventory, isStarted: () => started, flashCdUntil: () => flashCdUntil, gameTime: () => gameTime }; // 自测钩子(无副作用)
+      route: [], routeTx: 0, routeTy: 0, routeTz: 0, voiceCd: {}, lastVoiceAt: -99, whisperT: 14 + Math.random() * 14, chaseVoiceT: 0, twitchT: 3 + Math.random() * 5, twitchOn: 0, stuckT: 0, prevX: 0, prevZ: 6, blindedUntil: -1, pointT: 0, lungeT: 0, lungeCd: 0 }; // v2.5 指认/扑抓动作
+    window.__game = { player: player, guard: guard, G: G, world: world, renderer: renderer, mergeStats: mergeStats, applyQuality: applyQuality, refreshPointLights: refreshPointLights, prog: prog, runStats: runStats, startEnding: startEnding, evidenceInView: evidenceInView, input: input, getInventory: () => inventory, isStarted: () => started, flashCdUntil: () => flashCdUntil, gameTime: () => gameTime, difficulty: () => difficulty, setDifficulty: applyDifficulty, minimap: () => minimapOn, hideLeft: () => hideLeft, setHideLeft: v => { hideLeft = v; }, enterHide: enterHide, exitHide: exitHide, ghostFace: ghostFace, drawMinimap: drawMinimap }; // 自测钩子(无副作用)
     // ===== 保安语录（字幕条 + 低沉合成音，带冷却防刷屏）=====
     const guardVoiceEl = document.getElementById('guard-voice');
     let guardVoiceHideAt = 0;
@@ -7129,7 +7255,7 @@ Game.Story = {
       } else {
         G.y += (ty - G.y) * Math.min(1, 6 * dt);
       }
-      guardCollide();
+      guardCollide(); guardCollide(); // v2.5 双迭代防墙角穿模
       return dist;
     }
     function updateGuard(dt, t) {
@@ -7139,12 +7265,30 @@ Game.Story = {
         guard.head.rotation.z = 0.5 + Math.sin(t * 22) * 0.12;
         guard.armL.rotation.x = -2.4; guard.armR.rotation.x = -2.4;
         guard.eyeMat.color.setRGB(0.4, 0.05, 0.05); guard.eyeGlowMat.opacity = 0.15;
+        if (guard.setPose) guard.setPose('point'); // 捂眼近似:双臂抬起
         if (guard.updateModel) guard.updateModel(dt, 0, false);
         G.prevX = G.x; G.prevZ = G.z; G.stuckT = 0;
         return;
       }
       const p = player.pos;
       const playerFloorY = player.inBasement ? -FH : (player.floorY || 0);
+      // v2.5 指认动作:发现记者先抬手指认+喊话停顿0.8秒(真保安反应,给玩家起步时间)
+      if (G.pointT > 0 && !player.hidden) {
+        G.pointT -= dt;
+        const tyaw = Math.atan2(p.x - G.x, p.z - G.z);
+        let dy2 = tyaw - guard.mesh.rotation.y;
+        while (dy2 > Math.PI) dy2 -= Math.PI * 2; while (dy2 < -Math.PI) dy2 += Math.PI * 2;
+        guard.mesh.rotation.y += dy2 * Math.min(1, 10 * dt);
+        guard.armR.rotation.x = -1.55; guard.armL.rotation.x = 0.25; // 右手直指记者
+        guard.torso.rotation.x = 0.08; guard.head.rotation.z = 0.12;
+        guard.eyeMat.color.setRGB(1.9, 0.08, 0.08); guard.eyeGlowMat.opacity = 0.7;
+        if (guard.setPose) guard.setPose('point');
+        if (guard.updateModel) guard.updateModel(dt, 0, true);
+        guard.mesh.position.set(G.x, G.y, G.z);
+        G.prevX = G.x; G.prevZ = G.z; G.stuckT = 0;
+        return;
+      }
+      if (guard.setPose && G.lungeT <= 0) guard.setPose(null);
       const dx = p.x - G.x, dz = p.z - G.z;
       const dist = Math.hypot(dx, dz);
       const sameFloor = !player.inBasement && Math.abs(G.y - playerFloorY) < 1.8;
@@ -7153,9 +7297,9 @@ Game.Story = {
         const gr = regionOf(G.x, G.z), pr = regionOf(p.x, p.z);
         const openArea = r => r === 'corridor' || r === 'hall' || r === 'stair' || r === 'stairS';
         const sameRegion = gr === pr || (openArea(gr) && openArea(pr)) || dist < 3.2;
-        if (dist < 9 && sameRegion && !(player.crouching && dist > 4)) seen = true;
-        if (player.sprinting && dist < 12) seen = true;
-        if (player.flashlightOn && dist < 7 && sameRegion) seen = true;
+        if (dist < DIFF().see && sameRegion && !(player.crouching && dist > 4)) seen = true;
+        if (player.sprinting && dist < DIFF().sprintSee) seen = true;
+        if (player.flashlightOn && dist < DIFF().flashSee && sameRegion) seen = true;
       }
       if (player.hidden || gameTime < hideGraceUntil) seen = false;
       if (player.hidden && (G.state === 'chase' || G.state === 'hunt')) { G.state = 'search'; G.searchT = Math.max(G.searchT || 0, 7); G.hunt = null; G.route = []; G.searchPt = { x: G.lastX, y: G.lastY, z: G.lastZ }; }
@@ -7168,17 +7312,21 @@ Game.Story = {
         guardSay('……下面，有动静。', 'basement', 20, 0.6);
       }
       if (seen) {
-        if (G.state !== 'chase') { runStats.spotted++; showHint('⚠️ 保安发现你了！跑！', 2.5, 3); Game.Audio.sting(); guardSay('找到你了。', 'found', 12, 0.95); G.chaseVoiceT = 6 + Math.random() * 5; }
+        if (G.state !== 'chase') { runStats.spotted++; showHint('⚠️ 保安发现你了！跑！', 2.5, 3); Game.Audio.sting(); guardSay('站住！找到你了。', 'found', 12, 0.95); G.chaseVoiceT = 6 + Math.random() * 5; G.pointT = 0.8; } // v2.5 指认停顿
         if (G.state !== 'chase') G.route = [];
         G.state = 'chase'; G.loseT = 0; G.queue = []; G.inv = null;
       } else if (G.state === 'chase') {
         G.loseT += dt;
-        if (G.loseT > 5) { G.state = 'search'; G.searchT = 7; G.searchPt = { x: G.lastX, y: G.lastY, z: G.lastZ }; G.route = []; showHint('保安跟丢了，正在附近搜索……别出声', 2.5); guardSay('……藏好了，别出声……', 'lost', 15, 0.55); }
+        if (G.loseT > DIFF().loseSecs) { G.state = 'search'; G.searchT = 7; G.searchPt = { x: G.lastX, y: G.lastY, z: G.lastZ }; G.route = []; showHint('保安跟丢了，正在附近搜索……别出声', 2.5); guardSay('……藏好了，别出声……', 'lost', 15, 0.55); }
       }
       if (G.state === 'chase' && !player.inBasement) {
-        speed = 4.2;
+        speed = DIFF().chase;
+        // v2.5 扑抓:贴近2.4米内前扑加速(有冷却,扑空有硬直感靠速度回落)
+        G.lungeCd -= dt;
+        if (G.lungeT > 0) { G.lungeT -= dt; speed = DIFF().chase + 2.0; if (guard.setPose) guard.setPose('lunge'); }
+        else if (sameFloor && dist < 2.4 && dist > 0.95 && G.lungeCd <= 0 && !player.hidden) { G.lungeT = 0.45; G.lungeCd = 3.5; guardSay('别跑！', 'lunge', 6, 0.9); }
         guardPathTo(p.x, playerFloorY, p.z, speed, dt);
-        if (sameFloor && dist < 0.9 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
+        if (sameFloor && dist < (G.lungeT > 0 ? 1.0 : 0.9) && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
       } else if (G.state === 'investigate' && G.inv) {
         const idist = Math.hypot(G.inv.x - G.x, G.inv.z - G.z);
         if (idist < 0.8 && Math.abs(G.y - G.inv.y) < 1.0) {
@@ -7189,10 +7337,10 @@ Game.Story = {
             if (G.queue.length) { G.inv = G.queue.shift(); G.invWait = G.queue.length ? 3 : (G.queueWait || 3); }
             else { G.state = 'search'; G.searchT = 5; G.searchPt = { x: G.inv.x, y: G.inv.y, z: G.inv.z }; G.inv = null; }
           }
-        } else { speed = 3.4; guardPathTo(G.inv.x, G.inv.y, G.inv.z, speed, dt); }
+        } else { speed = 3.4 * DIFF().chase / 4.2; guardPathTo(G.inv.x, G.inv.y, G.inv.z, speed, dt); }
         if (sameFloor && dist < 0.9 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
       } else if (G.state === 'search') {
-        speed = 2.3; G.searchT -= dt;
+        speed = 2.3 * DIFF().chase / 4.2; G.searchT -= dt;
         if (!G.searchPt || Math.hypot(G.searchPt.x - G.x, G.searchPt.z - G.z) < 0.7) {
           G.searchPt = { x: Math.max(-7, Math.min(7, G.lastX + (Math.random() - 0.5) * 7)), y: G.lastY, z: Math.max(-23, Math.min(6, G.lastZ + (Math.random() - 0.5) * 9)) };
         }
@@ -7207,7 +7355,7 @@ Game.Story = {
         guard.mesh.rotation.y += dy * Math.min(1, 2.2 * dt);
         guard.head.rotation.z += (0.34 - guard.head.rotation.z) * Math.min(1, 5 * dt);
       } else {
-        speed = 1.6;
+        speed = DIFF().patrol;
         G.stareCd -= dt;
         if (G.stareCd <= 0 && sameFloor && dist < 14 && dist > 3.5 && !player.hidden) { G.stareT = 1.5 + Math.random() * 0.9; G.stareCd = 11 + Math.random() * 10; guardSay('……谁在那儿？', 'stare', 20, 0.45); }
         const w = guardWaypoints[G.wp];
@@ -7255,6 +7403,10 @@ Game.Story = {
       if (G.twitchT <= 0) { G.twitchOn = 0.16 + Math.random() * 0.14; G.twitchT = 2.5 + Math.random() * 5; }
       if (G.twitchOn > 0 && G.stareT <= 0) { G.twitchOn -= dt; guard.head.rotation.z = 0.3; guard.head.rotation.y = -0.22; }
       else { guard.head.rotation.z += (Math.sin(t * 0.7) * 0.08 - guard.head.rotation.z) * Math.min(1, 7 * dt); guard.head.rotation.y *= 0.85; }
+      // v2.5 肢体互动:巡逻左右扫视/调查时手电横扫/扑抓双臂前伸
+      if (G.state === 'patrol' && speed > 0.1) guard.head.rotation.y = Math.sin(t * 0.55) * 0.5;
+      if (G.state === 'investigate' && speed <= 0.1) guard.armR.rotation.x = -1.18 + Math.sin(t * 1.7) * 0.35;
+      if (G.lungeT > 0) { guard.armL.rotation.x = -1.5; guard.armR.rotation.x = -1.5; guard.torso.rotation.x = 0.55; }
       guard.eyeMat.color.setRGB(chasing ? 1.9 : 0.95, 0.08, 0.08);
       guard.eyeGlowMat.opacity = chasing ? 0.7 : 0.3 + Math.sin(t * 2.3) * 0.07; // 红眼克制
       guard.coneMat.opacity = chasing ? 0.085 : 0.06;
@@ -7343,6 +7495,7 @@ Game.Story = {
     function enterHide(h) {
       maybeGhostFace(0.09, 900); // 关柜门瞬间
       hiddenSpot = h;
+      hideLeft = DIFF().hideSecs; hideWarned = false; // v2.5 躲藏倒计时,防一直躲
       player.hidden = true; player.locked = true;
       player.lockPos = { x: h.x, z: h.z };
       player.teleport(h.x, h.floor * FH, h.z, h.yaw, false);
@@ -7355,14 +7508,15 @@ Game.Story = {
         // 躲进去绝对安全：保安跟丢，在最后目击点附近搜索后离开，绝不来开柜抓人
         G.state = 'search'; G.searchT = 7; G.hunt = null; G.route = [];
         G.searchPt = { x: G.lastX, y: G.lastY, z: G.lastZ };
-        showHint('躲进' + h.label + '了……屏住呼吸，他找不到你', 3);
+        showHint('躲进' + h.label + '了……屏住呼吸，最多躲 ' + DIFF().hideSecs + ' 秒', 3);
         guardSay('……藏好了，别出声……', 'lost', 15, 0.55);
       } else {
-        showHint('躲进' + h.label + '了，保安走远再按互动出来', 3);
+        showHint('躲进' + h.label + '了，最多躲 ' + DIFF().hideSecs + ' 秒，保安走远就出来', 3);
       }
     }
     function exitHide() {
-      const h = hiddenSpot; hiddenSpot = null;
+      const h = hiddenSpot; hiddenSpot = null; hideLeft = 0;
+      document.getElementById('hide-timer').style.display = 'none';
       player.hidden = false; player.locked = false; player.lockPos = null;
       document.getElementById('hide-mask').classList.remove('open');
       player.teleport(h.exitX, h.floor * FH, h.exitZ, h.yaw, false);
@@ -8039,6 +8193,22 @@ Game.Story = {
       ghostFaceEl.classList.add('show');
       setTimeout(() => ghostFaceEl.classList.remove('show'), 400);
       return true;
+    }
+    // v2.5 抬头鬼脸:走廊/楼梯间抬头看天花板偶尔一张脸贴下来(克制:长冷却+低概率)
+    let lookUpCdUntil = 70, lookUpHeat = 0;
+    function updateLookUpScare(dt) {
+      if (!started || caught || won || hiddenSpot || player.inBasement) { lookUpHeat = 0; return; }
+      const pitchNow = player.camera ? player.camera.rotation.x : 0;
+      const inCorridor = Math.abs(player.pos.x) < 2.2 || player.pos.z < -23;
+      if (pitchNow > 0.85 && inCorridor && gameTime > lookUpCdUntil && G.state !== 'chase') {
+        lookUpHeat += dt;
+        if (lookUpHeat > 0.7 && Math.random() < dt * 0.35) {
+          lookUpHeat = 0; lookUpCdUntil = gameTime + 150 + Math.random() * 90;
+          scareCdUntil = 0; // 允许这一次突脸
+          if (ghostFace()) innerSay('天花板上……刚才有张脸。别再抬头了。', 3.5);
+          scareCdUntil = gameTime + 75;
+        }
+      } else lookUpHeat = Math.max(0, lookUpHeat - dt * 2);
     }
     function maybeGhostFace(prob, delay) {
       if (Math.random() >= prob) return;
@@ -8761,7 +8931,7 @@ Game.Story = {
       if (player.coneMat) player.coneMat.uniforms.uTime.value = t;
       updateEvidenceMarkers(t);
       if (window.MPGame && MPGame.active()) MPGame.update(dt, t); else updateGuard(dt, t);
-      updateFolk(dt, t);
+      updateFolk(dt, t); updateLookUpScare(dt); if ((frameNo & 7) === 0) drawMinimap(); // v2.5 小地图约8帧一刷
       if (world.basement.redLight) world.basement.redLight.intensity = 0.95 + Math.sin(t * 2.1) * 0.3;
       promptT -= dt;
       if (promptT <= 0) { promptT = 0.6; const tg = interactTarget();
@@ -8782,6 +8952,22 @@ Game.Story = {
       }
       refreshDebug();
       if (hintT > 0) { hintT -= dt; if (hintT <= 0) { hintEl.style.opacity = '0'; hintPrio = -1; hintIsPrompt = false; } }
+      if (hiddenSpot && !window.__mpActive) { // v2.5 躲藏倒计时:心跳加速->被迫出来+保安来搜查
+        hideLeft -= dt;
+        const _ht = document.getElementById('hide-timer');
+        _ht.style.display = 'block';
+        _ht.classList.toggle('warn', hideLeft < 6);
+        document.getElementById('hide-timer-text').textContent = hideLeft < 6 ? '憋不住了……' : '屏住呼吸';
+        document.getElementById('hide-timer-bar').style.width = Math.max(0, hideLeft / DIFF().hideSecs * 100) + '%';
+        if (hideLeft < 6 && !hideWarned) { hideWarned = true; showHint('⚠️ 躲太久了，快憋不住了！', 2.5, 3); }
+        if (hideLeft < 6) { G.heartT -= dt; if (G.heartT <= 0) { Game.Audio.heartbeat(0.9); G.heartT = 0.45; } }
+        if (hideLeft <= 0) {
+          const _spot = hiddenSpot; exitHide();
+          showHint('⚠️ 躲不下去了，被迫出来！', 2.5, 3); Game.Audio.breath(true);
+          if (G.state !== 'chase') guardInvestigate(_spot.exitX, _spot.floor * FH, _spot.exitZ, 4); // 弄出动静,保安来搜
+          guardSay('……刚才，是不是有声音？', 'hideout', 10, 0.6);
+        }
+      }
       if (hiddenSpot) { // 柜内真实感：门缝视差+呼吸+保安影子掠过
         const mask = document.getElementById('hide-mask'), slit = document.getElementById('hide-slit'), shadow = document.getElementById('hide-shadow');
         let yawOff = player.yawObj.rotation.y - hiddenSpot.yaw;
