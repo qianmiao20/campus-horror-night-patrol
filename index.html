@@ -261,7 +261,7 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
   }
   #ghost-face { position:absolute; inset:0; z-index:78; display:none; background:#000 center/contain no-repeat; pointer-events:none; }
   #ghost-face.show { display:block; animation:ghostZoom .38s ease-out; }
-  @keyframes ghostZoom { 0%{transform:scale(.82);filter:brightness(.6)} 55%{transform:scale(1.06);filter:brightness(1.25)} 100%{transform:scale(1.12);filter:brightness(.9)} }
+  @keyframes ghostZoom { 0%{transform:scale(.8) rotate(-1.2deg);filter:brightness(.55)} 38%{transform:scale(1.07) rotate(.7deg);filter:brightness(1.3)} 62%{transform:scale(1.1) rotate(-.4deg)} 100%{transform:scale(1.14) rotate(.2deg);filter:brightness(.88)} } /* v2.6.4 突脸带倾斜扑近感 */
   #ghost-face.show.slam { animation:ghostSlam .52s cubic-bezier(.16,1.4,.3,1); }
   @keyframes ghostSlam { 0%{transform:scale(.55) translateY(4%);filter:brightness(.4)} 38%{transform:scale(1.14) translateY(-1%);filter:brightness(1.5)} 52%{transform:scale(1.08) translateX(-.6%)} 66%{transform:scale(1.1) translateX(.5%)} 100%{transform:scale(1.13);filter:brightness(.85)} }
   #ghost-face.show.creep { animation:ghostCreep 1.05s ease-in; }
@@ -280,11 +280,12 @@ body.perf-mode * { backdrop-filter:none !important; -webkit-backdrop-filter:none
 #cutscene-overlay.open { display:block; }
 #cutscene-fade { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; }
 #cutscene-caption { position:absolute; left:50%; bottom:calc(9% + env(safe-area-inset-bottom)); transform:translateX(-50%);
-  color:#f4ead8; font-size:clamp(16px,3.4vw,24px); font-weight:600; letter-spacing:2px; text-align:center; white-space:nowrap;
+  color:#f4ead8; font-size:clamp(14px,2.5vw,20px); font-weight:600; letter-spacing:2px; text-align:center; white-space:nowrap;
   text-shadow:0 2px 12px rgba(0,0,0,0.95); opacity:0; transition:opacity 0.35s; pointer-events:none; }
 #cutscene-skip { position:absolute; right:calc(16px + env(safe-area-inset-right)); bottom:calc(14px + env(safe-area-inset-bottom));
   color:rgba(230,225,215,0.55); font-size:12px; letter-spacing:2px; pointer-events:none; }
 body.ending-mode #escape-guide { display:none !important; }
+body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard-voice, body.ending-mode #inner-voice, body.ending-mode #objective, body.ending-mode #hint, body.ending-mode #fps { display:none !important; } /* v2.6.4 过场不露准星 */
 #status-hud { position:absolute; left:calc(10px + env(safe-area-inset-left)); top:calc(68px + env(safe-area-inset-top)); opacity:0.9; display:flex; align-items:center; gap:8px; color:#f0e4cc; font-size:12px; letter-spacing:1px;
   background:linear-gradient(145deg, rgba(255,255,255,0.12), rgba(14,12,16,0.48)); backdrop-filter:blur(10px) saturate(1.3); -webkit-backdrop-filter:blur(10px) saturate(1.3);
   border:1px solid rgba(255,220,170,0.18); padding:4px 9px; border-radius:999px; z-index:30; pointer-events:none;
@@ -583,9 +584,15 @@ body.ending-mode #escape-guide { display:none !important; }
   body.in-game #start-overlay *{animation-play-state:paused!important}
   @media (prefers-reduced-motion:reduce){#menu-fx .beam,#menu-fx .fog,#menu-fx .dust,#menu-fx .flicker,#start-overlay h1,#menu-seal,#menu-sub,#menu-nav .menu-btn,#platform-select,#version-badge{animation:none!important}}
   /* v2.6 过场电影黑边 */
-  #cutscene-overlay::before,#cutscene-overlay::after{content:'';position:absolute;left:0;right:0;height:7.5%;background:#000;z-index:2;pointer-events:none}
-  #cutscene-overlay::before{top:0}#cutscene-overlay::after{bottom:0}
-  #cutscene-caption{z-index:3;bottom:calc(10.5% + env(safe-area-inset-bottom));white-space:normal;width:min(92%,760px);line-height:1.55}
+  #cutscene-overlay{box-shadow:inset 0 0 18vmax rgba(0,0,0,.62)} /* v2.6.4 过场暗角模拟景深 */
+  #cutscene-overlay::before,#cutscene-overlay::after{content:'';position:absolute;left:0;right:0;height:8.5%;z-index:2;pointer-events:none}
+  #cutscene-overlay::before{top:0;background:linear-gradient(180deg,#000 78%,transparent)}
+  #cutscene-overlay::after{bottom:0;background:linear-gradient(0deg,#000 78%,transparent)}
+  #cutscene-caption{z-index:3;bottom:calc(10.8% + env(safe-area-inset-bottom));white-space:normal;width:min(92%,760px);line-height:1.55;
+    font-family:"Songti SC","STSong","SimSun",serif;font-weight:500;letter-spacing:3px;
+    background:linear-gradient(90deg,transparent,rgba(0,0,0,.42) 18%,rgba(0,0,0,.42) 82%,transparent);padding:6px 26px;
+    transform:translate(-50%,8px);transition:opacity .45s ease,transform .45s ease}
+  #cutscene-caption.on{opacity:1!important;transform:translate(-50%,0)}
   #cutscene-skip{z-index:3;bottom:calc(9.2% + env(safe-area-inset-bottom))}
   /* v2.6 校长室开锁进度 */
   #lockpick{position:absolute;left:50%;bottom:calc(23% + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:37;display:none;text-align:center;pointer-events:none;color:#efe9dd;text-shadow:0 2px 8px #000}
@@ -675,7 +682,7 @@ body.ending-mode #escape-guide { display:none !important; }
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.6.3 · 画质回调版</div>
+    <div id="version-badge">v2.6.4 · 过场画质版</div>
     <div id="menu-loading" style="position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(210,218,208,.5);font-size:11px;letter-spacing:2px;z-index:2"></div>
     <div id="menu-fullscreen-tip" style="position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(220,225,230,0.55);font-size:11px;letter-spacing:1px;white-space:nowrap">推荐 Safari「分享」→ 添加到主屏幕，从桌面打开</div>
   </div>
@@ -5705,8 +5712,28 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       addBox(0.34, 0.3, 0.3, -11.05, 0.95, 34.05, brickMat, {}); addBox(0.3, 0.22, 0.28, -9.85, 0.66, 33.95, brickMat, {});
       for (let i = 0; i < 6; i++) { const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.5 - (i % 3) * 0.34, 6), M.frame);
         bar.position.set(-11.12 + i * 0.27, 1.28 - (i % 3) * 0.17, 34); bar.rotation.z = (i - 2.5) * 0.16; bar.rotation.x = (i % 2 ? 0.22 : -0.14); scene.add(bar); }
-      const chainBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.78, 6), M.metal);
-      chainBar.rotation.z = Math.PI / 2; chainBar.rotation.y = 0.1; chainBar.position.set(-10.5, 0.92, 34); scene.add(chainBar);
+      // v2.6.4 缺口近景: 垂链逐环/锈栏/断砖茬口/碎砖/草丛, 过场镜头贴脸也经得起看
+      const rustMat = new THREE.MeshStandardMaterial({ color: 0x6e4a30, roughness: 0.85, metalness: 0.55 });
+      for (let i = 0; i < 11; i++) { const lk = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 6, 12), i % 3 ? M.metal : rustMat);
+        const u = i / 10; lk.position.set(-11.32 + u * 1.64, 1.02 - Math.sin(u * Math.PI) * 0.17, 34 + Math.sin(u * 9) * 0.02);
+        lk.rotation.y = i % 2 ? Math.PI / 2 : 0.2; lk.rotation.z = (u - 0.5) * 0.7; scene.add(lk); }
+      const padlock = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.05), rustMat);
+      padlock.position.set(-10.5, 0.8, 34.04); padlock.rotation.z = 0.18; scene.add(padlock);
+      const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.013, 6, 12, Math.PI), M.metal);
+      shackle.position.set(-10.5, 0.88, 34.04); scene.add(shackle);
+      [[-11.18, 1.02, 0.3], [-10.86, 0.86, -0.22], [-9.9, 0.74, 0.4], [-11.02, 0.6, 0.12]].forEach(b => {
+        const br = addBox(0.3, 0.14, 0.2, b[0], b[1], 34.02, brickMat, {}); if (br) br.rotation.z = b[2]; });
+      for (let i = 0; i < 14; i++) { const r = 0.05 + (i % 4) * 0.022;
+        const chip = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), i % 3 ? M.stairSide : brickMat);
+        chip.position.set(-11.3 + (i * 0.37) % 1.7, r * 0.5, 33.35 + (i * 0.53) % 1.3);
+        chip.rotation.set(i * 1.3, i * 2.1, i * 0.7); scene.add(chip); }
+      for (let i = 0; i < 16; i++) { const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24 + (i % 3) * 0.07, 6),
+          new THREE.MeshStandardMaterial({ color: 0x18281e, roughness: 1 }));
+        tuft.position.set(-11.9 + (i * 0.31) % 2.9, 0.16, 33.3 + (i * 0.47) % 1.5); tuft.rotation.z = ((i % 5) - 2) * 0.14; scene.add(tuft); }
+      [[-11.75, 33.55], [-9.25, 33.6]].forEach(b => { for (let i = 0; i < 3; i++) {
+        const bush = new THREE.Mesh(new THREE.SphereGeometry(0.42 - i * 0.07, 9, 7), hedgeMat);
+        bush.position.set(b[0] + (i - 1) * 0.34, 0.42 + (i % 2) * 0.22, b[1] + (i - 1) * 0.12);
+        bush.scale.y = 0.8; bush.castShadow = true; scene.add(bush); } });
       [[-11.0, 33.4, 0.16], [-10.2, 33.55, 0.12], [-10.65, 34.55, 0.14], [-9.9, 34.4, 0.1], [-11.3, 34.5, 0.11]].forEach(r => {
         const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r[2], 0), M.stairSide);
         rock.position.set(r[0], r[2] * 0.55, r[1]); rock.rotation.set(r[0], r[1], 0.4); rock.castShadow = true; scene.add(rock); });
@@ -6114,7 +6141,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       function sm(color, op) { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.9, transparent: true, opacity: op == null ? 0.68 : op }); mats.push(m); return m; }
       const uniform = sm(0x2c4a7a), stripe = sm(0xd8dde2), pants = sm(0x232830), skin = sm(0xb8ab98, 0.58), hair = sm(0x14161a);
       function part(w, h, d, px, py, pz, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(px, py, pz); g.add(m); return m; }
-      part(0.15, 0.78, 0.17, -0.11, 0.39, 0, pants); part(0.15, 0.78, 0.17, 0.11, 0.39, 0, pants);   // 腿
+      const legL = part(0.15, 0.78, 0.17, -0.11, 0.39, 0, pants); const legR = part(0.15, 0.78, 0.17, 0.11, 0.39, 0, pants); // 腿(v2.6.4 走路摆腿)
       part(0.42, 0.58, 0.24, 0, 1.07, 0, uniform);                                                    // 校服上衣
       part(0.44, 0.07, 0.26, 0, 0.82, 0, stripe); part(0.07, 0.5, 0.26, 0, 1.1, 0, stripe);          // 白条
       const armL = part(0.11, 0.58, 0.13, -0.28, 1.05, 0.02, uniform); armL.rotation.x = 0.12;
@@ -6124,7 +6151,7 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
       const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.162, 14, 10), hair);
       hairM.position.set(0, 0.17, -0.02); hairM.scale.y = 0.82; head.add(hairM);
       scene.add(g);
-      const st = { g, head, mats, x, y, z, floor, lines, talked: false, fading: false, gone: false,
+      const st = { g, head, mats, armL, armR, legL, legR, x, y, z, floor, lines, talked: false, fading: false, gone: false,
         walk: (opts && opts.walk) || null, stay: !!(opts && opts.stay), phase: Math.random() * 6.28 };
       students.push(st); return st;
     }
@@ -6176,12 +6203,14 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
     ];
     // 校长室锁门门板（三楼东侧 x=1.6, 门洞 z[1.5,3.1]）
     const doorGroup = new THREE.Group();
+    // v2.6.4 门组原点移到铰链边, 开锁后整扇门转开(不再瞬间消失)
+    doorGroup.position.set(1.6, 2 * FLOOR_H, 1.5);
     const doorPanel = new THREE.Mesh(boxGeo(0.1, DOOR_H, 1.6), M.woodDoor);
-    doorPanel.position.set(1.6, 2 * FLOOR_H + DOOR_H / 2, 2.3); doorPanel.castShadow = true; doorGroup.add(doorPanel);
-    childBox(doorGroup, 0.06, 0.5, 0.7, 1.52, 2 * FLOOR_H + 1.55, 2.3, M.glassClear, false);
+    doorPanel.position.set(0, DOOR_H / 2, 0.8); doorPanel.castShadow = true; doorGroup.add(doorPanel);
+    childBox(doorGroup, 0.06, 0.5, 0.7, -0.08, 1.55, 0.8, M.glassClear, false);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), goldMat);
-    knob.position.set(1.5, 2 * FLOOR_H + 1.02, 1.72); doorGroup.add(knob);
-    childBox(doorGroup, 0.05, 0.16, 0.1, 1.52, 2 * FLOOR_H + 0.86, 1.72, M.metal, false);
+    knob.position.set(-0.1, 1.02, 0.22); doorGroup.add(knob);
+    childBox(doorGroup, 0.05, 0.16, 0.1, -0.08, 0.86, 0.22, M.metal, false);
     scene.add(doorGroup);
     const doorCollider = { minX: 1.5, maxX: 1.72, minZ: 1.5, maxZ: 3.1 };
     collidersByFloor[2].push(doorCollider);
@@ -6382,12 +6411,12 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
                   ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(function (k) { if (m[k] && m[k].isTexture) { m[k].anisotropy = _a; m[k].needsUpdate = true; } }); } catch (e) {} }); } // 惨白偏冷,制服保持深蓝; v2.6.3模型贴图各向异性随档位
           });
           const wrap = new THREE.Group(); wrap.add(model); guard.add(wrap);
+          const bones = {}; model.traverse(function (o) { if (o.name) bones[o.name] = o; }); // v2.6.4 提升作用域:旧版bones在try块内,姿势叠加一直抛错被吞
           // 中国学校保安标识:肩章(深蓝+金边)/胸牌/红袖章,绑骨骼跟随动作
           try {
             const navyMat = new THREE.MeshStandardMaterial({ color: 0x16263f, roughness: 0.9 });
             const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a44a, roughness: 0.45, metalness: 0.6 });
             const redMat = new THREE.MeshStandardMaterial({ color: 0x9e1b1b, roughness: 0.9 });
-            const bones = {}; model.traverse(function (o) { if (o.name) bones[o.name] = o; });
             function attach(boneName, w, h, d, x, y, z, mat) {
               const b = bones[boneName]; if (!b) return;
               const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -6410,15 +6439,15 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
           function act(name) { return clips[name] ? mixer.clipAction(clips[name]) : null; }
           const aIdle = act('idle-subtle') || act('Idle'), aWalk = act('walk') || act('Walk') || act('zombie-walk'), aRun = act('jog') || act('sprint') || act('Run_Arms') || act('Run'); // 真保安:巡逻正常走(不僵尸步态)/追击慢跑
           let cur = null;
-          function play(a, ts) { if (!a) return; a.timeScale = ts || 1; if (cur !== a) { a.reset().fadeIn(0.25).play(); if (cur) cur.fadeOut(0.25); cur = a; } }
+          let _ts = 1; function play(a, ts) { if (!a) return; _ts += ((ts || 1) - _ts) * 0.12; a.timeScale = _ts; if (cur !== a) { a.reset().fadeIn(0.38).play(); if (cur) cur.fadeOut(0.38); cur = a; } } // v2.6.4 交叉淡化加长+步频阻尼, 切换不跳
           play(aIdle || aWalk, 1);
           S.guard.modelReady = true;
           S.guard._pose = null; S.guard.setPose = function (pose) { S.guard._pose = pose; }; // v2.5 骨骼姿势:指认/扑抓/捂眼
           S.guard.updateModel = function (dt, speed, chasing) {
             try {
               if (speed < 0.15) play(aIdle || aWalk, 1);
-              else if (chasing || speed > 3) play(aRun || aWalk, 1.08);
-              else play(aWalk || aRun, Math.max(0.7, speed / 1.6)); // 巡逻步频跟移速对齐,不滑步
+              else if (chasing || speed > 3) play(aRun || aWalk, Math.max(0.85, Math.min(1.28, speed / 3.4))); // v2.6.4 步频跟移速对齐防滑步
+              else play(aWalk || aRun, Math.max(0.62, Math.min(1.18, speed / 1.55)));
               mixer.update(dt);
               // v2.5 姿势叠加(动画之后改骨骼):指认右臂直指/扑抓双臂前伸躯干前倾
               try { const B = bones, pose = S.guard._pose;
@@ -6426,8 +6455,11 @@ Game.viewSize = function () { const vv = window.visualViewport; let w = (vv && v
                 if (!S.guard._qx) { const ax = new THREE.Vector3(1, 0, 0);
                   S.guard._qx = a => new THREE.Quaternion().setFromAxisAngle(ax, a); }
                 const qx = S.guard._qx;
-                if (pose === 'point' && B.RightUpperArm) { B.RightUpperArm.quaternion.multiply(qx(-1.35)); if (B.RightLowerArm) B.RightLowerArm.quaternion.multiply(qx(-0.15)); }
-                else if (pose === 'lunge') { if (B.RightUpperArm) B.RightUpperArm.quaternion.multiply(qx(-1.25)); if (B.LeftUpperArm) B.LeftUpperArm.quaternion.multiply(qx(-1.25)); if (B.Chest) B.Chest.quaternion.multiply(qx(0.35)); }
+                // v2.6.4 姿势权重阻尼: 指认/扑抓抬臂有过程, 不一帧到位
+                S.guard._poseK = (S.guard._poseK || 0) + ((pose ? 1 : 0) - (S.guard._poseK || 0)) * Math.min(1, dt * 9);
+                const pk = S.guard._poseK;
+                if (pk > 0.01 && pose === 'point' && B.RightUpperArm) { B.RightUpperArm.quaternion.multiply(qx(-1.35 * pk)); if (B.RightLowerArm) B.RightLowerArm.quaternion.multiply(qx(-0.15 * pk)); if (B.Chest) B.Chest.quaternion.multiply(qx(0.1 * pk)); }
+                else if (pk > 0.01 && pose === 'lunge') { if (B.RightUpperArm) B.RightUpperArm.quaternion.multiply(qx(-1.25 * pk)); if (B.LeftUpperArm) B.LeftUpperArm.quaternion.multiply(qx(-1.25 * pk)); if (B.Chest) B.Chest.quaternion.multiply(qx(0.35 * pk)); }
               } catch (e) {}
               wrap.rotation.z = Math.sin(performance.now() * 0.0011) * 0.008; // 轻微不自然晃动(真人感,不佝偻)
             } catch (e) {}
@@ -7709,7 +7741,7 @@ Game.Story = {
         const targetYaw = Math.atan2(dx, dz);
         let dy = targetYaw - guard.mesh.rotation.y;
         while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
-        guard.mesh.rotation.y += dy * Math.min(1, 8 * dt);
+        guard.mesh.rotation.y += dy * (1 - Math.exp(-dt * 7)); // v2.6.4 转身阻尼帧率无关
       } else {
         G.y += (ty - G.y) * Math.min(1, 6 * dt);
         guardCollide(); guardCollide();
@@ -7736,7 +7768,7 @@ Game.Story = {
         const tyaw = Math.atan2(p.x - G.x, p.z - G.z);
         let dy2 = tyaw - guard.mesh.rotation.y;
         while (dy2 > Math.PI) dy2 -= Math.PI * 2; while (dy2 < -Math.PI) dy2 += Math.PI * 2;
-        guard.mesh.rotation.y += dy2 * Math.min(1, 10 * dt);
+        guard.mesh.rotation.y += dy2 * (1 - Math.exp(-dt * 9));
         guard.armR.rotation.x = -1.55; guard.armL.rotation.x = 0.25; // 右手直指记者
         guard.torso.rotation.x = 0.08; guard.head.rotation.z = 0.12;
         guard.eyeMat.color.setRGB(1.9, 0.08, 0.08); guard.eyeGlowMat.opacity = 0.7;
@@ -7791,7 +7823,7 @@ Game.Story = {
           const tyaw2 = Math.atan2(G.inv.x - G.x, G.inv.z - G.z);
           let dy3 = tyaw2 - guard.mesh.rotation.y;
           while (dy3 > Math.PI) dy3 -= Math.PI * 2; while (dy3 < -Math.PI) dy3 += Math.PI * 2;
-          guard.mesh.rotation.y += dy3 * Math.min(1, 6 * dt);
+          guard.mesh.rotation.y += dy3 * (1 - Math.exp(-dt * 5.5));
           guard.head.rotation.z += (0.3 - guard.head.rotation.z) * Math.min(1, 6 * dt);
         }
         const idist = Math.hypot(G.inv.x - G.x, G.inv.z - G.z);
@@ -7897,10 +7929,12 @@ Game.Story = {
 
     // ===== 互动：钥匙 / 锁门 / 躲藏 / 地下室 / 档案 =====
     function nearPoint(pt, r) { const p = player.pos; return Math.hypot(p.x - pt.x, p.z - pt.z) < r; }
+    let doorAnim = 0; // v2.6.4 开门动画进度
     function unlockPrincipalDoor(silent) {
       if (prog.principalUnlocked) return;
       prog.principalUnlocked = true;
-      world.principalDoor.group.visible = false;
+      if (silent) { world.principalDoor.group.rotation.y = -1.85; doorAnim = 1; }
+      else doorAnim = 0.0001; // 动画在主循环推进, 门缓缓转开
       const list = world.collidersByFloor[2];
       const i = list.indexOf(world.principalDoor.collider);
       if (i >= 0) list.splice(i, 1);
@@ -7942,11 +7976,12 @@ Game.Story = {
         updateObjective(); saveGame();
       }
     }
+    let hatchAnim = 0;
     function unlockHatch(silent) {
       if (prog.hatchUnlocked) return;
       prog.hatchUnlocked = true;
       world.hatchChain.visible = false;
-      if (world.hatchDoor) world.hatchDoor.rotation.x = -1.25;
+      if (world.hatchDoor) hatchAnim = silent ? 1 : 0.0001; if (silent && world.hatchDoor) world.hatchDoor.rotation.x = -1.25; // v2.6.4 井盖掀开动画
       if (!silent) { showHint('🔓 铁链打开了，井盖可以掀开了', 2.5); Game.Audio.jingle(); }
     }
     function nearKey() {
@@ -8125,83 +8160,230 @@ Game.Story = {
       const dash = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.02, 0.16), new THREE.MeshBasicMaterial({ color: 0x8f8a70 }));
       dash.position.set(i * 5, 0.045, 39.6); world.scene.add(dash);
     }
-    // 接应车(低模几何拼:车身/车窗/轮子/车灯光束/尾灯),车头朝 +X
+    // ===== v2.6.4 接应车重做: 轿车侧影挤出车身/清漆反光/玻璃舱/内饰/轮毂辐条/灯组/车牌, 车头朝 +X =====
     const car = new THREE.Group();
+    const _glowTex264 = (() => { const c = document.createElement('canvas'); c.width = c.height = 128;
+      const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 2, 64, 64, 64);
+      g.addColorStop(0, 'rgba(255,240,205,1)'); g.addColorStop(0.35, 'rgba(255,228,175,0.42)'); g.addColorStop(1, 'rgba(255,228,175,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); return t; })();
     {
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x274b63, roughness: 0.35, metalness: 0.55 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x0d1620, roughness: 0.12, metalness: 0.7 });
-      const tyreMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.95 });
-      const hubMat = new THREE.MeshStandardMaterial({ color: 0x9aa2ac, roughness: 0.4, metalness: 0.7 });
-      const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; car.add(m); return m; };
-      add(new THREE.BoxGeometry(4.3, 0.58, 1.82), bodyMat, 0, 0.58, 0);                 // 车身
-      add(new THREE.BoxGeometry(4.42, 0.2, 1.88), bodyMat, 0, 0.32, 0);                 // 底盘裙边
-      add(new THREE.BoxGeometry(2.25, 0.58, 1.66), glassMat, -0.25, 1.12, 0);           // 车窗舱
-      add(new THREE.BoxGeometry(2.35, 0.09, 1.74), bodyMat, -0.25, 1.45, 0);            // 车顶
-      add(new THREE.BoxGeometry(0.7, 0.16, 1.7), bodyMat, 1.95, 0.82, 0);               // 引擎盖前沿
-      car.userData.wheels = [];
-      [[1.45, 0.92], [1.45, -0.92], [-1.45, 0.92], [-1.45, -0.92]].forEach(w => {
-        const wheel = new THREE.Group(); wheel.position.set(w[0], 0.36, w[1]);
-        const tyre = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 18), tyreMat);
-        tyre.rotation.x = Math.PI / 2; wheel.add(tyre);
-        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.26, 12), hubMat);
-        hub.rotation.x = Math.PI / 2; wheel.add(hub);
-        car.add(wheel); car.userData.wheels.push(wheel);
+      const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x16283a, emissive: 0x0a1826, emissiveIntensity: 0.28, roughness: 0.34, metalness: 0.3, clearcoat: 0.85, clearcoatRoughness: 0.16, envMapIntensity: 0.9 });
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x101c26, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.7, transparent: true, opacity: 0.9 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x11151a, roughness: 0.55, metalness: 0.4 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xb9c2cc, roughness: 0.22, metalness: 0.9, envMapIntensity: 1.4 });
+      const tyreMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.96 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0x9aa4ae, roughness: 0.32, metalness: 0.85, envMapIntensity: 1.2 });
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.95 });
+      const bodyG = new THREE.Group(); car.add(bodyG); car.userData.bodyG = bodyG;
+      const add = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; (parent || bodyG).add(m); return m; };
+      const profile = (pts, depth, bevel) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]); sh.closePath();
+        const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, steps: 1 });
+        g.translate(0, 0, -depth / 2); return g; };
+      // 车身侧影: 尾箱-车顶-引擎盖一条流线, 不再是方盒子
+      add(profile([[-2.16, 0.3], [-2.2, 0.66], [-1.72, 0.8], [-1.02, 1.3], [0.28, 1.36], [0.98, 0.88], [1.92, 0.8], [2.2, 0.64], [2.16, 0.3]], 1.6, 0.07), bodyMat, 0, 0, 0);
+      add(profile([[-1.42, 0.84], [-0.94, 1.26], [0.2, 1.31], [0.84, 0.88]], 1.62, 0.035), glassMat, 0, 0, 0); // 玻璃舱
+      add(new THREE.BoxGeometry(1.3, 0.055, 1.6), bodyMat, -0.36, 1.375, 0);            // 车顶
+      add(new THREE.BoxGeometry(0.34, 0.05, 0.1), bodyMat, -0.95, 1.43, 0);             // 鲨鱼鳍天线座
+      const fin = add(new THREE.ConeGeometry(0.055, 0.16, 4), bodyMat, -0.95, 1.5, 0); fin.scale.z = 0.45;
+      [-0.86, 0.86].forEach(z => { // B柱/C柱/窗框/腰线/门缝/把手/侧裙
+        add(new THREE.BoxGeometry(0.07, 0.48, 0.03), trimMat, -0.28, 1.07, z);
+        const cp = add(new THREE.BoxGeometry(0.09, 0.52, 0.03), bodyMat, -1.18, 1.05, z); cp.rotation.z = 0.62;
+        add(new THREE.BoxGeometry(2.3, 0.035, 0.02), chromeMat, -0.28, 0.865, z * 1.005);
+        add(new THREE.BoxGeometry(4.05, 0.045, 0.02), chromeMat, 0, 0.52, z * 1.01);
+        [-0.98, 0.02, 0.82].forEach(x => add(new THREE.BoxGeometry(0.022, 0.52, 0.015), trimMat, x, 0.6, z * 1.012));
+        [-0.55, 0.45].forEach(x => add(new THREE.BoxGeometry(0.2, 0.035, 0.03), chromeMat, x, 0.8, z * 1.015));
+        add(new THREE.BoxGeometry(3.1, 0.13, 0.05), trimMat, 0, 0.24, z * 0.99);
+        const mir = new THREE.Group(); mir.position.set(0.88, 0.98, z * 1.04); bodyG.add(mir);
+        add(new THREE.BoxGeometry(0.05, 0.04, 0.14), trimMat, 0, -0.03, -z * 0.05, mir);
+        add(new THREE.BoxGeometry(0.2, 0.13, 0.06), bodyMat, 0, 0.03, 0, mir);
+        add(new THREE.BoxGeometry(0.17, 0.1, 0.012), chromeMat, -0.02, 0.03, z > 0 ? 0.035 : -0.035, mir);
       });
+      add(new THREE.BoxGeometry(0.1, 0.24, 1.72), trimMat, 2.16, 0.42, 0);              // 前保险杠
+      add(new THREE.BoxGeometry(0.1, 0.26, 1.72), trimMat, -2.16, 0.44, 0);             // 后保险杠
+      add(new THREE.BoxGeometry(0.05, 0.17, 0.95), trimMat, 2.2, 0.68, 0);              // 中网
+      for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(0.02, 0.028, 0.9), chromeMat, 2.23, 0.62 + i * 0.06, 0);
+      const logo = add(new THREE.CylinderGeometry(0.07, 0.07, 0.025, 18), chromeMat, 2.24, 0.68, 0); logo.rotation.z = Math.PI / 2;
+      // 内饰: 座椅/仪表台/方向盘/顶灯(透过玻璃看得见, 不再是实心块)
+      [-0.42, 0.42].forEach(z => { add(new THREE.BoxGeometry(0.55, 0.14, 0.56), seatMat, 0.18, 0.62, z);
+        const bk = add(new THREE.BoxGeometry(0.14, 0.62, 0.56), seatMat, -0.12, 0.95, z); bk.rotation.z = 0.16;
+        add(new THREE.BoxGeometry(0.1, 0.16, 0.3), seatMat, -0.24, 1.32, z); });
+      add(new THREE.BoxGeometry(0.5, 0.14, 1.45), seatMat, -1.05, 0.66, 0);
+      add(new THREE.BoxGeometry(0.42, 0.2, 1.5), trimMat, 0.72, 0.86, 0);
+      const wheel2 = add(new THREE.TorusGeometry(0.19, 0.028, 8, 22), trimMat, 0.48, 0.94, 0.42); wheel2.rotation.y = Math.PI / 2 - 0.35;
+      add(new THREE.BoxGeometry(0.3, 0.05, 0.24), new THREE.MeshBasicMaterial({ color: 0xffe6b8 }), -0.3, 1.33, 0); // 车内顶灯
+      // 车牌(凌晨四点半接应, 牌号写着约定时间)
+      const plateC = document.createElement('canvas'); plateC.width = 256; plateC.height = 64;
+      { const x = plateC.getContext('2d'); x.fillStyle = '#e8ecf0'; x.fillRect(0, 0, 256, 64);
+        x.strokeStyle = '#28418c'; x.lineWidth = 5; x.strokeRect(4, 4, 248, 56);
+        x.fillStyle = '#1d3268'; x.font = 'bold 40px sans-serif'; x.textAlign = 'center'; x.fillText('南A·0430', 128, 47); }
+      const plateMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(plateC) });
+      const pf = add(new THREE.PlaneGeometry(0.52, 0.13), plateMat, 2.215, 0.42, 0); pf.rotation.y = Math.PI / 2;
+      const pb = add(new THREE.PlaneGeometry(0.52, 0.13), plateMat, -2.215, 0.5, 0); pb.rotation.y = -Math.PI / 2;
+      [-0.55, 0.55].forEach(z => { const ex = add(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 10), chromeMat, -2.22, 0.2, z); ex.rotation.z = Math.PI / 2; });
+      // 轮子: 胎壁+轮毂五辐+刹车盘, 前轮可转向, 轮拱饰条
+      car.userData.wheels = []; car.userData.frontWheels = [];
+      [[1.45, 0.88], [1.45, -0.88], [-1.45, 0.88], [-1.45, -0.88]].forEach((w, wi) => {
+        const steer = new THREE.Group(); steer.position.set(w[0], 0.36, w[1]); car.add(steer);
+        const spin = new THREE.Group(); steer.add(spin); steer.userData.spin = spin;
+        const tyre = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.25, 26), tyreMat); tyre.rotation.x = Math.PI / 2; tyre.castShadow = true; spin.add(tyre);
+        const wall = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.045, 8, 26), tyreMat); wall.position.z = w[1] > 0 ? 0.1 : -0.1; spin.add(wall);
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.26, 18), rimMat); disc.rotation.x = Math.PI / 2; spin.add(disc);
+        for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.3, 0.27), rimMat);
+          sp.rotation.z = i / 5 * Math.PI * 2; sp.position.set(Math.sin(sp.rotation.z) * -0.0, 0, 0); spin.add(sp); }
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.28, 12), chromeMat); cap.rotation.x = Math.PI / 2; spin.add(cap);
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.04, 8, 22, Math.PI), trimMat);
+        arch.position.set(w[0], 0.38, w[1] > 0 ? 0.9 : -0.9); car.add(arch);
+        car.userData.wheels.push(steer); if (wi < 2) car.userData.frontWheels.push(steer);
+      });
+      // 灯组: 双透镜大灯+日行灯带/贯穿尾灯/光束/地面光斑/湿地反光
       const headMat = new THREE.MeshBasicMaterial({ color: 0xfff2c4 });
+      const drlMat = new THREE.MeshBasicMaterial({ color: 0xdff0ff });
       const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2a22 });
+      car.userData.beams = []; car.userData.headGlows = [];
       [-0.62, 0.62].forEach(z => {
-        add(new THREE.SphereGeometry(0.13, 12, 10), headMat, 2.18, 0.66, z);
-        add(new THREE.BoxGeometry(0.06, 0.14, 0.42), tailMat, -2.18, 0.72, z);
-        const beam = new THREE.Mesh(new THREE.ConeGeometry(1.15, 7.5, 16, 1, true),
-          new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-        beam.rotation.z = Math.PI / 2; beam.position.set(5.8, 0.62, z); car.add(beam);
+        add(new THREE.BoxGeometry(0.09, 0.17, 0.46), trimMat, 2.14, 0.7, z);
+        [-0.11, 0.11].forEach(dz => { const lens = add(new THREE.SphereGeometry(0.062, 14, 10), headMat, 2.19, 0.7, z + dz); lens.scale.x = 0.55; });
+        add(new THREE.BoxGeometry(0.03, 0.035, 0.44), drlMat, 2.19, 0.795, z);
+        add(new THREE.BoxGeometry(0.05, 0.1, 0.3), tailMat, -2.2, 0.72, z);
+        const beam = new THREE.Mesh(new THREE.ConeGeometry(1.25, 8.5, 18, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0.075, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+        beam.rotation.z = Math.PI / 2; beam.position.set(6.3, 0.58, z); car.add(beam); car.userData.beams.push(beam);
+        const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: _glowTex264, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+        spr.scale.set(0.95, 0.95, 1); spr.position.set(2.32, 0.7, z); car.add(spr); car.userData.headGlows.push(spr);
+        const spot = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 2.1),
+          new THREE.MeshBasicMaterial({ map: _glowTex264, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+        spot.rotation.x = -Math.PI / 2; spot.position.set(6.4, 0.045, z); car.add(spot); car.userData.headGlows.push(spot);
       });
-      // 车灯地面光晕(假光,不加真光源免shader重编译)
-      const glowC = document.createElement('canvas'); glowC.width = glowC.height = 128;
-      const gx = glowC.getContext('2d'); const gg = gx.createRadialGradient(64, 64, 4, 64, 64, 64);
-      gg.addColorStop(0, 'rgba(255,236,190,0.85)'); gg.addColorStop(0.45, 'rgba(255,226,170,0.32)'); gg.addColorStop(1, 'rgba(255,226,170,0)');
-      gx.fillStyle = gg; gx.fillRect(0, 0, 128, 128);
-      const glow = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 5.2),
-        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowC), transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-      glow.rotation.x = -Math.PI / 2; glow.position.set(4.6, 0.05, 0); car.add(glow);
-      // 打开的副驾车门(朝校门一侧 -Z)
-      const door = add(new THREE.BoxGeometry(1.05, 0.85, 0.06), bodyMat, 0.55, 0.78, -0.95);
-      door.geometry.translate(0.52, 0, 0); door.position.x = 0.05; car.userData.door = door;
+      add(new THREE.BoxGeometry(0.04, 0.045, 1.5), tailMat, -2.21, 0.76, 0); // 贯穿尾灯
+      const refl = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.3),
+        new THREE.MeshBasicMaterial({ map: _glowTex264, color: 0x8fb6d8, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      refl.rotation.x = -Math.PI / 2; refl.position.set(0.4, 0.035, 0); car.add(refl); // 湿地面车身反光
+      car.userData.setLights = (head, brake) => { // head 0灭/1亮, brake 刹车尾灯增亮
+        headMat.color.setRGB(0.25 + head * 0.85, 0.23 + head * 0.72, 0.18 + head * 0.5);
+        drlMat.color.setRGB(0.3 + head * 0.6, 0.36 + head * 0.62, 0.42 + head * 0.6);
+        tailMat.color.setRGB(brake ? 1.6 : 0.95, brake ? 0.22 : 0.1, brake ? 0.18 : 0.08);
+        car.userData.beams.forEach(b => b.material.opacity = 0.075 * head);
+        car.userData.headGlows.forEach(g => g.material.opacity = (g.isSprite ? 0.85 : 0.42) * head);
+      };
+      car.userData.setLights(1, false);
+      // 副驾车门(铰链在前沿, 朝校门一侧 -Z): 门板+车窗+把手+腰线, 开关有阻尼动画
+      const door = new THREE.Group(); door.position.set(0.82, 0, -0.885); bodyG.add(door);
+      add(new THREE.BoxGeometry(1.02, 0.58, 0.05), bodyMat, -0.51, 0.58, 0, door);
+      add(new THREE.BoxGeometry(0.94, 0.42, 0.04), glassMat, -0.51, 1.06, 0, door);
+      add(new THREE.BoxGeometry(1.02, 0.04, 0.055), chromeMat, -0.51, 0.865, 0, door);
+      add(new THREE.BoxGeometry(0.2, 0.035, 0.03), chromeMat, -0.82, 0.8, -0.04, door);
+      add(new THREE.BoxGeometry(0.9, 0.4, 0.02), seatMat, -0.51, 0.58, 0.04, door); // 门内饰板
+      car.userData.door = door; car.userData.doorTarget = 0; car.userData.steerTarget = 0; car.userData._prevSpeed = 0;
     }
     car.position.set(-32, 0, 38.7); car.visible = false; world.scene.add(car);
-    // 记者同伴(简单人形+记者证,招手)
+    // 车身动态: 车门阻尼/悬架俯仰侧倾/前轮转向/怠速微震(时间驱动, 掉帧不跳变)
+    function updateCarVisual(dt, t, speed) {
+      const u = car.userData, k = 1 - Math.exp(-dt * 7);
+      u.door.rotation.y += (u.doorTarget - u.door.rotation.y) * k;
+      u.frontWheels.forEach(w => w.rotation.y += (u.steerTarget - w.rotation.y) * (1 - Math.exp(-dt * 5)));
+      const accel = dt > 0 ? Math.max(-6, Math.min(6, (speed - u._prevSpeed) / dt)) : 0; u._prevSpeed = speed;
+      const pitch = Math.max(-0.035, Math.min(0.045, -accel * 0.008)) + Math.sin(t * 13) * 0.0016 * Math.min(1, Math.abs(speed));
+      const roll = Math.sin(t * 9.3) * 0.004 * Math.min(1, Math.abs(speed) * 0.4) + (Math.abs(speed) < 0.2 ? Math.sin(t * 31) * 0.0012 : 0); // 行驶侧倾+怠速微震
+      u.bodyG.rotation.z += (pitch - u.bodyG.rotation.z) * (1 - Math.exp(-dt * 6));
+      u.bodyG.rotation.x += (roll - u.bodyG.rotation.x) * (1 - Math.exp(-dt * 6));
+      u.bodyG.position.y = Math.abs(speed) > 0.3 ? Math.sin(t * 15) * 0.006 : Math.sin(t * 31) * 0.0015;
+    }
+    // ===== v2.6.4 记者同伴重做: 脸/头发/夹克纹理/关节手臂/记者证贴图 =====
     const companion = new THREE.Group();
-    let companionArmR = null;
+    let companionArmR = null; const companionParts = {};
     {
-      const jacket = new THREE.MeshStandardMaterial({ color: 0x2e6b5e, roughness: 0.9 });
+      const jacketC = document.createElement('canvas'); jacketC.width = jacketC.height = 256;
+      { const x = jacketC.getContext('2d'); x.fillStyle = '#1f443c'; x.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 2600; i++) { x.fillStyle = 'rgba(' + (20 + Math.random() * 60) + ',' + (70 + Math.random() * 60) + ',' + (60 + Math.random() * 50) + ',0.16)';
+          x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
+        x.fillStyle = '#1d4038'; x.fillRect(124, 0, 8, 256); x.fillStyle = '#c8cdd2';
+        for (let y = 6; y < 256; y += 12) x.fillRect(126, y, 4, 5); // 拉链齿
+        x.strokeStyle = 'rgba(15,35,30,0.8)'; x.lineWidth = 4; x.strokeRect(28, 168, 62, 52); x.strokeRect(166, 168, 62, 52); }
+      const jacketTex = new THREE.CanvasTexture(jacketC);
+      const jacket = new THREE.MeshStandardMaterial({ map: jacketTex, roughness: 0.88, emissive: 0x0d2a24, emissiveIntensity: 0.28 });
+      const jacketPlain = new THREE.MeshStandardMaterial({ color: 0x1f443c, roughness: 0.88 });
       const pants = new THREE.MeshStandardMaterial({ color: 0x23262e, roughness: 0.95 });
-      const skin = new THREE.MeshStandardMaterial({ color: 0xd9b48f, roughness: 0.85 });
+      const skin = new THREE.MeshPhysicalMaterial({ color: 0xe2c09c, roughness: 0.62, clearcoat: 0.12, emissive: 0x241408, emissiveIntensity: 0.3 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x1c1611, roughness: 0.92 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x191b1f, roughness: 0.7 });
       const add = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
-      add(companion, new THREE.BoxGeometry(0.17, 0.82, 0.2), pants, -0.13, 0.41, 0);
-      add(companion, new THREE.BoxGeometry(0.17, 0.82, 0.2), pants, 0.13, 0.41, 0);
-      add(companion, new THREE.BoxGeometry(0.46, 0.68, 0.27), jacket, 0, 1.16, 0);      // 躯干
-      add(companion, new THREE.SphereGeometry(0.17, 16, 12), skin, 0, 1.72, 0);         // 头
-      const hair = add(companion, new THREE.SphereGeometry(0.18, 16, 10), new THREE.MeshStandardMaterial({ color: 0x1c1611, roughness: 1 }), 0, 1.78, -0.02);
-      hair.scale.set(1, 0.72, 1);
-      const armL = new THREE.Group(); armL.position.set(-0.3, 1.42, 0); companion.add(armL);
-      add(armL, new THREE.BoxGeometry(0.13, 0.62, 0.15), jacket, 0, -0.28, 0);
-      companionArmR = new THREE.Group(); companionArmR.position.set(0.3, 1.42, 0); companion.add(companionArmR);
-      add(companionArmR, new THREE.BoxGeometry(0.13, 0.62, 0.15), jacket, 0, -0.28, 0);
-      add(companionArmR, new THREE.SphereGeometry(0.075, 10, 8), skin, 0, -0.62, 0);
-      const card = add(companion, new THREE.BoxGeometry(0.17, 0.23, 0.015), new THREE.MeshBasicMaterial({ color: 0xf2ead6 }), 0.1, 1.12, 0.155);
-      add(companion, new THREE.BoxGeometry(0.17, 0.05, 0.017), new THREE.MeshBasicMaterial({ color: 0xb03a2e }), 0.1, 1.2, 0.156); // 记者证红头
-      add(companion, new THREE.BoxGeometry(0.03, 0.3, 0.01), new THREE.MeshBasicMaterial({ color: 0xb03a2e }), 0.1, 1.36, 0.145);  // 挂绳
+      const limb = (parent, x, y, z, r, len, mat) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+        const m = add(g, new THREE.CylinderGeometry(r * 0.82, r, len, 10), mat, 0, -len / 2, 0); m.scale.z = 0.85; return g; };
+      companionParts.legL = limb(companion, -0.12, 0.88, 0, 0.085, 0.44, pants);
+      companionParts.legR = limb(companion, 0.12, 0.88, 0, 0.085, 0.44, pants);
+      [companionParts.legL, companionParts.legR].forEach(leg => { const shin = limb(leg, 0, -0.44, 0, 0.065, 0.4, pants);
+        add(shin, new THREE.BoxGeometry(0.11, 0.07, 0.27), shoeMat, 0, -0.43, 0.055);
+        add(shin, new THREE.BoxGeometry(0.115, 0.03, 0.28), new THREE.MeshStandardMaterial({ color: 0xd8d8d8, roughness: 0.8 }), 0, -0.475, 0.055); });
+      const torso = new THREE.Group(); torso.position.y = 0.86; companion.add(torso); companionParts.torso = torso;
+      const chest = add(torso, new THREE.BoxGeometry(0.46, 0.64, 0.27), jacket, 0, 0.32, 0); chest.scale.set(1, 1, 1);
+      add(torso, new THREE.BoxGeometry(0.48, 0.09, 0.29), jacketPlain, 0, 0.02, 0);        // 下摆
+      const collar = add(torso, new THREE.TorusGeometry(0.13, 0.045, 8, 16), jacketPlain, 0, 0.66, 0); collar.rotation.x = Math.PI / 2; collar.scale.z = 0.8;
+      companionParts.armL = limb(torso, -0.29, 0.58, 0, 0.07, 0.34, jacketPlain);
+      companionParts.armR = limb(torso, 0.29, 0.58, 0, 0.07, 0.34, jacketPlain);
+      companionArmR = companionParts.armR;
+      [companionParts.armL, companionParts.armR].forEach((arm, i) => { const fore = limb(arm, 0, -0.34, 0, 0.055, 0.3, jacketPlain);
+        add(fore, new THREE.SphereGeometry(0.06, 10, 8), skin, 0, -0.34, 0);
+        companionParts[i ? 'foreR' : 'foreL'] = fore; });
+      const head = new THREE.Group(); head.position.y = 1.56; companion.add(head); companionParts.head = head;
+      add(head, new THREE.CylinderGeometry(0.06, 0.07, 0.14, 10), skin, 0, -0.05, 0);      // 脖子
+      const skull = add(head, new THREE.SphereGeometry(0.165, 20, 16), skin, 0, 0.14, 0); skull.scale.set(0.92, 1.08, 0.98);
+      const jaw = add(head, new THREE.SphereGeometry(0.11, 14, 10), skin, 0, 0.02, 0.045); jaw.scale.set(0.95, 0.8, 0.9);
+      [-0.055, 0.055].forEach(x => { add(head, new THREE.SphereGeometry(0.016, 8, 8), new THREE.MeshBasicMaterial({ color: 0x14100c }), x, 0.17, 0.152);
+        const brow = add(head, new THREE.BoxGeometry(0.055, 0.012, 0.012), hairMat, x, 0.215, 0.15); brow.rotation.z = x < 0 ? 0.14 : -0.14;
+        add(head, new THREE.SphereGeometry(0.032, 8, 8), skin, x * 2.65, 0.13, 0); });     // 眼/眉/耳
+      const nose = add(head, new THREE.ConeGeometry(0.026, 0.07, 8), skin, 0, 0.11, 0.165); nose.rotation.x = Math.PI / 2 + 0.35;
+      add(head, new THREE.BoxGeometry(0.07, 0.014, 0.012), new THREE.MeshStandardMaterial({ color: 0x8a5a4c, roughness: 0.8 }), 0, 0.035, 0.148); // 嘴
+      const hair = add(head, new THREE.SphereGeometry(0.175, 20, 14), hairMat, 0, 0.205, -0.025); hair.scale.set(0.96, 0.82, 1);
+      const fringe = add(head, new THREE.BoxGeometry(0.27, 0.07, 0.06), hairMat, 0.015, 0.27, 0.12); fringe.rotation.z = -0.06;
+      [-0.145, 0.145].forEach(x => add(head, new THREE.BoxGeometry(0.035, 0.16, 0.09), hairMat, x, 0.16, -0.01)); // 鬓角
+      // 记者证: 贴图证件(红头/照片/姓名栏)+挂绳
+      const cardC = document.createElement('canvas'); cardC.width = 128; cardC.height = 176;
+      { const x = cardC.getContext('2d'); x.fillStyle = '#f2ead6'; x.fillRect(0, 0, 128, 176);
+        x.fillStyle = '#b03a2e'; x.fillRect(0, 0, 128, 34); x.fillStyle = '#fff'; x.font = 'bold 21px sans-serif'; x.textAlign = 'center'; x.fillText('记者证', 64, 25);
+        x.fillStyle = '#9db3c4'; x.fillRect(34, 46, 60, 72); x.fillStyle = '#d9b48f'; x.beginPath(); x.arc(64, 78, 17, 0, 7); x.fill();
+        x.fillStyle = '#2e5f54'; x.fillRect(44, 96, 40, 22); x.fillStyle = '#555';
+        [132, 148, 164].forEach(y => x.fillRect(24, y, 80, 6)); }
+      const card = add(torso, new THREE.PlaneGeometry(0.15, 0.205), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cardC) }), 0.1, 0.3, 0.145);
+      card.rotation.x = -0.08; companionParts.card = card;
+      [-0.035, 0.035].forEach(dx => { const rope = add(torso, new THREE.CylinderGeometry(0.008, 0.008, 0.34, 6),
+        new THREE.MeshBasicMaterial({ color: 0xb03a2e }), 0.1 + dx * 0.6, 0.55, 0.14); rope.rotation.z = dx > 0 ? -0.32 : 0.32; });
+      companion.scale.setScalar(0.94);
     }
     companion.visible = false; world.scene.add(companion);
-
+    // v2.6.4 过场打光: 暖主光(车灯方向)+冷补光(月光), 常驻场景只调强度, 光源数量恒定不重编译
+    const cutKey = new THREE.SpotLight(0xffd9a0, 0, 46, 0.72, 0.9, 1.1);
+    const cutFill = new THREE.SpotLight(0x8fb4e8, 0, 60, 0.9, 1, 1);
+    world.scene.add(cutKey); world.scene.add(cutKey.target); world.scene.add(cutFill); world.scene.add(cutFill.target);
+    function cutLights(keyI, kx, ky, kz, tx, ty, tz, fillI) {
+      cutKey.intensity = keyI; cutKey.position.set(kx, ky, kz); cutKey.target.position.set(tx, ty, tz);
+      cutFill.intensity = fillI; cutFill.position.set(tx + 7, 9, tz - 9); cutFill.target.position.set(tx, ty, tz);
+    }
+    function cutLightsOff() { cutKey.intensity = 0; cutFill.intensity = 0; }
+    // 同伴动作: 呼吸/说话比划/招手/握方向盘, 全部阻尼过渡不跳变
+    function animateCompanion(dt, t, mode) {
+      const P = companionParts, k = 1 - Math.exp(-dt * 8), damp = (o, axis, v) => { o.rotation[axis] += (v - o.rotation[axis]) * k; };
+      P.torso.position.y = 0.86 + Math.sin(t * 1.7) * 0.008;
+      P.torso.rotation.x = mode === 'drive' ? 0.1 : Math.sin(t * 1.7) * 0.015;
+      damp(P.head, 'y', mode === 'talk' ? Math.sin(t * 0.9) * 0.16 : (mode === 'wave' ? Math.sin(t * 1.3) * 0.1 : 0));
+      damp(P.head, 'x', mode === 'talk' ? 0.06 + Math.sin(t * 2.1) * 0.045 : 0.02);
+      if (P.card) P.card.rotation.z = Math.sin(t * 1.7 + 0.6) * 0.07;
+      if (mode === 'wave') { damp(P.armR, 'z', -2.55); damp(P.foreR, 'z', Math.sin(t * 7.5) * 0.6); damp(P.armR, 'x', 0); damp(P.armL, 'x', 0.1); damp(P.foreL, 'x', -0.25); }
+      else if (mode === 'talk') { damp(P.armR, 'z', -0.55 + Math.sin(t * 2.2) * 0.14); damp(P.foreR, 'x', -0.85 + Math.sin(t * 3.1) * 0.28);
+        damp(P.armL, 'z', 0.4); damp(P.foreL, 'x', -0.6 + Math.cos(t * 2.6) * 0.2); damp(P.armR, 'x', -0.25); damp(P.armL, 'x', -0.2); }
+      else if (mode === 'drive') { damp(P.armR, 'x', -1.05); damp(P.armL, 'x', -1.05); damp(P.foreR, 'x', -0.35); damp(P.foreL, 'x', -0.35);
+        damp(P.armR, 'z', -0.28); damp(P.armL, 'z', 0.28); }
+      else { damp(P.armR, 'z', -0.12); damp(P.armL, 'z', 0.12); damp(P.armR, 'x', Math.sin(t * 1.7) * 0.05); damp(P.armL, 'x', -Math.sin(t * 1.7) * 0.05);
+        damp(P.foreR, 'x', -0.18); damp(P.foreL, 'x', -0.18); }
+    }
     const cutscene = { active: false, t: 0, isTrue: false, phase: '', said: {}, startPos: null, bg0: null, fog0: null };
     const cutOverlay = document.getElementById('cutscene-overlay');
     const cutCaption = document.getElementById('cutscene-caption');
     const cutFade = document.getElementById('cutscene-fade');
     function cutSay(key, text) {
       if (cutscene.said[key]) return; cutscene.said[key] = true;
-      cutCaption.textContent = text; cutCaption.style.opacity = '1';
-      setTimeout(() => { if (cutscene.active) cutCaption.style.opacity = '0'; }, 2600);
+      cutCaption.textContent = text; cutCaption.classList.add('on');
+      setTimeout(() => { if (cutscene.active) cutCaption.classList.remove('on'); }, 2600);
     }
     function updateEscapeGuide() {
       const show = secretFound && !won && !cutscene.active && started && !caught;
@@ -8220,12 +8402,35 @@ Game.Story = {
       gateBeam.material.opacity = pulse; gateRing.material.opacity = 0.55 + Math.sin(performance.now() * 0.004) * 0.25;
       gateRing.scale.setScalar(1 + Math.sin(performance.now() * 0.004) * 0.08);
     }
-    const _cutV = new THREE.Vector3();
+    // v2.6.4 过场临时升一档画质(低->中/中->高/高不变), 结束恢复用户档位; 不写存档偏好
+    let _cutQualitySaved = null;
+    function cutQualityBoost(on) {
+      try {
+        if (on) { if (_cutQualitySaved) return; _cutQualitySaved = currentQuality;
+          renderer.toneMappingExposure = 1.04; // 过场曝光提一档, 人脸/车身不死黑
+          const up = currentQuality === 'low' ? 'mid' : 'high';
+          if (up !== currentQuality) applyQuality(up, false, true); }
+        else if (_cutQualitySaved) { const q = _cutQualitySaved; _cutQualitySaved = null;
+          renderer.toneMappingExposure = 0.92; cutLightsOff();
+          if (q !== currentQuality) applyQuality(q, false, true); }
+      } catch (e) {}
+    }
+    // v2.6.4 电影镜头: 机位/注视点阻尼过渡(切镜不跳)+极轻手持呼吸感
+    const _camPos = new THREE.Vector3(), _camLook = new THREE.Vector3();
+    let _camInit = false, _cutDt = 1 / 60;
     function cutCamera(px, py, pz, lx, ly, lz) {
-      player.yawObj.position.set(px, py, pz);
-      const dx = lx - px, dy = ly - py, dz = lz - pz;
+      if (!_camInit) { _camPos.set(px, py, pz); _camLook.set(lx, ly, lz); _camInit = true; }
+      else { const kp = 1 - Math.exp(-_cutDt * 6.2), kl = 1 - Math.exp(-_cutDt * 7);
+        _camPos.x += (px - _camPos.x) * kp; _camPos.y += (py - _camPos.y) * kp; _camPos.z += (pz - _camPos.z) * kp;
+        _camLook.x += (lx - _camLook.x) * kl; _camLook.y += (ly - _camLook.y) * kl; _camLook.z += (lz - _camLook.z) * kl; }
+      const ht = performance.now() * 0.001;
+      const hx = Math.sin(ht * 0.9) * 0.012 + Math.sin(ht * 2.3) * 0.004;
+      const hy = Math.sin(ht * 1.27 + 1.3) * 0.01;
+      player.yawObj.position.set(_camPos.x + hx, _camPos.y + hy, _camPos.z);
+      const dx = _camLook.x - _camPos.x, dy = _camLook.y - _camPos.y, dz = _camLook.z - _camPos.z;
       player.yawObj.rotation.y = Math.atan2(-dx, -dz);
-      player.camera.position.set(0, 0, 0); player.camera.rotation.z = 0;
+      player.camera.position.set(0, 0, 0);
+      player.camera.rotation.z = Math.sin(ht * 0.7) * 0.0035;
       player.camera.rotation.x = Math.atan2(dy, Math.hypot(dx, dz));
     }
     function cutGuardMove(x, z, speed, dt, t) {
@@ -8233,7 +8438,9 @@ Game.Story = {
       if (dist > 0.05 && speed > 0) {
         const step = Math.min(dist, speed * dt);
         G.x += dx / dist * step; G.z += dz / dist * step;
-        guard.mesh.rotation.y = Math.atan2(dx, dz);
+        let dyaw = Math.atan2(dx, dz) - guard.mesh.rotation.y;
+        while (dyaw > Math.PI) dyaw -= Math.PI * 2; while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+        guard.mesh.rotation.y += dyaw * (1 - Math.exp(-dt * 6)); // v2.6.4 追车转向不甩头
       }
       G.y = 0; guard.mesh.position.set(G.x, 0, G.z);
       if (guard.updateModel) guard.updateModel(dt, speed, speed > 3);
@@ -8245,7 +8452,7 @@ Game.Story = {
     }
     function startEscapeCutscene() {
       if (cutscene.active || endingStarted) return;
-      cutscene.active = true; cutscene.t = 0; cutscene.said = {};
+      cutscene.active = true; cutscene.t = 0; cutscene.said = {}; _camInit = false; cutQualityBoost(true);
       cutscene.isTrue = prog.evidence.size >= 5;
       cutscene.startPos = { x: player.pos.x, z: player.pos.z };
       cutscene.bg0 = world.scene.background.clone(); cutscene.fog0 = world.scene.fog.color.clone();
@@ -8253,9 +8460,10 @@ Game.Story = {
       escapeGuideEl.classList.remove('on'); gateBeam.visible = false; gateRing.visible = false;
       document.body.classList.add('ending-mode');
       if (document.exitPointerLock) document.exitPointerLock();
-      cutOverlay.classList.add('open'); cutFade.style.opacity = '0'; cutCaption.style.opacity = '0';
+      cutOverlay.classList.add('open'); cutFade.style.opacity = '0'; cutCaption.classList.remove('on');
       car.visible = true; car.position.set(-32, 0, 38.7); car.rotation.y = 0;
-      car.userData.door.rotation.y = 0;
+      car.userData.door.rotation.y = 0; car.userData.doorTarget = 0; car.userData.steerTarget = 0.12;
+      car.userData.setLights(1, false);
       companion.visible = false;
       // 保安从教学楼南侧追出来
       G.x = 0; G.z = 15; G.state = 'chase'; guard.mesh.position.set(0, 0, 15); guard.mesh.visible = true;
@@ -8264,8 +8472,8 @@ Game.Story = {
     }
     function finishEscapeCutscene() {
       if (!cutscene.active) return;
-      cutscene.active = false; cutOverlay.classList.remove('open');
-      cutCaption.style.opacity = '0'; cutFade.style.opacity = '0';
+      cutscene.active = false; cutOverlay.classList.remove('open'); cutQualityBoost(false); _camInit = false;
+      cutCaption.classList.remove('on'); cutFade.style.opacity = '0';
       startEnding(cutscene.isTrue); // 接现有天亮/报纸头版/印章/结算仪式
     }
     cutOverlay.addEventListener('pointerdown', e => { e.preventDefault(); if (intro.active) finishIntro(); else finishEscapeCutscene(); });
@@ -8274,7 +8482,7 @@ Game.Story = {
     const easeIn = v => { v = clamp01(v); return v * v * (0.6 + 0.4 * v); };
     const lerp = (a, b, k) => a + (b - a) * k;
     function updateEscapeCutscene(dt) {
-      cutscene.t += dt;
+      _cutDt = dt; cutscene.t += dt;
       const t = cutscene.t, isTrue = cutscene.isTrue;
       world.update(t);
       // 保安:先逼近南门,车开动后全速追车,逐渐被甩开
@@ -8292,20 +8500,28 @@ Game.Story = {
       car.position.x = carX;
       car.position.y = (t >= 8.2 && t < 12.8) ? Math.abs(Math.sin(t * 17)) * 0.018 : 0;
       const carSpeed = dt > 0 ? (carX - prevCarX) / dt : 0;
-      car.userData.wheels.forEach(w => { w.rotation.z -= carSpeed * dt / 0.36; });
-      // 同伴:停车后下车招手,上车时坐回驾驶位
-      if (t >= 2.7 && t < 7.4) {
+      car.userData.wheels.forEach(w => { w.userData.spin.rotation.z -= carSpeed * dt / 0.36; });
+      car.userData.steerTarget = t < 3.2 ? 0.14 : (t >= 8.2 ? -0.06 : 0);
+      car.userData.setLights(1, (t > 2.6 && t < 3.4) || (t > 7.2 && t < 8.4)); // 停车/起步踩刹车
+      cutLights(1.2, carX + 4.2, 2.5, 34.8, carX + 0.6, 1.1, 37.6, t > 12.2 ? 0.9 : 0.5); // 结局暖光跟车, 升镜时补光转黎明感
+      updateCarVisual(dt, t, carSpeed);
+      // 同伴:推门下车招手 -> 平滑坐回驾驶位(v2.6.4 不瞬移)
+      if (t >= 2.7 && t < 7.0) {
         companion.visible = true;
-        companion.position.set(carX + 0.9, 0, 37.15); companion.rotation.y = Math.PI;
-        if (companionArmR) companionArmR.rotation.z = -2.5 + Math.sin(t * 7) * 0.55; // 招手
-        car.userData.door.rotation.y = -0.95;
+        const k = clamp01((t - 2.7) / 0.8), e = k * k * (3 - 2 * k);
+        companion.position.set(lerp(carX + 0.35, carX + 0.9, e), lerp(0.28, 0, e), lerp(39.15, 37.15, e));
+        companion.rotation.y = lerp(Math.PI / 2, Math.PI, e);
+        animateCompanion(dt, t, k < 1 ? 'idle' : 'wave');
+        car.userData.doorTarget = -0.95;
         cutSay('come', isTrue ? '同伴：「上车！快——！」' : '同伴：「上车！证据够吗？」');
         if (!isTrue && t > 4.6) cutSay('shake', '记者摇了摇头。');
-      } else if (t >= 7.4) {
+      } else if (t >= 7.0) {
         companion.visible = true;
-        companion.position.set(carX + 0.35, 0.28, 39.15); companion.rotation.y = Math.PI / 2;
-        if (companionArmR) companionArmR.rotation.z = -0.5;
-        car.userData.door.rotation.y = 0;
+        const k = clamp01((t - 7.0) / 0.7), e = k * k * (3 - 2 * k);
+        companion.position.set(lerp(carX + 0.9, carX + 0.35, e), lerp(0, 0.28, e), lerp(37.15, 39.15, e));
+        companion.rotation.y = lerp(Math.PI, Math.PI / 2, e);
+        animateCompanion(dt, t, k < 1 ? 'idle' : 'drive');
+        car.userData.doorTarget = 0;
       }
       if (t > 7.4) cutSay('go', isTrue ? '「档案拿到了，走！」' : '「先走，回去再想办法。」');
       // 镜头
@@ -8318,7 +8534,7 @@ Game.Story = {
         const pz = lerp(Math.min(cutscene.startPos.z, 32.4), 37.0, e);
         const bob = Math.abs(Math.sin(t * 10.5)) * 0.07;
         cutCamera(px, 1.58 + bob, pz, carX + 0.9, 1.35, 37.4);
-        cutFade.style.opacity = (k > 0.3 && k < 0.46) ? String(Math.sin((k - 0.3) / 0.16 * Math.PI) * 0.92) : '0';
+        cutFade.style.opacity = (k > 0.26 && k < 0.54) ? String(Math.sin((k - 0.26) / 0.28 * Math.PI) * 0.92) : '0'; // 穿铁门淡黑加宽, 阻尼镜头不露穿模
         if (Math.floor(t * 2.6) !== Math.floor((t - dt) * 2.6)) Game.Audio.footstep(true);
         cutscene.phase = 'run-to-car';
       } else if (t < 8.2) { // 上车坐进副驾
@@ -8347,18 +8563,20 @@ Game.Story = {
     const intro = { active: false, t: 0, said: {} };
     function introSay(key, text) {
       if (intro.said[key]) return; intro.said[key] = true;
-      cutCaption.textContent = text; cutCaption.style.opacity = '1';
-      setTimeout(() => { if (intro.active) cutCaption.style.opacity = '0'; }, 3000);
+      cutCaption.textContent = text; cutCaption.classList.add('on');
+      setTimeout(() => { if (intro.active) cutCaption.classList.remove('on'); }, 3000);
     }
     function startIntro() {
-      intro.active = true; intro.t = 0; intro.said = {};
+      intro.active = true; intro.t = 0; intro.said = {}; _camInit = false; cutQualityBoost(true);
       if (world.applyFloorCull) world.applyFloorCull(0, false, true); // 序章镜头在围栏外,整栋楼全显
       started = true; armFirstFrameWatchdog();
       prog.enteredBuilding = false; updateObjective();
       player.teleport(-10.5, 0, 31.2, 0, false); player.locked = true;
-      cutOverlay.classList.add('open'); cutFade.style.opacity = '1'; cutCaption.style.opacity = '0';
+      cutOverlay.classList.add('open'); cutFade.style.opacity = '1'; cutCaption.classList.remove('on');
       document.body.classList.add('intro-mode');
-      car.visible = true; car.position.set(-34, 0, 38.7); car.rotation.y = 0; car.userData.door.rotation.y = 0;
+      car.visible = true; car.position.set(-34, 0, 38.7); car.rotation.y = 0;
+      car.userData.door.rotation.y = 0; car.userData.doorTarget = 0; car.userData.steerTarget = 0.1;
+      car.userData.setLights(1, false);
       companion.visible = false;
       if (guard.spot) guard.spot.intensity = 2.2;
       if (world.moon) { intro.moonI = world.moon.intensity; world.moon.intensity *= 2.1; } // 过场月光提一档,看清围栏/教学楼
@@ -8367,8 +8585,9 @@ Game.Story = {
     function finishIntro() {
       if (!intro.active) return;
       intro.active = false; cutOverlay.classList.remove('open'); document.body.classList.remove('intro-mode');
+      cutQualityBoost(false); _camInit = false;
       if (world.applyFloorCull) world.applyFloorCull(player.floorIndex || 0, !!player.inBasement);
-      cutCaption.style.opacity = '0'; cutFade.style.opacity = '0';
+      cutCaption.classList.remove('on'); cutFade.style.opacity = '0';
       car.visible = false; companion.visible = false;
       if (world.moon && intro.moonI != null) world.moon.intensity = intro.moonI;
       player.locked = false;
@@ -8378,7 +8597,7 @@ Game.Story = {
       saveGame();
     }
     function updateIntro(dt) {
-      intro.t += dt;
+      _cutDt = dt; intro.t += dt;
       const t = intro.t;
       world.update(t);
       // 车:驶来停在围栏外 -> 熄火等 -> 开走
@@ -8390,18 +8609,27 @@ Game.Story = {
       car.position.x = carX;
       car.position.y = (t >= 8.8 && t < 13) ? Math.abs(Math.sin(t * 16)) * 0.016 : 0;
       const carSpeed = dt > 0 ? (carX - prevCarX) / dt : 0;
-      car.userData.wheels.forEach(w => { w.rotation.z -= carSpeed * dt / 0.36; });
-      // 同伴:停车后站在车边说话,之后坐回驾驶位
-      if (t >= 3.1 && t < 8.8) {
+      car.userData.wheels.forEach(w => { w.userData.spin.rotation.z -= carSpeed * dt / 0.36; });
+      car.userData.steerTarget = t < 3.4 ? 0.12 : (t >= 8.8 ? -0.05 : 0);
+      // 灯光叙事: 驶来大灯亮 -> 熄火只剩日行灯 -> 开走尾灯亮
+      car.userData.setLights(t < 3.6 ? 1 : (t < 8.8 ? 0.22 : 1), (t > 2.9 && t < 3.7) || (t > 8.2 && t < 8.9));
+      cutLights(t < 8.8 ? 1.25 : 0.65, carX + 3.6, 2.3, 35.6, -11.1, 1.25, 36.6, 0.55); // 车灯暖光打同事/围栏+月光补光
+      updateCarVisual(dt, t, carSpeed);
+      // 同伴:推门下车站在车边压低声音说话 -> 平滑坐回驾驶位(v2.6.4 不瞬移)
+      if (t >= 3.1 && t < 8.2) {
         companion.visible = true;
-        companion.position.set(-11.1, 0, 36.9); companion.rotation.y = Math.PI; // 面朝围栏/记者
-        if (companionArmR) companionArmR.rotation.z = -0.9 + Math.sin(t * 2.2) * 0.16; // 压低声音比划
-        car.userData.door.rotation.y = -0.8;
-      } else if (t >= 8.8) {
+        const k = clamp01((t - 3.1) / 0.9), e = k * k * (3 - 2 * k);
+        companion.position.set(lerp(-12.45, -11.1, e), lerp(0.28, 0, e), lerp(39.15, 36.9, e));
+        companion.rotation.y = lerp(Math.PI / 2, Math.PI - 0.45, e); // 侧身对镜头, 脸看得清
+        animateCompanion(dt, t, k < 1 ? 'idle' : 'talk');
+        car.userData.doorTarget = -0.8;
+      } else if (t >= 8.2) {
         companion.visible = true;
-        companion.position.set(carX + 0.35, 0.28, 39.15); companion.rotation.y = Math.PI / 2;
-        if (companionArmR) companionArmR.rotation.z = -0.5;
-        car.userData.door.rotation.y = 0;
+        const k = clamp01((t - 8.2) / 0.7), e = k * k * (3 - 2 * k);
+        companion.position.set(lerp(-11.1, carX + 0.35, e), lerp(0, 0.28, e), lerp(36.9, 39.15, e));
+        companion.rotation.y = lerp(Math.PI - 0.45, Math.PI / 2, e);
+        animateCompanion(dt, t, k < 1 ? 'idle' : 'drive');
+        car.userData.doorTarget = t < 8.9 ? -0.8 : 0;
       }
       if (t > 0.7) introSay('time', '凌晨一点四十。学校南边，围栏外。');
       if (t > 3.7) introSay('promise', '同伴：「凌晨四点半，我在南门等你。拿到东西就出来，别逞强。」');
@@ -8937,11 +9165,21 @@ Game.Story = {
         st.g.position.y = st.y + Math.sin(st.phase * 1.4) * 0.012; // 呼吸一样的浮动
         st.head.rotation.x = 0.62 + Math.sin(st.phase * 0.7) * 0.05;
         st.head.rotation.z = Math.sin(st.phase * 0.43) * 0.06;
-        if (st.walk && !st.talked) {
+        // v2.6.4 学生动作: 手臂垂摆/身体微晃, 走路摆腿+转身阻尼(不瞬移翻面)
+        const walking = !!(st.walk && !st.talked);
+        const swingS = walking ? Math.sin(st.phase * 5.2) * 0.42 : Math.sin(st.phase * 1.4) * 0.05;
+        if (st.armL) st.armL.rotation.x = 0.12 + swingS * 0.7;
+        if (st.armR) st.armR.rotation.x = 0.12 - swingS * 0.7;
+        if (st.legL) st.legL.rotation.x = swingS;
+        if (st.legR) st.legR.rotation.x = -swingS;
+        st.g.rotation.z = Math.sin(st.phase * (walking ? 5.2 : 1.1)) * (walking ? 0.035 : 0.012);
+        if (walking) {
           const w = st.walk, span = w.z1 - w.z0;
           const k = (Math.sin(t * w.speed * 2 * Math.PI / (span * 2)) + 1) / 2;
           st.g.position.z = w.z0 + span * k;
-          st.g.rotation.y = Math.cos(t * w.speed * 2 * Math.PI / (span * 2)) > 0 ? 0 : Math.PI;
+          const targetRy = Math.cos(t * w.speed * 2 * Math.PI / (span * 2)) > 0 ? 0 : Math.PI;
+          let dry = targetRy - st.g.rotation.y; while (dry > Math.PI) dry -= Math.PI * 2; while (dry < -Math.PI) dry += Math.PI * 2;
+          st.g.rotation.y += dry * Math.min(1, dt * 3.2);
         }
         if (st.fading) {
           let done = true;
@@ -9810,7 +10048,7 @@ Game.Story = {
         // 动态分辨率: 卡顿时自动降,流畅后恢复,防楼梯间掉帧
         const base = QUALITY[currentQuality].pixelRatio; const cur = renderer.getPixelRatio();
         const targetFps = fpsCap; // 追满上限,120档追120
-        if (IS_IOS && currentQuality !== 'low' && PostFX.setDynScale) {
+        if (IS_IOS && currentQuality !== 'low' && PostFX.setDynScale && !intro.active && !cutscene.active) { // v2.6.4 过场分辨率拉满不动
           let s = PostFX.getDynScale();
           const floorS = currentQuality === 'high' ? 0.8 : 0.75; // v2.6.3 下限抬高,卡时不糊成一团
           const dropAt = currentQuality === 'high' ? 0.6 : 0.72; // 高档实测60帧:只在真掉帧时才降,不一进游戏就糊住
@@ -9823,7 +10061,7 @@ Game.Story = {
           else if (fps > targetFps * 0.97 && cur < base && !lowEmergencyDone) { renderer.setPixelRatio(Math.min(base, cur + 0.06)); { const vs = Game.viewSize(); renderer.setSize(vs.w, vs.h); PostFX.resize(); } }
         }
         // 持续低帧/内存吃紧 -> 自动降一档画质 (不覆盖用户保存的偏好)
-        if (started && !paused && !storyMode && fps < Math.min(42, fpsCap * 0.7) && fpsCap > 30) { if (++lowFpsStreak >= 3) { lowFpsStreak = 0; autoDegrade('帧率过低'); } }
+        if (started && !paused && !storyMode && !intro.active && !cutscene.active && fps < Math.min(42, fpsCap * 0.7) && fpsCap > 30) { if (++lowFpsStreak >= 3) { lowFpsStreak = 0; autoDegrade('帧率过低'); } }
         else if (lowFpsStreak > 0) lowFpsStreak--;
         if (started && performance.memory && performance.memory.jsHeapSizeLimit > 0 && performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit > 0.85) autoDegrade('内存吃紧'); }
       frameNo++;
@@ -9847,6 +10085,10 @@ Game.Story = {
       if (window.MPGame && MPGame.isGuard()) { input.consumeInteract(); input.consumeCamera(); input.consumeFlashWeapon(); }
       else { if (input.consumeInteract()) doInteract(); if (input.consumeCamera()) doCamera(); if (input.consumeFlashWeapon()) doFlashWeapon(); }
       updateLockpick(dt); // v2.6 校长室五秒开锁(不再靠近秒开)
+      if (hatchAnim > 0 && hatchAnim < 1 && world.hatchDoor) { hatchAnim = Math.min(1, hatchAnim + dt / 0.8);
+        world.hatchDoor.rotation.x = -1.25 * (1 - Math.pow(1 - hatchAnim, 2)); }
+      if (doorAnim > 0 && doorAnim < 1) { doorAnim = Math.min(1, doorAnim + dt / 0.95);
+        const e = 1 - Math.pow(1 - doorAnim, 3); world.principalDoor.group.rotation.y = -1.85 * e; } // v2.6.4 开门缓动
       // v2.6 脚步噪声:奔跑大/走路小/蹲行极小,保安靠听觉调查
       stepNoiseT -= dt;
       if (!hiddenSpot && player.moving && player.grounded && stepNoiseT <= 0) {
