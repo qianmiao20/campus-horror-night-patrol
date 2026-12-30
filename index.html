@@ -731,7 +731,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
         <button class="pause-btn" id="btn-layout-reset" style="min-width:0;flex:1;padding:10px 0">恢复默认</button>
       </div>
       <p class="hint" style="color:#5c636b;font-size:12px">点「自定义键位」后拖动按钮挪位置，滑杆调大小，自动保存。</p>
-      <label>版本更新（当前 v2.7.1）</label>
+      <label>版本更新（当前 v2.7.2）</label>
       <div style="display:flex;gap:8px">
         <button class="pause-btn on" id="btn-auto-update" style="min-width:0;flex:1;padding:10px 0">自动更新：开</button>
         <button class="pause-btn" id="btn-check-update" style="min-width:0;flex:1;padding:10px 0">检查更新</button>
@@ -760,7 +760,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.7.1 · 联机优化版</div>
+    <div id="version-badge">v2.7.2 · 联机修复版</div>
     <button id="update-banner" type="button"></button>
     <button id="account-btn" type="button" aria-label="我的"><span class="acc-ava" id="account-btn-ava"></span><span><span id="account-btn-name">夜行人记者</span><small>我的 · 成就</small></span></button>
     <div id="menu-loading" style="position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(210,218,208,.5);font-size:11px;letter-spacing:2px;z-index:2"></div>
@@ -6955,7 +6955,9 @@ Game.Story = {
       for (const o of cand) {
         o.getWorldPosition(_wp);
         // 分块: 楼层带 x 14米网格, 合并后仍可按块剔除(整楼一坨反而全画)
-        const cell = Math.floor((_wp.y + 3.4) / 3.4) + '|' + Math.floor(_wp.z / 24); // 楼层带+24米纵深分块:块数与剔除平衡
+        const _inStairWell = (Math.abs(_wp.x) <= 2.1 && _wp.z >= -32.6 && _wp.z <= -23.8) ||
+          (_wp.x >= -8.6 && _wp.x <= -4.2 && _wp.z >= 3.8 && _wp.z <= 10.2); // v2.7.2 南北楼梯井几何单独分块
+        const cell = Math.floor((_wp.y + 3.4) / 3.4) + '|' + Math.floor(_wp.z / 24) + (_inStairWell ? '|stair' : ''); // 楼层带+24米纵深分块:块数与剔除平衡
         const key = o.material.uuid + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + cell;
         (groups[key] = groups[key] || []).push(o);
       }
@@ -6996,6 +6998,7 @@ Game.Story = {
         geo.computeBoundingSphere();
         const mesh = new THREE.Mesh(geo, list[0].material);
         mesh.castShadow = list[0].castShadow; mesh.receiveShadow = list[0].receiveShadow;
+        mesh.userData.stairChunk = key.indexOf('|stair') >= 0; // v2.7.2 楼梯井合并块免楼层裁剪
         mesh.matrixAutoUpdate = false;
         mergedGroup.add(mesh);
         mergeStats.chunks++; mergeStats.merged += list.length;
@@ -7021,7 +7024,10 @@ Game.Story = {
         } else {
           o.getWorldPosition(_fp); x = _fp.x; y = _fp.y; z = _fp.z;
         }
-        o.userData.floorBand = floorBandAt(x, y, z);
+        const _stairWell = o.userData.stairChunk ||
+          (Math.abs(x) <= 2.1 && z >= -32.6 && z <= -23.8) ||
+          (x >= -8.6 && x <= -4.2 && z >= 3.8 && z <= 10.2);
+        o.userData.floorBand = _stairWell ? 'stair' : floorBandAt(x, y, z); // v2.7.2 楼梯井上下贯通,隔两层看下去也不能镂空
         world.floorCullList.push(o);
       }
       mergedGroup.children.forEach(m => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); tagFloor(m); });
@@ -7031,16 +7037,22 @@ Game.Story = {
         if (!m || Array.isArray(m) || m.transparent || m.isShaderMaterial) return;
         tagFloor(o);
       });
+      world.stairZone = function (x, z) { // v2.7.2 站在/靠近楼梯井时整栋楼层都画,防透过井口看到被裁的楼板
+        return (Math.abs(x) <= 3.2 && z >= -33 && z <= -21.5) ||
+          (x >= -8.7 && x <= -2.2 && z >= 2.5 && z <= 10.5);
+      };
       world.applyFloorCull = function (floorIdx, inBasement, forceAll) {
         const x = player.pos.x, y = player.pos.y, z = player.pos.z;
         const outside = !inBasement && y >= -0.4 && (Math.abs(x) > 9.4 || z > 10.8 || z < -36.8);
-        const showAll = !!forceAll || outside;
+        world._cullZone = world.stairZone(x, z);
+        const showAll = !!forceAll || outside || world._cullZone;
         for (let i = 0; i < world.floorCullList.length; i++) {
           const o = world.floorCullList[i];
           let v = true;
           if (!showAll) {
             const b = o.userData.floorBand;
-            if (inBasement) v = (b === 'B' || b === 'out');
+            if (b === 'stair') v = true; // v2.7.2 楼梯井几何常显(单独分块,代价很小)
+            else if (inBasement) v = (b === 'B' || b === 'out');
             else v = (b === 'out' || b === floorIdx || b === floorIdx - 1 || b === floorIdx + 1 || (floorIdx === 0 && b === 'B'));
           }
           if (o.visible !== v) o.visible = v;
@@ -10213,7 +10225,7 @@ Game.Story = {
     // 全部订阅/发布, 消息带唯一 id 去重。任意一个 broker 两边都通, 联机就能通。
     // 不再依赖 WebRTC/PeerJS(已整段删除, 文件还小了约93KB); relay 延迟约100-300ms,
     // 位置插值已有, 对这个游戏可接受。单机模式零网络: 不点联机就不连任何 broker。
-    const MP_VER = '2.7.1'; // v2.7.1 联机优化:双方同版本才进(语音/换边协议)
+    const MP_VER = '2.7.2'; // v2.7.2 联机修复:双方同版本才进(客人令牌/席位保留协议)
     // v2.7.1 优先级: 国内可达的 EMQX 中国/全球先连竞速, 其余后台补连(443 兜底校园网)
     const MP_BROKERS = [
       'wss://broker-cn.emqx.io:8084/mqtt',   // EMQX 国内节点(沙箱实测回环通)
@@ -10224,7 +10236,7 @@ Game.Story = {
     ];
     const MP = { active:false, started:false, over:false, host:false, role:'reporter', code:'', connected:false,
       remote:null, remoteCur:null, lastSend:0, lastRecv:0, blindUntil:0, evidence:0, resultSent:false,
-      phase:'idle', myId:'', peerId:null, seq:0, seen:new Set(), brokers:[], fakeBus:null,
+      phase:'idle', myId:'', guestId:'', peerId:null, peerGuestId:null, peerLastSeen:0, heartbeatTimer:0, seq:0, seen:new Set(), brokers:[], fakeBus:null,
       t0:0, statusTimer:0, presenceTimer:0, joinTimer:0, stepTimer:0, sawPresence:false, verBad:false, dropped:false,
       joinT0:0, connectedSecs:null, remoteAt:0, lastX:0, lastZ:0, velX:0, velZ:0, resultCounted:false, snaps:[], smoothSpd:0, lastFrameAt:0,
       rematchState:'', reconnecting:false, warm:[], warmAdopted:false };
@@ -10239,6 +10251,21 @@ Game.Story = {
     }
     function mpMakeCode() { return String(100000 + Math.floor(Math.random() * 900000)); } // 纯6位数字, 好念好输
     function mpRandId() { return 'wk' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+    function mpGuestId() { // v2.7.2 持久客人令牌: 刷新/重进/重连还是同一个人,不被房主误判第三人满员
+      if (MP.guestId) return MP.guestId;
+      try {
+        let id = localStorage.getItem('campus_mp_guest_id');
+        if (!id || id.length < 12) { id = 'guest-' + mpRandId() + mpRandId(); localStorage.setItem('campus_mp_guest_id', id); }
+        MP.guestId = id;
+      } catch (e) { MP.guestId = 'guest-' + mpRandId(); }
+      return MP.guestId;
+    }
+    function mpStartHeartbeat() { // v2.7.2 已连接客人/房主保活:房主靠它判断席位是否还活着
+      clearInterval(MP.heartbeatTimer);
+      MP.heartbeatTimer = setInterval(() => {
+        if (MP.phase !== 'idle' && (MP.connected || MP.started)) mpSend({ t:'ping', guestId: mpGuestId() });
+      }, 5000);
+    }
     function mpTopic(side) { return 'weikangao/v1/' + MP.code + '/' + side; }
     function mpBrokerOk() { return MP.fakeBus ? 1 : MP.brokers.filter(b => b.open).length; }
     function mpBrokerTotal() { return MP.fakeBus ? 1 : MP_BROKERS.length; }
@@ -10387,7 +10414,7 @@ Game.Story = {
     // 发游戏消息: 信封带唯一id(多broker去重)+发送者+版本; 关键消息重复3次防丢
     function mpSend(obj, critical) {
       if (!MP.code || MP.phase === 'idle') return;
-      const env = { id: MP.myId + ':' + (++MP.seq), from: MP.myId, to: MP.peerId || null, ver: MP_VER, name: (window.Account ? Account.displayName() : '夜行人记者'), d: obj }; // v2.7.0 联机显示记者名
+      const env = { id: MP.myId + ':' + (++MP.seq), from: MP.myId, to: MP.peerId || null, ver: MP_VER, gid: mpGuestId(), name: (window.Account ? Account.displayName() : '夜行人记者'), d: obj }; // v2.7.2 信封带持久客人令牌
       const payload = JSON.stringify(env), topic = mpTopic(MP.host ? 'h' : 'g');
       mpPublishRaw(topic, payload);
       if (critical) { setTimeout(() => mpPublishRaw(topic, payload), 350); setTimeout(() => mpPublishRaw(topic, payload), 1000); }
@@ -10419,36 +10446,63 @@ Game.Story = {
       if (env.to && env.to !== MP.myId) return; // 定向消息不是给我的
       if (d.t === 'join') {
         if (!MP.host) return;
-        if (env.ver !== MP_VER) { mpSendTo(env.from, { t:'verold' }); mpStatus('有人想加入，但对方版本旧。让他刷新到最新版再进（你保持这个页面打开）。'); return; }
-        if (MP.peerId && MP.peerId !== env.from) { mpSendTo(env.from, { t:'full' }); return; }
-        const first = MP.peerId !== env.from;
-        MP.peerId = env.from; MP.connected = true; MP.lastRecv = performance.now(); MP.dropped = false; MP.connectedSecs = ((Date.now() - MP.t0) / 1000).toFixed(1);
-        mpSend({ t:'accept', hostRole: MP.role }, true);
+        if (env.ver !== MP_VER) { mpSendTo(env.from, { t:'verold', guestId: d.guestId || env.gid || null }); mpStatus('有人想加入，但对方版本旧。让他刷新到最新版再进（你保持这个页面打开）。'); return; }
+        const joinGuestId = d.guestId || env.gid || env.from;
+        const sameGuest = !!MP.peerGuestId && MP.peerGuestId === joinGuestId;
+        const seatAlive = !!MP.peerGuestId && (MP.started || MP.active || performance.now() - (MP.peerLastSeen || MP.lastRecv || 0) < 45000);
+        if (MP.peerGuestId && !sameGuest && seatAlive) { mpSendTo(env.from, { t:'full', guestId: joinGuestId }); return; } // 真正第三人才满员
+        const first = !sameGuest;
+        const reconnected = sameGuest && (MP.started || MP.active || MP.dropped || MP.peerId !== env.from);
+        MP.peerGuestId = joinGuestId;
+        MP.peerId = env.from; MP.connected = true; MP.lastRecv = performance.now(); MP.peerLastSeen = MP.lastRecv; MP.dropped = false; MP.connectedSecs = ((Date.now() - MP.t0) / 1000).toFixed(1);
+        mpSend({ t:'accept', hostRole: MP.role, guestId: joinGuestId, reconnect: reconnected, started: !!(MP.started || MP.active) }, true);
+        if (MP.started || MP.active) mpSend({ t:'start', hostRole: MP.role, reconnect: true }, true); // 客人刷新重进也能续上对局
+        mpStartHeartbeat();
         if (first) { mpStatus('已连接 · ' + (MP.peerName || '朋友') + ' 已加入 · 用时 ' + MP.connectedSecs + ' 秒。点「开始联机」。'); mpRoleUI(); mpHud(); }
+        else if (reconnected) { showHint('对方重连回来了，继续！', 2.5, 2); mpRoleUI(); mpHud(); }
         return;
       }
       if (d.t === 'accept') {
-        if (MP.host || MP.phase !== 'joining') return;
-        MP.peerId = env.from; MP.connected = true; MP.phase = 'connected'; MP.lastRecv = performance.now(); MP.connectedSecs = ((Date.now() - MP.t0) / 1000).toFixed(1);
+        if (MP.host) return;
+        if (d.guestId && d.guestId !== mpGuestId()) return; // 不是发给我的 accept
+        if (MP.phase !== 'joining' && !MP.connected && !MP.started && !MP.active) return;
+        const wasStarted = !!(MP.started || MP.active);
+        MP.peerId = env.from; MP.peerGuestId = env.gid || MP.peerGuestId; MP.connected = true; MP.phase = 'connected'; MP.lastRecv = performance.now(); MP.peerLastSeen = MP.lastRecv; MP.dropped = false; MP.connectedSecs = ((Date.now() - MP.t0) / 1000).toFixed(1);
         clearInterval(MP.joinTimer);
         MP.role = d.hostRole === 'guard' ? 'reporter' : 'guard';
+        mpStartHeartbeat();
+        if (wasStarted) { showHint('已重连，继续！', 2.5, 2); mpRoleUI(); mpHud(); return; } // 对局中重连不重置
         mpStatus('已连接 · 房主 ' + (MP.peerName || '') + ' 是' + (d.hostRole === 'guard' ? '保安' : '记者') + '，你是' + (MP.role === 'guard' ? '保安' : '记者') + ' · 用时 ' + MP.connectedSecs + ' 秒。等房主开始…');
         mpRoleUI(); mpHud(); return;
       }
-      if (d.t === 'full') { if (MP.phase === 'joining') mpCancel('这个房间已经有人加入了，满员。让朋友重新建一个房间再进。'); return; }
-      if (d.t === 'verold') { if (MP.phase === 'joining') mpCancel('版本不一致：你的版本旧，刷新页面到最新版，双方同版本再进。'); return; }
+      if (d.t === 'full') {
+        if (MP.connected || MP.started || MP.active) return; // v2.7.2 已在对局中收到误发/迟到full,绝不退出
+        if (d.guestId && d.guestId !== mpGuestId()) return;
+        if (MP.phase === 'joining') mpCancel('这个房间已经有人加入了，满员。让朋友重新建一个房间再进。');
+        return;
+      }
+      if (d.t === 'verold') {
+        if (MP.connected || MP.started || MP.active) return;
+        if (d.guestId && d.guestId !== mpGuestId()) return;
+        if (MP.phase === 'joining') mpCancel('版本不一致：你的版本旧，刷新页面到最新版，双方同版本再进。');
+        return;
+      }
       if (d.t === 'leave') {
         if (MP.phase === 'joining' && env.from === MP.hostId) { mpCancel('房主取消了房间。可以让他重新建房，你再加入。'); return; }
-        if (env.from !== MP.peerId) return;
-        MP.connected = false;
+        if (env.from !== MP.peerId) return; // 旧会话迟到的leave不踢已重连的新会话
+        MP.connected = false; MP.peerLastSeen = performance.now();
         if (MP.started && !MP.over) { showHint('⚠ 对方退出了联机。返回主菜单可以重开一局。', 8, 3); mpStatus('对方已退出联机。'); }
-        else if (MP.host) { MP.peerId = null; mpStatus('朋友离开了房间。房间码 ' + MP.code + ' 还在，等他重新加入…'); }
+        else if (MP.host) { MP.peerId = null; MP.peerGuestId = null; mpStatus('朋友离开了房间。房间码 ' + MP.code + ' 还在，等他重新加入…'); }
         else mpStatus('房主已离开房间。可以重新创建/加入。');
         mpRoleUI(); mpHud(); return;
       }
       // 游戏消息(state/blind/result/start/role/ping/pong)
-      if (MP.peerId && env.from !== MP.peerId) return;
-      MP.lastRecv = performance.now();
+      if (MP.peerId && env.from !== MP.peerId) {
+        if (MP.peerGuestId && env.gid === MP.peerGuestId) MP.peerId = env.from; // 同一客人换会话重连,更新地址继续收
+        else return;
+      }
+      if (env.gid && !MP.peerGuestId && (MP.connected || MP.started || MP.active)) MP.peerGuestId = env.gid;
+      MP.lastRecv = performance.now(); MP.peerLastSeen = MP.lastRecv;
       if (!MP.connected && (MP.started || MP.phase === 'connected' || MP.host)) {
         MP.connected = true;
         if (MP.started && MP.dropped) { MP.dropped = false; showHint('对方回来了，继续！', 2.5, 2); }
@@ -10501,9 +10555,9 @@ Game.Story = {
       MP.statusTimer = setInterval(mpTickStatus, 1000);
     }
     function mpReset() {
-      clearInterval(MP.statusTimer); clearInterval(MP.presenceTimer); clearInterval(MP.joinTimer);
+      clearInterval(MP.statusTimer); clearInterval(MP.presenceTimer); clearInterval(MP.joinTimer); clearInterval(MP.heartbeatTimer);
       mpCloseBrokers();
-      MP.phase = 'idle'; MP.connected = false; MP.peerId = null; MP.sawPresence = false; MP.verBad = false; MP.dropped = false; MP.rematchState = ''; MP.reconnecting = false;
+      MP.phase = 'idle'; MP.connected = false; MP.peerId = null; MP.peerGuestId = null; MP.peerLastSeen = 0; MP.sawPresence = false; MP.verBad = false; MP.dropped = false; MP.rematchState = ''; MP.reconnecting = false;
       MP.seen = new Set();
     }
     function mpCancel(msg) {
@@ -10521,7 +10575,7 @@ Game.Story = {
       if (MP.phase === 'joining') mpReset(); // 正在加入时改建房: 先停掉加入
       const keepRole = MP.role;
       mpReset(); MP.host = true; MP.started = false; MP.over = false; MP.active = false; MP.role = keepRole;
-      MP.code = mpMakeCode(); MP.myId = mpRandId(); MP.t0 = Date.now(); MP.phase = 'creating';
+      MP.code = mpMakeCode(); MP.myId = mpRandId(); mpGuestId(); MP.t0 = Date.now(); MP.phase = 'creating';
       mpEl('multi-code').style.display = 'none';
       mpConnectBrokers();
       clearInterval(MP.presenceTimer);
@@ -10538,11 +10592,11 @@ Game.Story = {
       const hadRoom = MP.host && (MP.phase === 'creating' || MP.phase === 'hosting' || MP.phase === 'connected');
       if (hadRoom) { try { mpSend({ t:'leave' }, true); } catch (e) {} } // 已建房再点加入: 先明确取消自己的房间
       mpReset(); MP.host = false; MP.started = false; MP.over = false; MP.active = false;
-      MP.code = code; MP.myId = mpRandId(); MP.t0 = Date.now(); MP.phase = 'joining';
+      MP.code = code; MP.myId = mpRandId(); mpGuestId(); MP.t0 = Date.now(); MP.phase = 'joining';
       mpEl('multi-code').style.display = 'none';
       mpConnectBrokers();
       clearInterval(MP.joinTimer);
-      const ask = () => mpSend({ t:'join' });
+      const ask = () => mpSend({ t:'join', guestId: mpGuestId() });
       ask(); MP.joinTimer = setInterval(ask, 500); // v2.7.1 更密的加入请求, 进房更快
       mpStartTimers();
       if (hadRoom) mpStatus('已取消你创建的房间，正在加入房间 ' + code + '…');
@@ -10680,7 +10734,8 @@ Game.Story = {
       } else if (d.t === 'role') {
         if (!MP.host) { MP.role = d.hostRole === 'guard' ? 'reporter' : 'guard'; mpStatus('房主改了角色：你是' + (MP.role === 'guard' ? '保安' : '记者') + '。等房主开始…'); mpRoleUI(); }
       } else if (d.t === 'start') {
-        mpStartLocal(MP.host ? MP.role : (d.hostRole === 'guard' ? 'reporter' : 'guard'));
+        if (d.reconnect && MP.started && MP.active && !MP.over) { MP.connected = true; MP.dropped = false; mpHud(); }
+        else mpStartLocal(MP.host ? MP.role : (d.hostRole === 'guard' ? 'reporter' : 'guard'));
       } else if (d.t === 'state') {
         if (!MP.started && MP.connected && d.role) mpStartLocal(d.role === 'guard' ? 'reporter' : 'guard'); // start包丢了也靠state自动开局
         MP.remote = d; MP.remoteAt = performance.now();
@@ -11181,7 +11236,8 @@ Game.Story = {
       if (cameraCooldown > 0) cameraCooldown -= dt;
       if (window.MPGame) MPGame.beforePlayerUpdate(dt);
       player.update(dt, input);
-      if (world.applyFloorCull && (world._cullF !== player.floorIndex || world._cullB !== !!player.inBasement)) {
+      if (world.applyFloorCull && (world._cullF !== player.floorIndex || world._cullB !== !!player.inBasement ||
+          (world.stairZone && world._cullZone !== world.stairZone(player.pos.x, player.pos.z)))) {
         world._cullF = player.floorIndex; world._cullB = !!player.inBasement;
         world.applyFloorCull(player.floorIndex, !!player.inBasement);
       }
@@ -11358,8 +11414,8 @@ Game.Story = {
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel,#help-panel,#detail-panel,#pause-overlay,#ending-paper-wrap,#multi-panel,#account-panel,#account-setup')) return; e.preventDefault(); }, { passive: false });
   }
-  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v8').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
-  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=8', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v9').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=9', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
   function bootInit() { if (window.BootUI) BootUI.step('游戏文件已下载，正在启动', 8); requestAnimationFrame(() => setTimeout(() => { try { init(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
 })();
 </script>
@@ -11368,8 +11424,8 @@ Game.Story = {
 /* v2.6.5 自动更新: 打开时比对 version.json 的 build, 有新版自动刷新一次(防循环),
    桌面 PWA 图标打开也能更新, 不用再点新链接。离线/APK/file:// 静默跳过。 */
 (function () {
-  var CURRENT_VERSION = '2.7.1';
-  var CURRENT_BUILD = 48;
+  var CURRENT_VERSION = '2.7.2';
+  var CURRENT_BUILD = 49;
   window.__build = CURRENT_BUILD;
   var pending = null;        // {version, build, notes}
   var checking = false;
