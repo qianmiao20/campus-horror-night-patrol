@@ -731,7 +731,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
         <button class="pause-btn" id="btn-layout-reset" style="min-width:0;flex:1;padding:10px 0">恢复默认</button>
       </div>
       <p class="hint" style="color:#5c636b;font-size:12px">点「自定义键位」后拖动按钮挪位置，滑杆调大小，自动保存。</p>
-      <label>版本更新（当前 v2.7.2）</label>
+      <label>版本更新（当前 v2.8.0）</label>
       <div style="display:flex;gap:8px">
         <button class="pause-btn on" id="btn-auto-update" style="min-width:0;flex:1;padding:10px 0">自动更新：开</button>
         <button class="pause-btn" id="btn-check-update" style="min-width:0;flex:1;padding:10px 0">检查更新</button>
@@ -753,14 +753,16 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
       <div id="menu-sub">七名学生失踪 · 你是第八个</div>
       <nav id="menu-nav">
         <button class="menu-btn" id="btn-start">开始调查</button>
-        <button class="menu-btn" id="btn-continue" disabled style="display:none">继续游戏</button>
+        <button class="menu-btn" id="btn-continue" disabled style="display:none">继续第一章</button>
+        <button class="menu-btn" id="btn-start2">第二章 · 出院名单</button>
+        <button class="menu-btn" id="btn-continue2" style="display:none">继续第二章</button>
         <button class="menu-btn" id="btn-multi">双人联机</button>
         <button class="menu-btn" id="btn-menu-settings">设置</button>
         <button class="menu-btn" id="btn-menu-help">操作与生存指南</button>
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.7.2 · 联机修复版</div>
+    <div id="version-badge">v2.8.0 · 第二章</div>
     <button id="update-banner" type="button"></button>
     <button id="account-btn" type="button" aria-label="我的"><span class="acc-ava" id="account-btn-ava"></span><span><span id="account-btn-name">夜行人记者</span><small>我的 · 成就</small></span></button>
     <div id="menu-loading" style="position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(210,218,208,.5);font-size:11px;letter-spacing:2px;z-index:2"></div>
@@ -776,7 +778,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
     <p>他巡逻整栋楼，听得见奔跑，看得见手电光。被追时<b>躲进衣柜或厕所隔间</b>，躲好他就找不到你；或者回头一记<b>爆闪</b>晃瞎他 3 秒再跑——胶卷有限，冷却 30 秒，别乱用。</p>
     <h3>道具</h3>
     <p>翻抽屉柜子能找到纸条、电池和药。<b>肾上腺素</b>跑得快，<b>葡萄糖</b>回体力，点物品栏格子使用。教学楼有南北两座楼梯，跑不过就绕圈。</p>
-    <h3>双人联机</h3><p>主菜单点「双人联机」：房主选记者或保安并创建房间，把 6 位数字房间码发给朋友加入，房主点开始。保安真人追记者，记者照常找钥匙、拍证据、跑南门；爆闪能晃瞎保安 3 秒。</p><button id="btn-close-help" class="panel-back">返 回</button>
+    <h3>双人联机</h3><p>主菜单点「双人联机」：房主选记者或保安并创建房间，把 6 位数字房间码发给朋友加入，房主点开始。保安真人追记者，记者照常找钥匙、拍证据、跑南门；爆闪能晃瞎保安 3 秒。（联机为第一章学校地图）</p><button id="btn-close-help" class="panel-back">返 回</button>
   </div></div>
 
 
@@ -805,14 +807,15 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
   <div id="multi-panel"><div class="multi-box"><button class="panel-x" id="btn-close-multi" aria-label="关闭联机">✕</button>
     <h2>双人联机</h2>
     <p>一人当<b>记者</b>查案逃生，一人当<b>保安</b>抓人。房主先选角色、创建房间，把房间码发给朋友；朋友输入房间码加入。双方都要联网。</p>
-    <div class="multi-row"><button class="multi-btn multi-role sel" data-role="reporter">记者 — 查案，跑到南门</button><button class="multi-btn multi-role" data-role="guard">保安 — 抓住记者</button></div>
+    <div class="multi-row"><button class="multi-btn multi-chapter sel" data-chapter="1">第一章 · 学校</button><button class="multi-btn multi-chapter" data-chapter="2">第二章 · 养老院</button></div>
+    <div class="multi-row"><button class="multi-btn multi-role sel" data-role="reporter">记者 — 查案逃生</button><button class="multi-btn multi-role" data-role="guard">保安 — 抓住记者</button></div>
     <div class="multi-row"><button class="multi-btn primary" id="btn-multi-create">创建房间</button></div>
     <div id="multi-code"></div>
     <div class="multi-row"><input id="multi-join-code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="6位数字" autocomplete="off" enterkeyhint="go"><button class="multi-btn" id="btn-multi-join">加入房间</button></div>
     <div id="multi-status">还没连接。创建或加入一个房间。</div>
     <div class="multi-row"><button class="multi-btn primary" id="btn-multi-start" disabled>开始联机</button></div>
     <div class="multi-row" id="multi-invite-row" style="display:none"><input class="multi-link" id="multi-invite-link" readonly><button class="multi-btn" id="btn-multi-copy" style="flex:0 0 auto;min-width:96px">复制邀请链接</button></div>
-    <p>保安速度比记者步行快、比奔跑慢；记者的爆闪能晃瞎保安 2.6 秒。抓到记者保安胜，记者跑到南门记者胜。</p>
+    <p>保安速度比记者步行快、比奔跑慢；记者的爆闪能晃瞎保安 2.6 秒。抓到记者保安胜，记者逃出大门记者胜。第二章联机在养老院地图，记者查试药案逃出院门，保安/院长抓人。</p>
     <div class="multi-sec"><h3>好 友</h3>
       <p>我的好友码 <span id="multi-mycode">—</span> <button class="multi-btn" id="btn-copy-mycode" style="min-width:0;min-height:34px;padding:4px 10px;font-size:12.5px">复制</button></p>
       <div class="multi-row"><input class="multi-input" id="friend-code-input" placeholder="朋友的好友码，如 迁淼记者#A1B2C3" autocomplete="off"><input class="multi-input" id="friend-remark-input" placeholder="备注（可空）" maxlength="10" autocomplete="off" style="flex:0 1 110px"><button class="multi-btn" id="btn-friend-add" style="flex:0 0 auto;min-width:84px">添加</button></div>
@@ -7042,6 +7045,13 @@ Game.Story = {
           (x >= -8.7 && x <= -2.2 && z >= 2.5 && z <= 10.5);
       };
       world.applyFloorCull = function (floorIdx, inBasement, forceAll) {
+        if (window.__chapterFlag === 2) { // v2.8.0 第二章: 只画养老院当前层±1+院子, 学校几何全藏
+          for (let i = 0; i < world.floorCullList.length; i++) { const o = world.floorCullList[i];
+            const b = o.userData.ch2band;
+            let v = false;
+            if (b !== undefined) v = !!forceAll || b === 'out' || (inBasement ? b === 'B' : (b === floorIdx || b === floorIdx - 1 || b === floorIdx + 1 || (floorIdx === 0 && b === 'B')));
+            if (o.visible !== v) o.visible = v; }
+          return; }
         const x = player.pos.x, y = player.pos.y, z = player.pos.z;
         const outside = !inBasement && y >= -0.4 && (Math.abs(x) > 9.4 || z > 10.8 || z < -36.8);
         world._cullZone = world.stairZone(x, z);
@@ -7325,6 +7335,7 @@ Game.Story = {
     const objectiveEl = document.getElementById('objective');
     function setObjective(text) { objectiveEl.textContent = text + (text.indexOf('证据 ') < 0 ? ' · 证据 ' + prog.evidence.size + '/5' : ''); }
     let started = false, storyMode = false, caught = false, secretFound = false, won = false;
+    let chapter = 1; // v2.8.0 章节:1学校/2养老院
     const runStats = { spotted: 0 }; // 通关结算:被保安发现次数
     // ===== 剧情进度状态 =====
     const prog = { principalKey: false, basementKey: false, principalUnlocked: false, hatchUnlocked: false, enteredBuilding: true, evidence: new Set() }; // v2.6 enteredBuilding:新局先潜入
@@ -7340,6 +7351,7 @@ Game.Story = {
     function keyCount() { return (prog.principalKey ? 1 : 0) + (prog.basementKey ? 1 : 0); }
     function updateStatus() { document.getElementById('status-keys').textContent = keyCount(); document.getElementById('status-evidence').textContent = prog.evidence.size + '/5'; }
     function updateObjective() {
+      if (chapter === 2) { ch2Objective(); return; }
       if (hidden.active) setObjective(hidden.hasDrainKey ? '回地下室，用钥匙开排水道铁门（或翻南围栏）' : '同事没来，自己逃出去：翻南围栏，或去二楼找排水道钥匙');
       else if (secretFound) setObjective('跑到校园南门！跟着箭头走· 证据 ' + prog.evidence.size + '/5');
       else if (!prog.enteredBuilding && !prog.principalKey) setObjective('潜入教学楼，去一楼储物间找校长室钥匙（西侧走廊尽头）');
@@ -7359,7 +7371,12 @@ Game.Story = {
       'key-principal': { icon: '🔑', name: '校长室' },
       'key-basement': { icon: '🗝️', name: '地下室' },
       'key-drain': { icon: '🗝️', name: '排水道' },
-      evidence: { icon: '📷', name: '证据' }
+      evidence: { icon: '📷', name: '证据' },
+      remote: { icon: '🔔', name: '呼叫铃' },
+      glasses: { icon: '👓', name: '老花镜' },
+      radio: { icon: '📻', name: '收音机' },
+      cane: { icon: '🦯', name: '拐杖' },
+      pills: { icon: '💊', name: '药片' }
     };
     let inventory = [null, null, null, null, null, null];
     const invEl = document.getElementById('inventory');
@@ -7419,6 +7436,7 @@ Game.Story = {
         Game.Audio.jingle(); showHint('🧃 葡萄糖灌下去，体力回满，回复也快了（30秒）', 3); scheduleSave();
       } else if (it.type === 'film') showHint('🎞️ 爆闪胶卷 x' + it.count + '：对着保安按爆闪键，晃瞎他3秒', 2.5);
       else if (it.type === 'evidence') showEvidenceDetail();
+      else if (chapter === 2 && ['remote','glasses','radio','cane','pills'].indexOf(it.type) >= 0) ch2UseItem(it.type);
       else showHint('🔑 ' + (it.type === 'key-principal' ? '校长室钥匙：开三楼校长室' : it.type === 'key-drain' ? '排水道钥匙：开地下室南墙的铁门' : '地下室钥匙：开南侧空地井盖'), 2.2);
     });
     const buffs = { adrenalineUntil: -1, glucoseUntil: -1 };
@@ -7430,6 +7448,7 @@ Game.Story = {
     // ===== 存档（localStorage，失败静默）=====
     const SAVE_KEY = 'campus_horror_save_v1';
     function saveGame() {
+      if (chapter === 2) { ch2Save(); return; } // v2.8.0 第二章独立存档
       if (!started || caught || won || window.__mpActive || hidden.active) return; // 联机/隐藏剧情不覆盖单机存档
       try {
         const p = player.pos;
@@ -7481,7 +7500,7 @@ Game.Story = {
         setTimeout(() => { if (renderedFrames <= atRetry && started && !caught && !won && window.BootUI) { document.getElementById('boot-overlay').classList.remove('hidden'); BootUI.fail(new Error('进入游戏后画面没有成功渲染'), true); } }, 2000);
       }, 3000);
     }
-    document.getElementById('btn-start').addEventListener('click', () => { document.body.classList.add('in-game'); clearSave(); inventory = [null, null, null, null, null, null]; invAdd('film', 3); Game.Audio.unlock(); document.getElementById('start-overlay').style.display = 'none';
+    document.getElementById('btn-start').addEventListener('click', () => { chapter = 1; window.__chapterFlag = 1; document.body.classList.add('in-game'); clearSave(); inventory = [null, null, null, null, null, null]; invAdd('film', 3); Game.Audio.unlock(); document.getElementById('start-overlay').style.display = 'none';
       showSubtitles([
         '稿子被主编压了三次。理由都一样：没有实锤，别惹学校。',
         '三年，七个学生没了。校方对外的说法，就一句：「转学了。」',
@@ -7769,6 +7788,7 @@ Game.Story = {
     let _lastLine = ''; function pickLine(a) { let v = a[Math.floor(Math.random() * a.length)]; if (a.length > 1 && v === _lastLine) v = a[(a.indexOf(v) + 1) % a.length]; _lastLine = v; return v; } // v2.6.7 同一句不连着重复
     // ===== v2.6 保安听觉:噪声事件分级,听到->停步转头->去声源调查,看到才追 =====
     function emitNoise(x, y, z, radius, kind) {
+      if (chapter === 2) { ch2Noise(x, y, z, radius); return true; }
       if (window.__mpActive || caught || won || cutscene.active || intro.active) return false; // 联机真人保安方位系统不变
       if (gameTime < G.blindedUntil) return false;
       const d = Math.hypot(G.x - x, G.z - z);
@@ -8267,6 +8287,7 @@ Game.Story = {
     }
     let promptT = 0;
     function interactTarget() {
+      if (chapter === 2) return ch2InteractTarget();
       const B = world.basement;
       if (hiddenSpot) return 'unhide';
       if (hidden.climbT >= 0) return 'climbCancel'; // v2.6.6 爬梯中按互动=跳下来
@@ -8321,6 +8342,7 @@ Game.Story = {
       showHint('出来了，小心保安', 1.8);
     }
     function doInteract() {
+      if (chapter === 2) { ch2DoInteract(); return; }
       const target = interactTarget();
       const B = world.basement;
       if (target === 'unhide') { exitHide(); return; }
@@ -9372,7 +9394,27 @@ Game.Story = {
         : hiddenRoute ? (score >= 115 ? 'S' : score >= 95 ? 'A' : score >= 80 ? 'B' : 'C')
         : isTrue ? (score >= 115 ? 'S' : score >= 95 ? 'A' : score >= 80 ? 'B' : 'C') : (evCount >= 3 ? 'C' : 'D');
       if (window.Account && !window.__mpActive) Account.onEnding({ time: gameTime, evidence: evCount, spotted: runStats.spotted, grade: document.getElementById('stat-grade').textContent, hiddenRoute: hiddenRoute || '', isTrue: !!isTrue, difficulty: difficulty }); // v2.7.0 账号记账(联机不计)
-      if (hiddenRoute === 'fence' || hiddenRoute === 'drain') {
+      if (chapter === 2) {
+        if (window.Account) { Account.unlock('ch2_clear'); if (isTrue) Account.unlock('ch2_true'); }
+        if (isTrue) {
+          document.getElementById('ending-masthead').textContent = '未刊稿见报';
+          document.getElementById('ending-kicker').textContent = '独家调查 · 夕阳红养老院';
+          document.getElementById('ending-headline').textContent = '出院的人：养老院拿老人试药，院长被查';
+          document.getElementById('ending-body').innerHTML =
+            '<p>名单、协议、手环、观察记录、汇款单——五份证据天亮前传遍全网。地下观察室的门被打开时，老人还戴着编号手环。</p>' +
+            '<p>院长被带走调查，药厂停产整顿。护工小芬站在院门口，推着空轮椅，说了句：「总算能睡个整觉了。」</p>' +
+            '<p>出院名单上划掉的名字，一个一个，重新写了回来。</p>';
+        } else {
+          document.getElementById('ending-masthead').textContent = '未刊稿';
+          document.getElementById('ending-date').innerHTML = '编辑部内稿<br>未获刊发';
+          document.getElementById('ending-kicker').textContent = '稿件送达编辑部 · 未获刊发';
+          document.getElementById('ending-headline').textContent = '证据不足，养老院换了招牌';
+          document.getElementById('ending-body').innerHTML =
+            '<p>你逃出来了，可证据只有 ' + evCount + '/5。养老院连夜换了招牌，叫「康乐之家」。</p>' +
+            '<p>护工小芬被开除了。她走的时候，把轮椅推回活动室，摆得整整齐齐。</p>' +
+            '<p>出院名单还贴在大厅墙上，名字一个一个，被划掉。（集齐 5 张证据，解锁真结局）</p>';
+        }
+      } else if (hiddenRoute === 'fence' || hiddenRoute === 'drain') {
         document.getElementById('ending-masthead').textContent = '无车之夜';
         document.getElementById('ending-date').innerHTML = '晨报 · 社会版<br>天亮之前发出';
         document.getElementById('ending-kicker').textContent = '隐藏结局 · 同事没来';
@@ -9412,7 +9454,16 @@ Game.Story = {
           '<p>主编把稿子推回来：「没有实锤，别惹学校。」和前三次，一模一样。</p>' +
           '<p>天亮了。教学楼照常开门，排名表照常贴着。七个名字，还在地下室的墙上。（集齐 5 张证据，解锁真结局）</p>';
       }
-      const lines = hiddenRoute === 'bad' ? [
+      const lines = chapter === 2 ? (isTrue ? [
+        '天，亮了。', '警车开进养老院，院长没有拦。',
+        '老人被一个一个接出来，手环摘下来，叫得出名字。',
+        '小芬站在门口，推着空轮椅。',
+        '出院的人，回家了。'
+      ] : [
+        '天，亮了。', '养老院换了招牌，照常开门。',
+        '小芬被开除了，轮椅摆回活动室。',
+        '名单上的名字，还在被划掉。'
+      ]) : hiddenRoute === 'bad' ? [
         '天，快亮了。', '保安站在走廊尽头，没有追。',
         '「四点半了。」他说，「车，不会来了。」',
         '值班表递过来，第八行，空着。'
@@ -9539,6 +9590,7 @@ Game.Story = {
       player.camera.getWorldDirection(_evFwd);
       for (const ev of EVIDENCE_POINTS) {
         if (prog.evidence.has(ev.id)) continue;
+        if ((ev.chapter || 1) !== chapter) continue; // v2.8.0 章节证据隔离
         if (!!ev.basement !== player.inBasement) continue;
         if (!ev.basement && player.floorIndex !== ev.floor) continue;
         const dx = ev.x - player.pos.x, dz = ev.z - player.pos.z, dist = Math.hypot(dx, dz);
@@ -9553,7 +9605,7 @@ Game.Story = {
         if (!ev.marker) continue;
         const sameArea = !!ev.basement === player.inBasement && (ev.basement || player.floorIndex === ev.floor);
         const dist = Math.hypot(ev.x - player.pos.x, ev.z - player.pos.z);
-        const show = sameArea && !prog.evidence.has(ev.id) && dist < 9;
+        const show = sameArea && !prog.evidence.has(ev.id) && dist < ((chapter === 2 && CH2.glasses) ? 15 : 9); // 老花镜看得更远
         ev.marker.visible = show;
         if (show) { const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + ev.x); ev.marker.material.opacity = 0.34 + pulse * 0.55;
           const sc = 0.44 + pulse * 0.2; ev.marker.scale.set(sc, sc, 1); }
@@ -9564,6 +9616,7 @@ Game.Story = {
     }
     let cameraCooldown = 0;
     function attractGuardToPlayer(waitSecs) {
+      if (chapter === 2) { ch2Noise(player.pos.x, player.inBasement ? -FH : (player.floorY || 0), player.pos.z, 16); return; }
       if (player.inBasement) {
         if (G.state === 'chase') return;
         G.state = 'investigate'; G.inv = { x: 0, y: 0, z: 6 }; G.invWait = 1;
@@ -9574,6 +9627,7 @@ Game.Story = {
         guardInvestigate(player.pos.x, player.floorY || 0, player.pos.z, waitSecs || 3);
       }
     }
+    window.__game.resetCameraCd = () => { cameraCooldown = 0; }; // 自测钩子
     function doCamera() {
       if (cameraCooldown > 0 || hiddenSpot) return;
       cameraCooldown = 0.8;
@@ -9605,6 +9659,19 @@ Game.Story = {
       const flash = document.getElementById('camera-flash');
       flash.style.transition = 'none'; flash.style.opacity = '1';
       requestAnimationFrame(() => requestAnimationFrame(() => { flash.style.transition = 'opacity 0.7s'; flash.style.opacity = '0'; }));
+      if (chapter === 2) { const _fwd2 = new THREE.Vector3(); player.camera.getWorldDirection(_fwd2);
+        let _hit = null; [CH2.guard, CH2.bossOn ? CH2.boss : null].forEach(e => { if (!e) return;
+          const _dx = e.x - player.pos.x, _dz = e.z - player.pos.z, _d = Math.hypot(_dx, _dz);
+          const _py = player.inBasement ? -FH : (player.floorY || 0);
+          if (Math.abs(e.y - _py) < 1.8 && _d < 11 && ((_fwd2.x * _dx + _fwd2.z * _dz) / Math.max(_d, 0.01) > 0.35 || _d < 3)) _hit = e; });
+        if (_hit) { _hit.blindUntil = gameTime + 2.6; _hit.state = 'investigate';
+          _hit.inv = { x: _hit.x, y: _hit.y, z: _hit.z }; _hit.invWait = 3;
+          if (window.Account) Account.onBlind();
+          ch2Say(_hit === CH2.boss ? '院长' : '保安', '我的眼睛……你给我等着！', 0);
+          showHint('⚡ 爆闪命中，趁现在跑！', 2.5, 3); }
+        else showHint('⚡ 爆闪放空了，动静会引来保安', 2);
+        if (window.__mpActive && window.MPGame) MPGame.sendBlind();
+        return; }
       const dx = G.x - player.pos.x, dz = G.z - player.pos.z, dist = Math.hypot(dx, dz);
       const fwd = new THREE.Vector3(); player.camera.getWorldDirection(fwd);
       const dot = dist > 0.01 ? (fwd.x * dx + fwd.z * dz) / dist : 1;
@@ -10234,7 +10301,7 @@ Game.Story = {
       'wss://test.mosquitto.org:8081/mqtt',
       'wss://mqtt.eclipseprojects.io:443/mqtt' // 443端口, 校园网/只放行443的网络靠它
     ];
-    const MP = { active:false, started:false, over:false, host:false, role:'reporter', code:'', connected:false,
+    const MP = { active:false, started:false, over:false, host:false, role:'reporter', chapter:1, code:'', connected:false,
       remote:null, remoteCur:null, lastSend:0, lastRecv:0, blindUntil:0, evidence:0, resultSent:false,
       phase:'idle', myId:'', guestId:'', peerId:null, peerGuestId:null, peerLastSeen:0, heartbeatTimer:0, seq:0, seen:new Set(), brokers:[], fakeBus:null,
       t0:0, statusTimer:0, presenceTimer:0, joinTimer:0, stepTimer:0, sawPresence:false, verBad:false, dropped:false,
@@ -10455,8 +10522,8 @@ Game.Story = {
         const reconnected = sameGuest && (MP.started || MP.active || MP.dropped || MP.peerId !== env.from);
         MP.peerGuestId = joinGuestId;
         MP.peerId = env.from; MP.connected = true; MP.lastRecv = performance.now(); MP.peerLastSeen = MP.lastRecv; MP.dropped = false; MP.connectedSecs = ((Date.now() - MP.t0) / 1000).toFixed(1);
-        mpSend({ t:'accept', hostRole: MP.role, guestId: joinGuestId, reconnect: reconnected, started: !!(MP.started || MP.active) }, true);
-        if (MP.started || MP.active) mpSend({ t:'start', hostRole: MP.role, reconnect: true }, true); // 客人刷新重进也能续上对局
+        mpSend({ t:'accept', hostRole: MP.role, chapter: MP.chapter, guestId: joinGuestId, reconnect: reconnected, started: !!(MP.started || MP.active) }, true);
+        if (MP.started || MP.active) mpSend({ t:'start', hostRole: MP.role, chapter: MP.chapter, reconnect: true }, true); // 客人刷新重进也能续上对局
         mpStartHeartbeat();
         if (first) { mpStatus('已连接 · ' + (MP.peerName || '朋友') + ' 已加入 · 用时 ' + MP.connectedSecs + ' 秒。点「开始联机」。'); mpRoleUI(); mpHud(); }
         else if (reconnected) { showHint('对方重连回来了，继续！', 2.5, 2); mpRoleUI(); mpHud(); }
@@ -10469,7 +10536,7 @@ Game.Story = {
         const wasStarted = !!(MP.started || MP.active);
         MP.peerId = env.from; MP.peerGuestId = env.gid || MP.peerGuestId; MP.connected = true; MP.phase = 'connected'; MP.lastRecv = performance.now(); MP.peerLastSeen = MP.lastRecv; MP.dropped = false; MP.connectedSecs = ((Date.now() - MP.t0) / 1000).toFixed(1);
         clearInterval(MP.joinTimer);
-        MP.role = d.hostRole === 'guard' ? 'reporter' : 'guard';
+        MP.role = d.hostRole === 'guard' ? 'reporter' : 'guard'; if (d.chapter) MP.chapter = d.chapter;
         mpStartHeartbeat();
         if (wasStarted) { showHint('已重连，继续！', 2.5, 2); mpRoleUI(); mpHud(); return; } // 对局中重连不重置
         mpStatus('已连接 · 房主 ' + (MP.peerName || '') + ' 是' + (d.hostRole === 'guard' ? '保安' : '记者') + '，你是' + (MP.role === 'guard' ? '保安' : '记者') + ' · 用时 ' + MP.connectedSecs + ' 秒。等房主开始…');
@@ -10579,7 +10646,7 @@ Game.Story = {
       mpEl('multi-code').style.display = 'none';
       mpConnectBrokers();
       clearInterval(MP.presenceTimer);
-      const beat = () => mpSend({ t:'presence', hostRole: MP.role });
+      const beat = () => mpSend({ t:'presence', hostRole: MP.role, chapter: MP.chapter });
       beat(); MP.presenceTimer = setInterval(beat, 800); // 房主心跳: 加入方靠它找房
       mpStartTimers(); mpTickStatus(); mpRoleUI();
     }
@@ -10646,6 +10713,41 @@ Game.Story = {
       inventory = [null, null, null, null, null, null]; renderInventory(); updateStatus();
     }
     function mpStartLocal(role) {
+      if (MP.chapter === 2) { // v2.8.0 第二章联机: 养老院地图, 一人记者一人保安/院长
+        mpResetRound();
+        MP.role = role; MP.active = true; MP.started = true; MP.over = false; MP.resultSent = false; MP.resultCounted = false; MP.evidence = 0; MP.blindUntil = 0; MP.rematchState = '';
+        mpVoiceUI(); mpRematchUI();
+        window.__mpActive = true;
+        Game.Audio.unlock();
+        mpPanelOpen(false); document.body.classList.add('in-game');
+        document.getElementById('start-overlay').style.display = 'none';
+        if (role === 'reporter') {
+          startChapter2(false); // 联机跳过序章, AI保安关闭(真人保安替代)
+          player.teleport(OX - 12, 0, 26, 0, false); // 记者出生院子西侧, 与守门保安拉开距离防秒抓
+          guard.mesh.visible = true;
+          showHint('联机开始：你是记者，查试药案，拿到观察记录后冲出养老院大门！小心真人保安', 5, 3);
+        } else {
+          chapter = 2; window.__chapterFlag = 2; Game.Story.chapter = 2;
+          ch2Build();
+          CH2.guard.mesh.visible = false; CH2.guard2.mesh.visible = false; CH2.boss.mesh.visible = false; CH2.bossOn = false;
+          prog.evidence = new Set(); caught = false; won = false;
+          inventory = [null, null, null, null, null, null]; renderInventory();
+          player.teleport(OX + 6, 0, 30, 0, false);
+          player.speedMul = 1.52;
+          guard.mesh.visible = false;
+          mpReporter.group.visible = true;
+          objectiveEl.textContent = '你是保安/院长：抓住记者，别让他拿到记录逃出院门';
+          showHint('联机开始：你是保安/院长，抓住记者！手电按 F，爆闪会晃瞎你', 5, 3);
+          if (!player.flashlightOn) input.flashlight = true;
+          started = true;
+        }
+        MP.remote = null; MP.remoteCur = null; MP.snaps = []; MP.smoothSpd = 0; MP.lastSend = 0; MP.lastRecv = performance.now();
+        armFirstFrameWatchdog(); mpHud();
+        try { const el = document.documentElement; if (el.requestFullscreen) { const p = el.requestFullscreen(); if (p && p.then) p.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {}); } } catch (e) {}
+        if (!input.isTouch && canvas.requestPointerLock) { try { const _pl = canvas.requestPointerLock(); if (_pl && _pl.catch) _pl.catch(() => {}); } catch (e) {} }
+        return;
+      }
+      chapter = 1; window.__chapterFlag = 1;
       mpResetRound();
       MP.role = role; MP.active = true; MP.started = true; MP.over = false; MP.resultSent = false; MP.resultCounted = false; MP.evidence = 0; MP.blindUntil = 0; MP.rematchState = '';
       mpVoiceUI(); mpRematchUI();
@@ -10708,7 +10810,7 @@ Game.Story = {
       if (MP.over) return;
       MP.over = true; mpCountResult(winner);
       if (!fromRemote && !MP.resultSent) { MP.resultSent = true; mpSend({ t:'result', winner, text }, true); }
-      if (MP.role === 'reporter' && winner === 'guard' && !caught) { onCaught(); }
+      if (MP.role === 'reporter' && winner === 'guard' && !caught) { if (MP.chapter === 2) ch2Caught('保安'); else onCaught(); }
       if (!(MP.role === 'reporter' && winner === 'reporter')) mpShowResult(winner, text); // 记者逃生走原过场/结算
       mpRematchUI();
     }
@@ -10732,8 +10834,9 @@ Game.Story = {
       if (d.t === 'hello') {
         if (!MP.host) { MP.role = d.hostRole === 'guard' ? 'reporter' : 'guard'; mpStatus('已连接！房主是' + (d.hostRole === 'guard' ? '保安' : '记者') + '，你是' + (MP.role === 'guard' ? '保安' : '记者') + '。等房主开始…'); mpRoleUI(); }
       } else if (d.t === 'role') {
-        if (!MP.host) { MP.role = d.hostRole === 'guard' ? 'reporter' : 'guard'; mpStatus('房主改了角色：你是' + (MP.role === 'guard' ? '保安' : '记者') + '。等房主开始…'); mpRoleUI(); }
+        if (!MP.host) { MP.role = d.hostRole === 'guard' ? 'reporter' : 'guard'; if (d.chapter) MP.chapter = d.chapter; mpStatus('房主改了角色：你是' + (MP.role === 'guard' ? '保安' : '记者') + '。等房主开始…'); mpRoleUI(); }
       } else if (d.t === 'start') {
+        if (d.chapter) MP.chapter = d.chapter;
         if (d.reconnect && MP.started && MP.active && !MP.over) { MP.connected = true; MP.dropped = false; mpHud(); }
         else mpStartLocal(MP.host ? MP.role : (d.hostRole === 'guard' ? 'reporter' : 'guard'));
       } else if (d.t === 'state') {
@@ -10758,7 +10861,7 @@ Game.Story = {
         if (MP.host && MP.rematchState === 'asked') {
           MP.rematchState = '';
           const newHostRole = MP.role === 'guard' ? 'reporter' : 'guard';
-          mpSend({ t:'start', hostRole: newHostRole, rematch: true }, true);
+          mpSend({ t:'start', hostRole: newHostRole, chapter: MP.chapter, rematch: true }, true);
           showHint('换边再来！你是' + (newHostRole === 'guard' ? '保安' : '记者'), 3, 2);
           mpStartLocal(newHostRole);
         }
@@ -11122,11 +11225,19 @@ Game.Story = {
     mpEl('btn-close-multi').addEventListener('pointerdown', e => { e.preventDefault(); mpClose(); });
     mpEl('btn-multi-back').addEventListener('click', mpClose);
     mpEl('multi-panel').addEventListener('pointerdown', e => { if (e.target === mpEl('multi-panel')) mpClose(); });
+    document.querySelectorAll('.multi-chapter').forEach(b => b.addEventListener('click', () => {
+      if (!MP.host && MP.connected) return; // 加入方章节由房主定
+      MP.chapter = Number(b.dataset.chapter) || 1;
+      document.querySelectorAll('.multi-chapter').forEach(x => x.classList.toggle('sel', x === b));
+      mpStatus(MP.chapter === 2 ? '第二章 · 养老院联机：记者查试药案逃出院门，保安/院长抓人。创建房间发码给朋友。'
+        : '第一章 · 学校联机。创建房间发码给朋友。');
+      if (MP.host && MP.connected) mpSend({ t:'role', hostRole: MP.role, chapter: MP.chapter }, true);
+    }));
     document.querySelectorAll('.multi-role').forEach(b => b.addEventListener('click', () => {
       if (!MP.host && MP.connected) return; // 加入方角色由房主定
       MP.role = b.dataset.role;
       mpRoleUI();
-      if (MP.host && MP.connected) { mpSend({ t:'role', hostRole: MP.role }, true); mpStatus('你改当' + (MP.role === 'guard' ? '保安' : '记者') + '，对方自动当' + (MP.role === 'guard' ? '记者' : '保安') + '。点「开始联机」。'); }
+      if (MP.host && MP.connected) { mpSend({ t:'role', hostRole: MP.role, chapter: MP.chapter }, true); mpStatus('你改当' + (MP.role === 'guard' ? '保安' : '记者') + '，对方自动当' + (MP.role === 'guard' ? '记者' : '保安') + '。点「开始联机」。'); }
       else if (MP.phase === 'idle') mpStatus('你选了' + (MP.role === 'guard' ? '保安' : '记者') + '。创建房间后把房间码发给朋友。');
     }));
     mpEl('btn-multi-create').addEventListener('click', () => mpCreate(0));
@@ -11134,7 +11245,7 @@ Game.Story = {
     mpEl('multi-join-code').addEventListener('keydown', e => { if (e.key === 'Enter') mpJoin(0); e.stopPropagation(); });
     mpEl('btn-multi-start').addEventListener('click', () => {
       if (!(MP.host && MP.connected)) return;
-      mpSend({ t:'start', hostRole: MP.role }, true);
+      mpSend({ t:'start', hostRole: MP.role, chapter: MP.chapter }, true);
       mpStartLocal(MP.role);
     });
     mpEl('btn-multi-menu').addEventListener('click', () => { try { location.replace(location.pathname + '?r=' + Date.now()); } catch (e) { location.reload(); } });
@@ -11191,6 +11302,716 @@ Game.Story = {
         setTimeout(() => { if (MP.phase === 'idle') mpJoin(); }, 400);
       }
     }
+
+    // ===== v2.8.0 第二章《出院名单》: 城郊养老院试药案(中式/成熟克制) =====
+    // 养老院建在同场景远处偏移区(OX=300), 复用玩家碰撞/楼层/手电/后期/证据/结算; 懒构建, 第一章与联机零影响。
+    const CH2 = { built: false, stage: 0, hasKey: false, record: false, bossOn: false, bellT: 50, tvDone: false, mirrorDone: false,
+      guard: null, guard2: null, boss: null, nurse: null, elders: [], bells: [], hides: [], items: {}, glasses: false, tvMat: null, clockHands: null, group: null, sayCd: {}, heartT: 0, stepT: 0, objT: 0 };
+    const OX = 300;
+    function ch2Say(who, text, cd) {
+      const now = gameTime; if (now - (CH2.sayCd[who] || -99) < (cd || 6)) return; CH2.sayCd[who] = now;
+      const el = document.getElementById('guard-voice');
+      el.textContent = who + '：「' + text + '」'; el.style.opacity = '1';
+      guardVoiceHideAt = now + Math.max(2, Math.min(3.2, 1.2 + text.length * 0.1));
+      Game.Audio.guardVoice(text, who === '院长' ? 0.8 : 0.55, 0);
+    }
+    function ch2Tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+      const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }
+    function ch2Build() {
+      if (CH2.built) return; CH2.built = true;
+      const g = new THREE.Group(); CH2.group = g; world.scene.add(g);
+      const M = {
+        wall: new THREE.MeshStandardMaterial({ color: 0xcfc8b8, roughness: 0.94 }),
+        wains: new THREE.MeshStandardMaterial({ color: 0x4a5d50, roughness: 0.85 }),
+        floor: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#8b8578'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#7d7769' : '#948d7d'; x.fillRect(i * 64, j * 64, 62, 62); }
+          x.fillStyle = 'rgba(40,36,30,.25)'; for (let i = 0; i < 260; i++) x.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }), roughness: 0.6 }),
+        wood: new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: 0.82 }),
+        woodDark: new THREE.MeshStandardMaterial({ color: 0x4a3220, roughness: 0.88 }),
+        metal: new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 0.45, metalness: 0.6 }),
+        white: new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.9 }),
+        red: new THREE.MeshStandardMaterial({ color: 0x8f1d1d, roughness: 0.9 }),
+        quilt: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#7a2020'; x.fillRect(0, 0, 256, 256);
+          x.fillStyle = '#a83a32'; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { x.beginPath(); x.arc(28 + i * 52, 28 + j * 52, 13, 0, 7); x.fill(); }
+          x.strokeStyle = '#d8b878'; x.lineWidth = 2; x.strokeRect(8, 8, 240, 240); }), roughness: 0.95 }),
+        curtain: new THREE.MeshStandardMaterial({ color: 0xb8c4bc, roughness: 0.95, side: THREE.DoubleSide }),
+        dark: new THREE.MeshStandardMaterial({ color: 0x2c2f33, roughness: 0.95 }),
+        ground: new THREE.MeshStandardMaterial({ color: 0x3d423c, roughness: 1 }),
+        conc: new THREE.MeshStandardMaterial({ color: 0x6e6e68, roughness: 0.95 })
+      };
+      M.floor.map.wrapS = M.floor.map.wrapT = THREE.RepeatWrapping; M.floor.map.repeat.set(10, 10);
+      const colF = [world.collidersByFloor[0], world.collidersByFloor[1], world.collidersByFloor[2]];
+      function box(x, y, z, w, h, d, mat, col) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(OX + x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m);
+        if (col != null) { const list = col === 'B' ? world.basement.colliders : col === 'A' ? world.collidersAlways : colF[col];
+          list.push({ minX: OX + x - w / 2, maxX: OX + x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 }); }
+        return m;
+      }
+      function cyl(x, y, z, r, h, mat, col) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 14), mat);
+        m.position.set(OX + x, y, z); m.castShadow = true; g.add(m);
+        if (col != null) { const list = col === 'B' ? world.basement.colliders : col === 'A' ? world.collidersAlways : colF[col];
+          list.push({ minX: OX + x - r, maxX: OX + x + r, minZ: z - r, maxZ: z + r }); } return m; }
+      function sign(x, y, z, w, h, tex, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); m.position.set(OX + x, y, z); m.rotation.y = ry || 0; g.add(m); return m; }
+      function textTex(lines, bg, fg, font) { return ch2Tex(512, Math.max(128, lines.length * 92), (x, w, h) => {
+        x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = fg; x.lineWidth = 5; x.strokeRect(12, 12, w - 24, h - 24);
+        x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font || 'bold 54px "Songti SC",serif';
+        lines.forEach((s, i) => x.fillText(s, w / 2, h * (i + 0.5) / lines.length)); }); }
+      // ---- 院子与外墙 ----
+      const yard = new THREE.Mesh(new THREE.PlaneGeometry(54, 70), M.ground);
+      yard.rotation.x = -Math.PI / 2; yard.position.set(OX, -0.02, 5); yard.receiveShadow = true; g.add(yard);
+      box(0, 1.5, 34, 42, 3, 0.4, M.conc, 'A'); // 南墙(大门洞口用两段)
+      // 修正:南墙整段会堵门, 改为左右两段+门楣
+      g.children.pop(); world.collidersAlways.pop();
+      box(-12.5, 1.5, 34, 17, 3, 0.4, M.conc, 'A'); box(12.5, 1.5, 34, 17, 3, 0.4, M.conc, 'A');
+      box(0, 2.85, 34, 8, 0.5, 0.4, M.conc, 'A');
+      box(-21, 1.5, 5, 0.4, 3, 58, M.conc, 'A'); box(21, 1.5, 5, 0.4, 3, 58, M.conc, 'A'); box(0, 1.5, -24, 42.4, 3, 0.4, M.conc, 'A');
+      sign(0, 3.35, 34.25, 7.5, 0.85, textTex(['夕 阳 红 养 老 院'], '#3a2c22', '#e8d9b0'), 0);
+      // 铁门(半开)
+      const gate = box(-2.1, 1.25, 33.4, 3.6, 2.5, 0.08, M.dark, null); gate.rotation.y = 0.7;
+      const gate2 = box(2.1, 1.25, 33.4, 3.6, 2.5, 0.08, M.dark, null); gate2.rotation.y = -0.25;
+      // 凉亭
+      [[-16, 22], [-11, 22], [-16, 27], [-11, 27]].forEach(p => cyl(p[0], 1.4, p[1], 0.11, 2.8, M.red, 'A'));
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 1.3, 4), M.dark);
+      roof.position.set(OX - 13.5, 3.5, 24.5); roof.rotation.y = Math.PI / 4; roof.castShadow = true; g.add(roof);
+      cyl(-13.5, 0.45, 24.5, 0.75, 0.9, M.conc, 'A');
+      // 晾衣绳+衣物
+      cyl(11, 1.3, 20, 0.05, 2.6, M.metal, 'A'); cyl(17, 1.3, 20, 0.05, 2.6, M.metal, 'A');
+      box(14, 2.45, 20, 6, 0.03, 0.03, M.metal, null);
+      [[12.2, 0x9aa4ae], [13.6, 0xb8a888], [15, 0x7a8a94], [16.2, 0xa88a8a]].forEach(c =>
+        box(c[0], 1.95, 20, 0.85, 1.0, 0.04, new THREE.MeshStandardMaterial({ color: c[1], roughness: 0.95, side: THREE.DoubleSide }), null));
+      // 院灯
+      [[-18, 16], [18, 16], [0, 30], [-18, 28], [18, 28]].forEach(p => { cyl(p[0], 1.7, p[1], 0.06, 3.4, M.dark, 'A');
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8),
+          new THREE.MeshBasicMaterial({ color: 0xffd9a0 })); bulb.position.set(OX + p[0], 3.45, p[1]); g.add(bulb);
+        const pl = new THREE.PointLight(0xffc98a, 0.55, 13, 1.6); pl.position.set(OX + p[0], 3.4, p[1]); g.add(pl); });
+      // ---- 楼体: 两层, 中央走廊 x[-1.7,1.7], z[-16,8] ----
+      function floorSlab(y, mat) { const f = new THREE.Mesh(new THREE.PlaneGeometry(38.4, 30.4), mat || M.floor);
+        f.rotation.x = -Math.PI / 2; f.position.set(OX, y, -5); f.receiveShadow = true; g.add(f); }
+      floorSlab(0.01); floorSlab(FH + 0.01); floorSlab(2 * FH + 0.01, M.conc);
+      // 外墙(带正门洞 z=8)
+      for (let fl = 0; fl < 2; fl++) { const y = fl * FH + 1.7;
+        box(-10.15, y, 10, 17.7, 3.4, 0.35, M.wall, fl); box(10.15, y, 10, 17.7, 3.4, 0.35, M.wall, fl);
+        if (fl === 1) box(0, y, 10, 2.6, 3.4, 0.35, M.wall, fl); else box(0, 3.05, 10, 2.6, 0.7, 0.35, M.wall, fl);
+        box(0, y, -20, 38.4, 3.4, 0.35, M.wall, fl);
+        box(-19, y, -5, 0.35, 3.4, 30.4, M.wall, fl); box(19, y, -5, 0.35, 3.4, 30.4, M.wall, fl);
+        // 墙裙
+        box(-18.8, fl * FH + 0.55, -5, 0.06, 1.1, 30, M.wains, null); box(18.8, fl * FH + 0.55, -5, 0.06, 1.1, 30, M.wains, null);
+        // 窗户(夜里微光, 个别亮着暖光)
+        for (let wi = 0; wi < 6; wi++) { const wx = -15 + wi * 6;
+          const lit = (fl === 1 && wi === 4) || (fl === 0 && wi === 1);
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.5),
+            new THREE.MeshStandardMaterial({ color: lit ? 0x6a5638 : 0x2a3844, roughness: 0.15, metalness: 0.4,
+              emissive: lit ? 0xffc98a : 0x1a2836, emissiveIntensity: lit ? 0.85 : 0.5 }));
+          win.position.set(OX + wx, fl * FH + 1.95, 10.19); g.add(win); }
+      }
+      // 内墙: 走廊两侧 x=±1.7, 门洞在各房间 z 中心(1.1宽)
+      const rooms1 = [ // [side, z0, z1, name] 真实养老院尺度: 楼体38x30米
+        [-1, 3, 10, '大厅'], [-1, -3, 3, '食堂'], [-1, -9, -3, '活动室'], [-1, -15, -9, '康复室'], [-1, -20, -15, '洗衣房'],
+        [1, 3, 10, '值班室'], [1, -2, 3, '药房'], [1, -8, -2, '院长办公室'], [1, -14, -8, '储藏间'], [1, -20, -14, '理发室']];
+      function corridorWall(fl, doors) {
+        [-2.1, 2.1].forEach(wx => {
+          let segs = [[-20, 10]];
+          doors.filter(d => Math.sign(wx) === d[0]).forEach(d => { const c = (d[1] + d[2]) / 2;
+            const next = []; segs.forEach(s => { if (c - 0.55 > s[0]) next.push([s[0], c - 0.55]); if (c + 0.55 < s[1]) next.push([c + 0.55, s[1]]); }); segs = next; });
+          segs.forEach(s => { if (s[1] - s[0] > 0.05) box(wx, fl * FH + 1.7, (s[0] + s[1]) / 2, 0.3, 3.4, s[1] - s[0], M.wall, fl); });
+          box(wx, fl * FH + 0.55, -5, 0.34, 1.1, 30, M.wains, null);
+        });
+        // 房间隔墙
+        doors.forEach(d => { const x0 = d[0] < 0 ? -19 : 2.1, x1 = d[0] < 0 ? -2.1 : 19;
+          // 隔墙留串门洞(环路: 走廊->房间->隔壁房间->走廊, 岔路多不迷路靠目标引导)
+          const gapX = d[0] * 11, lo = Math.min(x0, x1), hi = Math.max(x0, x1);
+          box((lo + gapX - 0.55) / 2, fl * FH + 1.7, d[1], Math.abs(gapX - 0.55 - lo), 3.4, 0.28, M.wall, fl);
+          box((gapX + 0.55 + hi) / 2, fl * FH + 1.7, d[1], Math.abs(hi - gapX - 0.55), 3.4, 0.28, M.wall, fl); });
+      }
+      sign(0, 2 * FH - 0.7, 10.25, 9, 1.1, textTex(['夕阳红养老院'], '#7a2e26', '#f2e3c8', 'bold 72px "Songti SC",serif'));
+      box(0, 3.15, 11.1, 5.5, 0.18, 2.2, M.conc, null); // 门廊雨棚
+      corridorWall(0, rooms1);
+      const rooms2 = [];
+      for (let i = 0; i < 5; i++) { rooms2.push([-1, -20 + i * 6, -14 + i * 6, '老人房']); rooms2.push([1, -20 + i * 6, -14 + i * 6, '老人房']); }
+      corridorWall(1, rooms2);
+      // 楼梯: 北端走廊内直跑 z[-16,-11] 上二楼
+      for (let i = 0; i < 12; i++) box(0, (i + 0.5) * FH / 12 - 0.09, -15.2 - i * 0.4, 3.6, 0.18, 0.44, M.conc, null);
+      world.stairs.push({ x0: OX - 1.8, x1: OX + 1.8, z0: -15.0, z1: -19.9, y0: 0, y1: FH });
+      box(-1.92, 1.9, -17.5, 0.07, 0.07, 5.4, M.wood, null).rotation.x = Math.atan2(FH, 4.9);
+      box(1.92, 1.9, -17.5, 0.07, 0.07, 5.4, M.wood, null).rotation.x = Math.atan2(FH, 4.9);
+      box(-2.1, FH + 0.55, -14.6, 0.12, 1.1, 1.4, M.metal, 1); box(2.1, FH + 0.55, -14.6, 0.12, 1.1, 1.4, M.metal, 1);
+      // 走廊灯
+      [[0, 7], [0, 0], [0, -7], [0, -14]].forEach(p => { [0, 1].forEach(fl => {
+        const pl = new THREE.PointLight(0xffe2b8, 0.5, 11, 1.7); pl.position.set(OX + p[0], fl * FH + 3.05, p[1]); g.add(pl);
+        box(p[0], fl * FH + 3.28, p[1], 1.2, 0.07, 0.24, M.white, null); }); });
+      // ---- 一楼陈设 ----
+      // 大厅: 出院名单墙(证据1)+锦旗+挂钟+长椅
+      sign(-18.75, 1.9, 6.5, 4.6, 2.3, ch2Tex(640, 320, (x, w, h) => { x.fillStyle = '#e9e2d2'; x.fillRect(0, 0, w, h);
+        x.fillStyle = '#5a2018'; x.font = 'bold 44px "Songti SC",serif'; x.textAlign = 'center'; x.fillText('出 院 名 单', w / 2, 52);
+        x.font = '30px "Songti SC",serif'; x.textAlign = 'left';
+        const names = ['王桂芬  3月', '李长生  3月', '张秀英  4月', '刘德全  4月', '陈玉兰  5月', '赵根生  5月', '周阿婆  6月', '吴老汉  6月'];
+        names.forEach((n, i) => { const nx = 50 + (i % 2) * 310, ny = 112 + Math.floor(i / 2) * 52;
+          x.fillStyle = '#33302a'; x.fillText(n, nx, ny);
+          x.strokeStyle = '#a51f1f'; x.lineWidth = 4; x.beginPath(); x.moveTo(nx - 8, ny - 10); x.lineTo(nx + 240, ny - 16); x.stroke(); }); }), Math.PI / 2);
+      sign(-8, 2.5, 9.78, 3.4, 1.0, textTex(['老 有 所 养 · 老 有 所 依'], '#8f1d1d', '#f2d98a', 'bold 46px "Songti SC",serif'), Math.PI);
+      sign(8, 2.5, 9.78, 2.6, 1.5, textTex(['锦 旗', '感谢夕阳红', '家属敬赠'], '#7a1818', '#f2d98a', 'bold 40px "Songti SC",serif'), Math.PI);
+      const clockFace = cyl(-4, 2.6, 9.8, 0.34, 0.07, M.white, null); clockFace.rotation.x = Math.PI / 2;
+      CH2.clockHands = box(-4, 2.72, 9.74, 0.035, 0.26, 0.02, M.dark, null);
+      box(-11, 0.45, 5, 4.2, 0.12, 0.55, M.wood, 0); box(-11, 0.95, 4.72, 4.2, 0.9, 0.1, M.wood, 0); box(-11, 0.45, 8.2, 4.2, 0.12, 0.55, M.wood, 0);
+      cyl(-4.5, 0.55, 8.6, 0.32, 1.1, M.metal, 0); // 暖水瓶架
+      cyl(-4.5, 1.28, 8.6, 0.13, 0.36, M.red, null);
+      // 食堂: 圆桌+椅+搪瓷缸
+      [[-13, 0.5], [-8, -1.2], [-15.5, -1.8], [-5.5, 1.6]].forEach(p => { cyl(p[0], 0.72, p[1], 0.95, 0.08, M.white, 0); cyl(p[0], 0.36, p[1], 0.09, 0.72, M.metal, null);
+        for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; box(p[0] + Math.cos(a) * 1.35, 0.45, p[1] + Math.sin(a) * 1.35, 0.42, 0.9, 0.42, M.wood, 0); }
+        cyl(p[0] + 0.4, 0.83, p[1] + 0.2, 0.055, 0.11, M.white, null); });
+      sign(-18.75, 2.1, 0, 3.2, 1.6, textTex(['少盐少油', '细嚼慢咽'], '#e9e2d2', '#4a5d50', 'bold 52px "Songti SC",serif'), Math.PI / 2);
+      // 活动室: 电视(恐怖点)+象棋桌+收音机+养生挂图
+      box(-18.2, 0.55, -6, 0.7, 1.1, 2.2, M.woodDark, 0);
+      CH2.tvMat = new THREE.MeshBasicMaterial({ color: 0x0a0c0e });
+      const tv = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.85, 1.35), M.dark); tv.position.set(OX - 18.15, 1.55, -6); g.add(tv);
+      const tvScr = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.72), CH2.tvMat);
+      tvScr.position.set(OX - 18.05, 1.55, -6); tvScr.rotation.y = Math.PI / 2; g.add(tvScr);
+      box(-10, 0.72, -6, 1.1, 0.08, 1.1, M.wood, 0); box(-14, 0.72, -7.5, 1.1, 0.08, 1.1, M.wood, 0);
+      sign(-10, 0.78, -6, 0.92, 0.92, ch2Tex(256, 256, (x) => { x.fillStyle = '#d8b878'; x.fillRect(0, 0, 256, 256);
+        x.strokeStyle = '#5a4028'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(18 + i * 27.5, 18); x.lineTo(18 + i * 27.5, 238); x.stroke();
+          x.beginPath(); x.moveTo(18, 18 + i * 27.5); x.lineTo(238, 18 + i * 27.5); x.stroke(); }
+        x.fillStyle = '#a51f1f'; x.font = 'bold 34px serif'; x.textAlign = 'center'; x.fillText('楚河', 80, 140); x.fillText('汉界', 176, 140); }), 0).rotation.x = -Math.PI / 2;
+      box(-5, 0.95, -8.4, 0.62, 0.36, 0.24, M.woodDark, 0); // 收音机(可拾取)
+      sign(-10, 2.2, -8.82, 3.6, 1.7, textTex(['养生之道', '早睡早起 · 适量运动', '心态平和 · 饮食有节'], '#efe8d8', '#5a4a38', 'bold 40px "Songti SC",serif'), 0);
+      // 康复室: 平行杠/训练垫/轮椅排
+      box(-13, 0.06, -12, 5.5, 0.12, 3.2, new THREE.MeshStandardMaterial({ color: 0x4a6a72, roughness: 0.95 }), 0);
+      [-13.8, -12.2].forEach(x => { box(x, 0.95, -12, 0.07, 0.07, 4.2, M.metal, null);
+        [-13.8, -10.2].forEach(z => cyl(x, 0.48, z, 0.04, 0.95, M.metal, null)); });
+      sign(-18.75, 2.2, -12, 3.4, 1.5, textTex(['康复训练', '量力而行 · 循序渐进'], '#efe8d8', '#4a5d50', 'bold 44px "Songti SC",serif'), Math.PI / 2);
+      box(-6, 0.5, -13.5, 1.6, 1.0, 0.8, M.metal, 0);
+      // 洗衣房: 洗衣机排+暗门(地下入口)
+      for (let i = 0; i < 5; i++) { box(-16.5 + i * 1.7, 0.55, -19.2, 1.3, 1.1, 1.0, M.white, 0);
+        cyl(-16.5 + i * 1.7, 0.62, -18.68, 0.36, 0.06, M.dark, null).rotation.x = Math.PI / 2; }
+      const darkDoor = box(-6, 1.05, -19.8, 1.15, 2.1, 0.12, M.metal, null);
+      sign(-6, 2.35, -19.7, 1.5, 0.42, textTex(['配电间'], '#e9e2d2', '#8f1d1d', 'bold 52px "Songti SC",serif'), 0);
+      CH2.darkDoor = darkDoor;
+      // 值班室: 桌+床+监控屏
+      box(8, 0.75, 7, 2.8, 0.1, 1.1, M.wood, 0); box(15.5, 0.4, 8.4, 2.2, 0.55, 1.05, M.quilt, 0); box(8, 0.86, 7.2, 0.3, 0.06, 0.2, M.red, null); // 呼叫铃遥控器
+      const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.9), new THREE.MeshBasicMaterial({ color: 0x14202a }));
+      mon.position.set(OX + 8, 1.65, 7.45); mon.rotation.y = Math.PI; g.add(mon);
+      sign(18.75, 2.2, 6.5, 2.8, 1.5, textTex(['夜班值班表', '保安:刘强', '护工:小芬'], '#e9e2d2', '#33302a', 'bold 40px "Songti SC",serif'), -Math.PI / 2);
+      // 药房: 药柜墙+编号药瓶(证据线索)
+      for (let i = 0; i < 3; i++) box(18.2, 1.1, -1.2 + i * 1.9, 0.7, 2.2, 1.7, M.white, 0);
+      box(8, 0.75, 0.5, 3.0, 0.1, 1.2, M.metal, 0);
+      for (let i = 0; i < 9; i++) cyl(7.1 + (i % 5) * 0.45, 0.92, 0.25 + Math.floor(i / 5) * 0.5, 0.075, 0.24,
+        new THREE.MeshStandardMaterial({ color: i % 3 ? 0xc8b890 : 0x8a4a3a, roughness: 0.4 }), null);
+      sign(18.75, 2.55, 0.5, 2.6, 0.7, textTex(['药 房'], '#e9e2d2', '#4a5d50', 'bold 58px "Songti SC",serif'), -Math.PI / 2);
+      // 院长办公室: 大桌+试药协议(证据2)+汇款单柜(证据5)+保险柜
+      box(10, 0.76, -5, 3.2, 0.12, 1.4, M.woodDark, 0);
+      box(10, 0.86, -5, 0.62, 0.03, 0.85, M.white, null).rotation.y = 0.18;
+      box(17.9, 1.05, -6.6, 1.1, 2.1, 0.9, M.woodDark, 0);
+      box(17.9, 0.55, -3.6, 0.9, 1.1, 0.9, M.dark, 0);
+      box(5, 0.45, -6.5, 2.4, 0.9, 0.9, M.quilt, 0);
+      sign(10, 2.45, -7.82, 3.4, 1.1, textTex(['厚 德 载 物'], '#2c241c', '#d8b878', 'bold 58px "Songti SC",serif'), 0);
+      // 储物间: 纸箱+轮椅
+      [[6, -10], [9.5, -12.5], [14, -10.5], [7, -12.8], [16, -12.8]].forEach(p => box(p[0], 0.5, p[1], 1.3, 1.0, 1.3,
+        new THREE.MeshStandardMaterial({ color: 0xa88a68, roughness: 0.95 }), 0));
+      // 理发室: 理发椅+大镜子
+      [[8, -17], [12, -17]].forEach(p => { cyl(p[0], 0.55, p[1], 0.42, 0.5, M.dark, 0); box(p[0], 1.05, p[1] - 0.3, 0.7, 0.7, 0.12, M.dark, null); });
+      const bmir = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.7),
+        new THREE.MeshStandardMaterial({ color: 0x9ab4bc, roughness: 0.08, metalness: 0.85 }));
+      bmir.position.set(OX + 10, 1.7, -19.8); g.add(bmir);
+      sign(18.75, 2.3, -17, 2.6, 0.9, textTex(['理 发 室'], '#e9e2d2', '#5a4a38', 'bold 56px "Songti SC",serif'), -Math.PI / 2);
+      // ---- 二楼老人房: 床(红双喜被)+床头柜+暖水瓶+呼叫铃+镜子 ----
+      CH2.bells = [];
+      rooms2.forEach((r, idx) => {
+        const cx = r[0] < 0 ? -10.5 : 10.5, cz = (r[1] + r[2]) / 2, fl = 1;
+        for (let b = 0; b < 3; b++) { const bx = cx + (b - 1) * 4.6, bz = cz - 1.4;
+          box(bx, FH + 0.32, bz, 1.15, 0.5, 2.3, M.metal, fl);
+          box(bx, FH + 0.62, bz + 0.15, 1.05, 0.16, 1.9, M.quilt, null);
+          box(bx, FH + 0.68, bz - 0.85, 0.7, 0.14, 0.45, M.white, null);
+          box(bx + 0.85, FH + 0.35, bz - 0.9, 0.5, 0.7, 0.45, M.wood, fl);
+          cyl(bx + 0.85, FH + 0.88, bz - 0.9, 0.09, 0.32, b ? M.red : M.metal, null);
+          box(bx - 0.3, FH + 0.06, bz + 1.35, 0.26, 0.1, 0.42, M.dark, null); // 拖鞋
+          box(bx + 0.25, FH + 0.06, bz + 1.35, 0.26, 0.1, 0.42, M.dark, null);
+        }
+        const bellX = r[0] < 0 ? -2.45 : 2.45;
+        const bell = box(bellX, FH + 1.35, cz, 0.14, 0.2, 0.14, M.red, null);
+        CH2.bells.push({ x: OX + bellX, z: cz, floor: 1, mesh: bell, room: idx });
+        // 衣柜(躲藏点)
+        const wdx = r[0] < 0 ? -18.2 : 18.2;
+        box(wdx, FH + 1.05, cz + 2.2, 0.9, 2.1, 1.5, M.woodDark, fl);
+        CH2.hides.push({ x: OX + wdx, z: cz + 2.2, floor: 1, yaw: r[0] < 0 ? -Math.PI / 2 : Math.PI / 2,
+          exitX: OX + wdx + (r[0] < 0 ? 1.3 : -1.3), exitZ: cz + 2.2, label: '衣柜' });
+        if (idx === 2) { // 出院老人房: 床位留着,药盒日期昨天
+          sign(-18.75, FH + 1.9, cz, 2.2, 1.2, textTex(['床位:周阿婆', '状态:已出院'], '#e9e2d2', '#33302a', 'bold 42px "Songti SC",serif'), Math.PI / 2);
+          box(-15.1, FH + 0.78, cz - 2.3, 0.34, 0.12, 0.24, M.white, null);
+        }
+        if (idx === 5) { // 镜子恐怖点
+          const mir = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.5),
+            new THREE.MeshStandardMaterial({ color: 0x9ab4bc, roughness: 0.08, metalness: 0.85 }));
+          mir.position.set(OX + 18.8, FH + 1.6, cz); mir.rotation.y = -Math.PI / 2; g.add(mir);
+          CH2.mirrorPos = { x: OX + 17.6, z: cz };
+        }
+      });
+      sign(0, FH + 2.6, 9.8, 4.2, 0.8, textTex(['安 静 休 息'], '#e9e2d2', '#4a5d50', 'bold 52px "Songti SC",serif'), Math.PI);
+      // ---- 地下观察室 ----
+      const bf = new THREE.Mesh(new THREE.PlaneGeometry(30, 18), M.conc);
+      bf.rotation.x = -Math.PI / 2; bf.position.set(OX, -FH + 0.01, -11); bf.receiveShadow = true; g.add(bf);
+      box(0, -FH + 3.35, -11, 30, 0.25, 18, M.dark, null);
+      box(-15, -FH + 1.7, -11, 0.35, 3.4, 18, M.conc, 'B'); box(15, -FH + 1.7, -11, 0.35, 3.4, 18, M.conc, 'B');
+      box(0, -FH + 1.7, -19.8, 30.4, 3.4, 0.35, M.conc, 'B'); box(0, -FH + 1.7, -2.2, 30.4, 3.4, 0.35, M.conc, 'B');
+      for (let i = 0; i < 8; i++) { const bx = -12.25 + i * 3.5, bz = -16;
+        box(bx, -FH + 0.35, bz, 1.1, 0.55, 2.3, M.metal, 'B');
+        box(bx, -FH + 0.68, bz, 1.0, 0.14, 2.1, M.white, null);
+        sign(bx, -FH + 1.75, bz - 1.28, 0.85, 0.5, textTex(['0' + (i + 1) + ' 号'], '#e9e2d2', '#8f1d1d', 'bold 64px "Songti SC",serif'), 0);
+        if (i % 2 === 0) box(bx + 1.35, -FH + 1.25, bz, 0.05, 2.5, 2.5, M.curtain, null); // 帘子
+        cyl(bx - 0.85, -FH + 1.0, bz - 0.8, 0.035, 2.0, M.metal, null); // 输液架
+        cyl(bx - 0.85, -FH + 1.85, bz - 0.8, 0.09, 0.3, new THREE.MeshStandardMaterial({ color: 0xd8d2c2, roughness: 0.3, transparent: true, opacity: 0.85 }), null);
+      }
+      // 观察记录桌(证据4)+编号手环(证据3)
+      box(10, -FH + 0.75, -6, 2.2, 0.1, 1.0, M.metal, 'B');
+      box(10, -FH + 0.85, -6, 0.55, 0.04, 0.8, M.white, null).rotation.y = -0.12;
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20),
+        new THREE.MeshStandardMaterial({ color: 0xd8c25a, roughness: 0.5 }));
+      band.position.set(OX - 6.1, -FH + 0.82, -14.8); band.rotation.x = Math.PI / 2.4; g.add(band);
+      sign(0, -FH + 2.5, -19.55, 5.2, 0.9, textTex(['观 察 室 · 非请勿入'], '#e9e2d2', '#8f1d1d', 'bold 50px "Songti SC",serif'), 0);
+      const bl = new THREE.PointLight(0xbcd4c8, 0.65, 15, 1.6); bl.position.set(OX, -FH + 3.0, -11); g.add(bl);
+      const bl2 = new THREE.PointLight(0xff9a7a, 0.35, 10, 1.7); bl2.position.set(OX - 10, -FH + 2.8, -17); g.add(bl2);
+      // ---- 人物 ----
+      function person(opt) {
+        const p = new THREE.Group();
+        const skin = new THREE.MeshStandardMaterial({ color: opt.skin || 0xd8b498, roughness: 0.75 });
+        const cloth = new THREE.MeshStandardMaterial({ color: opt.cloth, roughness: 0.92 });
+        const pants = new THREE.MeshStandardMaterial({ color: opt.pants || 0x33383f, roughness: 0.95 });
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.26, 0.72, 12), cloth); torso.position.y = 1.12; torso.castShadow = true; p.add(torso);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 12), skin); head.position.y = 1.66; head.castShadow = true; p.add(head);
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.162, 16, 10, 0, Math.PI * 2, 0, 1.65),
+          new THREE.MeshStandardMaterial({ color: opt.hair || 0x1c1a18, roughness: 0.95 })); hair.position.y = 1.685; p.add(hair);
+        if (opt.bun) { const bun = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), hair.material); bun.position.set(0, 1.8, -0.12); p.add(bun); }
+        if (opt.cap) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.18, 0.11, 14), cloth); cap.position.y = 1.79; p.add(cap);
+          const brim = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.17), cloth); brim.position.set(0, 1.745, 0.2); p.add(brim); }
+        const mkLimb = (x, y, len, r, mat) => { const pivot = new THREE.Group(); pivot.position.set(x, y, 0);
+          const limb = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, len, 10), mat); limb.position.y = -len / 2; limb.castShadow = true; pivot.add(limb); p.add(pivot); return pivot; };
+        const armL = mkLimb(-0.3, 1.42, 0.62, 0.065, cloth), armR = mkLimb(0.3, 1.42, 0.62, 0.065, cloth);
+        const legL = mkLimb(-0.13, 0.78, 0.78, 0.085, pants), legR = mkLimb(0.13, 0.78, 0.78, 0.085, pants);
+        if (opt.apron) { const ap = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.62, 0.03), M.white); ap.position.set(0, 1.05, 0.24); p.add(ap); }
+        if (opt.torch) { const cone = new THREE.Mesh(new THREE.ConeGeometry(0.85, 5.2, 18, 1, true),
+            new THREE.MeshBasicMaterial({ color: 0xffe9b8, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+          cone.rotation.x = -Math.PI / 2 - 0.06; cone.position.set(0.3, 1.32, 2.75); p.add(cone);
+          const spot = new THREE.SpotLight(0xffe2b0, 0.9, 13, 0.46, 0.55, 1.2); spot.position.set(0.3, 1.35, 0.2);
+          const tgt = new THREE.Object3D(); tgt.position.set(0.3, 1.0, 6); p.add(tgt); spot.target = tgt; p.add(spot); }
+        p.userData = { armL, armR, legL, legR, head, torso, dynamic: true };
+        g.add(p); return p;
+      }
+      // 护工小芬+轮椅
+      CH2.nurse = { mesh: person({ cloth: 0x9ab4ac, pants: 0x5a6a72, hair: 0x241e1a, bun: true, apron: true }),
+        x: OX - 6, y: 0, z: 4, wp: 0, walkT: 0, gaveKey: false, met: false };
+      const wc = new THREE.Group();
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.07, 0.5), M.dark); seat.position.y = 0.52; wc.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.06), M.dark); back.position.set(0, 0.82, -0.26); wc.add(back);
+      [-0.31, 0.31].forEach(x => { const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.028, 8, 22), M.metal);
+        wheel.position.set(x, 0.3, -0.05); wheel.rotation.y = Math.PI / 2; wc.add(wheel); });
+      g.add(wc); CH2.wheelchair = wc;
+      // 夜班保安刘强
+      CH2.guard = { mesh: person({ cloth: 0x24304a, pants: 0x1e2636, cap: true, torch: true }),
+        x: OX + 0, y: 0, z: 6, wp: 0, walkT: 0, state: 'patrol', loseT: 0, inv: null, invWait: 0, blindUntil: -1, lastX: 0, lastZ: 0, gateGuard: false };
+      // 院长 Boss(先藏地下)
+      CH2.boss = { mesh: person({ cloth: 0x3a2028, pants: 0x241c20, hair: 0x3a3436, bun: true, skin: 0xcfb096 }),
+        x: OX + 8, y: -FH, z: -14.5, walkT: 0, state: 'dormant', loseT: 0, blindUntil: -1 };
+      CH2.boss.mesh.visible = false;
+      // 老人 NPC(坐床边)
+      CH2.elders = [];
+      [[-15.1, FH, -18.4, '夜里别出声……他们数人头呢。'], [15.1, FH, -12.4, '我闺女说周末来接我……都三个周末了。'],
+       [-15.1, FH, -6.4, '药是苦的。吃了药，就想不起来家了。']].forEach((e, i) => {
+        const m = person({ cloth: [0x6a6258, 0x5d6a72, 0x746a5a][i], pants: 0x4a4640, hair: 0xcac4b8, skin: 0xd0ac8c });
+        m.position.set(OX + e[0], e[1] + 0.42, e[2]); m.rotation.y = e[0] < 0 ? Math.PI / 2 : -Math.PI / 2;
+        m.userData.legL.rotation.x = -1.45; m.userData.legR.rotation.x = -1.45;
+        m.userData.torso.rotation.x = 0.14; m.userData.head.rotation.x = 0.22;
+        CH2.elders.push({ mesh: m, x: OX + e[0], z: e[2], line: e[3], talked: false });
+      });
+      // 二楼巡楼保安(普通/困难出现, 简单只有一个)
+      CH2.guard2 = { mesh: person({ cloth: 0x2e3a4a, pants: 0x222a36, cap: true, torch: true, skin: 0xc9a37e }),
+        x: OX, y: FH, z: -6, wp: 0, walkT: 0, state: 'patrol', loseT: 0, inv: null, invWait: 0, blindUntil: -1, lastX: 0, lastZ: 0 };
+      // 养老院道具(可拾取)
+      CH2.items = {};
+      const itemDefs = [
+        { id: 'remote', name: '呼叫铃遥控器', x: 8, z: 7.2, floor: 0, color: 0xb03a30 },
+        { id: 'glasses', name: '老花镜', x: -10, z: -5.2, floor: 0, color: 0xd8c25a },
+        { id: 'radio', name: '收音机', x: -5, z: -8.4, floor: 0, color: 0x6b4a30 },
+        { id: 'cane', name: '拐杖', x: 12, z: -11, floor: 0, color: 0x8a6a42 },
+        { id: 'pills', name: '药片', x: 8.8, z: 1.1, floor: 0, color: 0xe8e4da }
+      ];
+      itemDefs.forEach(d => { const m = box(d.x, 0.95, d.z, 0.34, 0.14, 0.26,
+          new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.6, emissive: d.color, emissiveIntensity: 0.18 }), null);
+        CH2.items[d.id] = { def: d, mesh: m, taken: false }; });
+      // 静态合并(按材质+楼层带) + 楼层裁剪登记: 大地图靠合并/裁剪扛帧率
+      try {
+        g.updateMatrixWorld(true);
+        const cand = [];
+        g.traverse(o => { if (!o.isMesh) return;
+          let n = o, dyn = false; while (n) { if (n.userData && n.userData.dynamic) { dyn = true; break; } n = n.parent; }
+          if (dyn || o === CH2.wheelchair) return;
+          const m = o.material; if (!m || Array.isArray(m) || m.transparent || m.isMeshBasicMaterial) return;
+          const geo = o.geometry; if (!geo || !geo.attributes.position || !geo.attributes.normal || !geo.attributes.uv) return;
+          cand.push(o); });
+        const groups = {}; const _wp = new THREE.Vector3();
+        cand.forEach(o => { o.getWorldPosition(_wp);
+          const band = _wp.y < -0.5 ? 'B' : (_wp.z > 10.5 ? 'out' : (_wp.y < 3.15 ? 0 : (_wp.y < 6.55 ? 1 : 2)));
+          const key = o.material.uuid + '|' + band;
+          (groups[key] = groups[key] || []).push(o); });
+        let mergedN = 0;
+        Object.keys(groups).forEach(key => { const list = groups[key]; if (list.length < 2) return;
+          let vT = 0, iT = 0;
+          list.forEach(o => { vT += o.geometry.attributes.position.count; iT += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; });
+          const pos = new Float32Array(vT * 3), nor = new Float32Array(vT * 3), uv = new Float32Array(vT * 2);
+          const idx = vT > 65535 ? new Uint32Array(iT) : new Uint16Array(iT);
+          let vO = 0, iO = 0; const nm = new THREE.Matrix3();
+          list.forEach(o => { const geo = o.geometry, pa = geo.attributes.position, na = geo.attributes.normal, ua = geo.attributes.uv;
+            nm.getNormalMatrix(o.matrixWorld); const e = o.matrixWorld.elements, ne = nm.elements;
+            for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), o3 = (vO + i) * 3;
+              pos[o3] = e[0] * x + e[4] * y + e[8] * z + e[12]; pos[o3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; pos[o3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+              let tx = ne[0] * na.getX(i) + ne[3] * na.getY(i) + ne[6] * na.getZ(i);
+              let ty = ne[1] * na.getX(i) + ne[4] * na.getY(i) + ne[7] * na.getZ(i);
+              let tz = ne[2] * na.getX(i) + ne[5] * na.getY(i) + ne[8] * na.getZ(i);
+              const tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+              nor[o3] = tx / tl; nor[o3 + 1] = ty / tl; nor[o3 + 2] = tz / tl;
+              uv[(vO + i) * 2] = ua.getX(i); uv[(vO + i) * 2 + 1] = ua.getY(i); }
+            if (geo.index) { for (let i = 0; i < geo.index.count; i++) idx[iO + i] = geo.index.getX(i) + vO; iO += geo.index.count; }
+            else { for (let i = 0; i < pa.count; i++) idx[iO + i] = i + vO; iO += pa.count; }
+            vO += pa.count; });
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+          geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+          geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeBoundingSphere();
+          const mesh = new THREE.Mesh(geo, list[0].material);
+          mesh.castShadow = true; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+          mesh.userData.ch2band = key.split('|')[1] === 'B' || key.split('|')[1] === 'out' ? key.split('|')[1] : Number(key.split('|')[1]);
+          g.add(mesh); mergedN += list.length;
+          list.forEach(o => { if (o.parent) o.parent.remove(o); });
+        });
+        CH2.mergedCount = mergedN;
+        // 未合并的 ch2 网格也登记裁剪(人物/轮椅除外)
+        g.traverse(o => { if (!o.isMesh || o.userData.ch2band !== undefined) return;
+          let n = o, dyn = false; while (n) { if (n.userData && n.userData.dynamic) { dyn = true; break; } n = n.parent; }
+          if (dyn) return;
+          o.getWorldPosition(_wp);
+          o.userData.ch2band = _wp.y < -0.5 ? 'B' : (_wp.z > 10.5 ? 'out' : (_wp.y < 3.15 ? 0 : (_wp.y < 6.55 ? 1 : 2))); });
+        if (world.floorCullList) g.traverse(o => { if (o.isMesh && o.userData.ch2band !== undefined) world.floorCullList.push(o); });
+      } catch (e) { CH2.mergeError = String(e && e.message || e); }
+      // 证据点
+      const evs = [
+        { id: 'ch2list', name: '出院名单', x: OX - 17.6, z: 6.5, floor: 0, chapter: 2, markerY: 1.9,
+          desc: '名单上的名字一个个被红笔划掉，日期却对不上家属接人的日子。', story: '出院的人，拖鞋还摆在床边。' },
+        { id: 'ch2protocol', name: '试药协议', x: OX + 10, z: -5, floor: 0, chapter: 2, markerY: 1.15,
+          desc: '「自愿参加新药观察」，家属签名栏，七份协议是同一个笔迹。', story: '他们连造假都懒得换支笔。' },
+        { id: 'ch2band', name: '编号手环', x: OX - 6.1, z: -14.8, basement: true, chapter: 2, markerY: -FH + 1.0,
+          desc: '黄色手环，印着「03 号」和药厂的标志，没有名字。', story: '在这里，人先变成编号，再变成「出院」。' },
+        { id: 'ch2record', name: '观察记录', x: OX + 10, z: -6, basement: true, chapter: 2, markerY: -FH + 1.1,
+          desc: '副作用一栏写「自然衰老」，死亡一栏写「出院」，字迹工整。', story: '最恐怖的不是字，是写字的人手不抖。' },
+        { id: 'ch2receipt', name: '药厂汇款单', x: OX + 17.4, z: -6.6, floor: 0, chapter: 2, markerY: 1.5,
+          desc: '药厂按「观察人数」月结汇款，备注写的是「床位补贴」。', story: '一个老人，一个月，八百块。' }
+      ];
+      evs.forEach(ev => { ev.marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: _evMarkerTex, transparent: true, depthWrite: false, opacity: 0 }));
+        ev.marker.position.set(ev.x, ev.markerY, ev.z); ev.marker.scale.set(0.42, 0.42, 1); ev.marker.visible = false;
+        world.scene.add(ev.marker); EVIDENCE_POINTS.push(ev); });
+    }
+    const CH2_WP = [[0, 0, 8], [0, 0, -2], [0, 0, -12], [0, FH, -12], [0, FH, 4], [0, FH, -12], [0, 0, -12], [0, 0, -2]];
+    const CH2_WP2 = [[0, FH, 6], [0, FH, -6], [0, FH, -14], [0, FH, 0]];
+    const CH2_NURSE_WP = [[-8, 0, 6], [-11, 0, 0], [-10, 0, -6], [-11, 0, -12], [0, 0, -6], [8, 0, 6], [0, 0, 3]];
+    function ch2Resolve(e, r) {
+      const list = e.y < -1 ? world.basement.colliders : (world.collidersByFloor[Math.max(0, Math.min(1, Math.round(e.y / FH)))] || []);
+      for (const b of list) { if (b.minX < OX - 20) continue;
+        const cx = Math.max(b.minX, Math.min(e.x, b.maxX)), cz = Math.max(b.minZ, Math.min(e.z, b.maxZ));
+        const dx = e.x - cx, dz = e.z - cz, d = Math.hypot(dx, dz);
+        if (d < r && d > 0.0001) { e.x = cx + dx / d * r; e.z = cz + dz / d * r; }
+        else if (d <= 0.0001) { e.x = b.maxX + r; } }
+    }
+    function ch2Move(e, tx, ty, tz, speed, dt) {
+      // 跨层先去楼梯口
+      if (Math.abs(ty - e.y) > 1.8 && e.y > -1 && ty > -1) {
+        const stairZ = -13.4;
+        if (Math.hypot(e.x - OX, e.z - stairZ) > 0.7) { tx = OX; tz = stairZ; }
+        else { e.y += Math.sign(ty - e.y) * Math.min(Math.abs(ty - e.y), dt * 1.7); }
+      } else if (Math.abs(ty - e.y) > 0.05 && e.y > -1) e.y += Math.sign(ty - e.y) * Math.min(Math.abs(ty - e.y), dt * 2.2);
+      const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz);
+      if (d < 0.12) return true;
+      const sp = Math.min(speed, d / Math.max(dt, 0.001));
+      e.x += dx / d * sp * dt; e.z += dz / d * sp * dt;
+      e.mesh.rotation.y = Math.atan2(dx, dz);
+      ch2Resolve(e, 0.34);
+      e.walkT += dt * speed * 2.6;
+      const u = e.mesh.userData, s = Math.sin(e.walkT);
+      u.legL.rotation.x = s * 0.55; u.legR.rotation.x = -s * 0.55;
+      u.armL.rotation.x = -s * 0.42; u.armR.rotation.x = s * 0.42;
+      return d < 0.55;
+    }
+    function ch2Noise(x, y, z, radius) {
+      if (chapter !== 2 || caught || won) return;
+      [CH2.guard, CH2.guard2, CH2.bossOn ? CH2.boss : null].forEach(e => { if (!e || e.state === 'chase' || e.state === 'dormant' || e.mesh.visible === false) return;
+        const d = Math.hypot(e.x - x, e.z - z); let r = radius * (DIFF().hear || 1);
+        if (Math.abs(e.y - y) > 1.8) r *= 0.5;
+        if (d <= r) { e.state = 'investigate'; e.inv = { x, y, z }; e.invWait = 3;
+          if (e !== CH2.boss) ch2Say('保安', '谁？探视时间早过了。', 30); } });
+    }
+    function ch2Objective() {
+      const t = ['潜入养老院大厅，拍下出院名单', '上二楼看看「出院」老人的房间', '去药房查无标签的编号药瓶',
+        '去院长办公室找试药协议', '找护工小芬，她有话要说', '去洗衣房暗门，进地下观察室',
+        '拍下观察记录，拿到实锤', '跑！冲出养老院大门'][Math.min(CH2.stage, 7)];
+      setObjective(t); updateStatus();
+    }
+    function ch2Save() { if (chapter !== 2 || caught || won) return;
+      try { localStorage.setItem('campus_ch2_save_v1', JSON.stringify({ stage: CH2.stage, hasKey: CH2.hasKey, record: CH2.record,
+        evidence: Array.from(prog.evidence).filter(id => id.indexOf('ch2') === 0),
+        x: player.pos.x, z: player.pos.z, floorY: player.inBasement ? -FH : (player.floorY || 0), inBasement: player.inBasement,
+        yaw: player.yawObj.rotation.y, battery: player.battery, inventory, t: Date.now() })); } catch (e) {} }
+    function ch2ClearSave() { try { localStorage.removeItem('campus_ch2_save_v1'); } catch (e) {} }
+    function startChapter2(cont) {
+      chapter = 2; window.__chapterFlag = 2; Game.Story.chapter = 2;
+      ch2Build();
+      document.body.classList.add('in-game');
+      document.getElementById('start-overlay').style.display = 'none';
+      Game.Audio.unlock();
+      prog.evidence = new Set(); secretFound = false; caught = false; won = false;
+      CH2.stage = 0; CH2.hasKey = false; CH2.record = false; CH2.bossOn = false; CH2.tvDone = false; CH2.mirrorDone = false;
+      CH2.guard.x = OX; CH2.guard.y = 0; CH2.guard.z = 8; CH2.guard.state = 'patrol'; CH2.guard.wp = 1; CH2.guard.gateGuard = false;
+      CH2.guard.mesh.visible = !window.__mpActive;
+      const twoGuards = difficulty !== 'easy' && !window.__mpActive; // 简单一个保安, 普通/困难两个错开巡逻
+      CH2.guard2.x = OX; CH2.guard2.y = FH; CH2.guard2.z = -6; CH2.guard2.state = 'patrol'; CH2.guard2.wp = 1;
+      CH2.guard2.mesh.visible = twoGuards;
+      CH2.glasses = false;
+      Object.keys(CH2.items).forEach(k => { CH2.items[k].taken = false; CH2.items[k].mesh.visible = true; });
+      CH2.boss.state = 'dormant'; CH2.boss.mesh.visible = false; CH2.boss.x = OX + 8; CH2.boss.y = -FH; CH2.boss.z = -14.5;
+      CH2.nurse.gaveKey = false; CH2.nurse.met = false; CH2.nurse.x = OX - 8; CH2.nurse.z = 6; CH2.nurse.wp = 0;
+      inventory = [null, null, null, null, null, null]; invAdd('film', 3); renderInventory();
+      let spawn = { x: OX, z: 29, floorY: 0, yaw: Math.PI, basement: false };
+      if (cont) { try { const d = JSON.parse(localStorage.getItem('campus_ch2_save_v1') || 'null');
+        if (d) { CH2.stage = d.stage || 0; CH2.hasKey = !!d.hasKey; CH2.record = !!d.record;
+          prog.evidence = new Set(d.evidence || []);
+          if (Array.isArray(d.inventory) && d.inventory.length === 6) inventory = d.inventory;
+          spawn = { x: d.x, z: d.z, floorY: d.floorY || 0, yaw: d.yaw || Math.PI, basement: !!d.inBasement };
+          if (CH2.record) { CH2.bossOn = true; CH2.boss.state = 'chase'; CH2.boss.mesh.visible = true; CH2.guard.gateGuard = true; }
+          if (player.setBattery) player.setBattery(d.battery == null ? 100 : d.battery);
+        } } catch (e) {} }
+      else ch2ClearSave();
+      invSyncEvidence(); renderInventory();
+      player.teleport(spawn.x, spawn.floorY, spawn.z, spawn.yaw, spawn.basement);
+      if (window.__mpActive) { started = true; ch2Objective(); }
+      else if (!cont) showSubtitles([
+        '第一章的稿子见报后，报社收到一封没署名的信。',
+        '城郊「夕阳红养老院」，老人一个个「出院」，家属来接，人却找不到了。',
+        '信里只有一句：夜里去看看，名单上的人，还在不在床上。',
+        '今晚一点，我翻进养老院的院子。相机在手里，名单在大厅墙上。'
+      ], () => { started = true; ch2Objective(); showHint('进大厅，拍下出院名单。小心夜班保安', 4, 3); }, { skipText: '点 击 跳 过 序 章', prologue: true });
+      else { started = true; ch2Objective(); showHint('已恢复第二章进度……小心保安', 3.5); }
+      armFirstFrameWatchdog();
+      try { const el = document.documentElement; if (el.requestFullscreen) { const p = el.requestFullscreen();
+        if (p && p.then) p.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {}); } } catch (e) {}
+      if (!input.isTouch && canvas.requestPointerLock) { try { const _pl = canvas.requestPointerLock(); if (_pl && _pl.catch) _pl.catch(() => {}); } catch (e) {} }
+    }
+    function ch2Near(x, z, r, floor) {
+      if (floor === 'B') { if (!player.inBasement) return false; }
+      else if (player.inBasement || player.floorIndex !== floor) return false;
+      return Math.hypot(player.pos.x - x, player.pos.z - z) < r;
+    }
+    function ch2InteractTarget() {
+      if (ch2Near(OX - 6, -18.4, 1.9, 0)) return 'ch2door';
+      if (player.inBasement && ch2Near(OX - 6, -18.4, 2.2, 'B')) return 'ch2up';
+      if (ch2Near(CH2.nurse.x, CH2.nurse.z, 2.2, 0)) return 'ch2nurse';
+      for (const e of CH2.elders) if (ch2Near(e.x, e.z, 2.4, 1)) return 'ch2elder';
+      for (const b of CH2.bells) if (ch2Near(b.x, b.z, 1.6, 1)) return 'ch2bell';
+      if (ch2Near(OX + 8, 0.5, 2.2, 0)) return 'ch2bottles';
+      if (ch2Near(OX - 15.1, -11, 2.6, 1)) return 'ch2room';
+      if (player.inBasement && ch2Near(OX + 10, -6, 2.2, 'B') && !CH2.record) return 'ch2record';
+      for (const k in CH2.items) { const it = CH2.items[k];
+        if (!it.taken && ch2Near(OX + it.def.x, it.def.z, 1.8, it.def.floor)) return 'ch2item:' + k; }
+      for (const h of CH2.hides) if (ch2Near(h.exitX, h.exitZ, 1.5, h.floor)) return 'ch2hide';
+      return null;
+    }
+    function ch2DoInteract() {
+      const t = ch2InteractTarget();
+      if (t === 'ch2door') {
+        if (!CH2.hasKey) { showHint('🔒 「配电间」锁着。锁芯是新的，不像配电间', 2.8); Game.Audio.click();
+          if (CH2.stage < 4) { CH2.stage = Math.max(CH2.stage, 3); ch2Objective(); } return; }
+        player.teleport(OX - 6, -FH, -17.8, Math.PI, true);
+        showHint('暗门后面是楼梯……消毒水味里，混着药味', 3.5, 3);
+        if (CH2.stage < 6) CH2.stage = 6; ch2Objective(); Game.Audio.click(); ch2Save();
+        if (difficulty === 'hard' && !CH2.bossOn && !window.__mpActive) { CH2.bossOn = true; CH2.boss.state = 'patrol';
+          CH2.boss.mesh.visible = true; CH2.boss.x = OX + 12; CH2.boss.y = -FH; CH2.boss.z = -18;
+          ch2Say('院长', '地下室的门，谁开的？', 0); showHint('⚠️ 院长提前下来了！', 3.5, 3); }
+        return;
+      }
+      if (t === 'ch2up') { player.teleport(OX - 6, 0, -17.6, 0, false);
+        showHint(CH2.record ? '上来了！往大门跑，院长在后面！' : '回到洗衣房了', 3, CH2.record ? 3 : 2); Game.Audio.click(); ch2Save(); return; }
+      if (t === 'ch2nurse') {
+        if (!CH2.nurse.met) { CH2.nurse.met = true;
+          showSubtitles(['护工小芬推着轮椅，停在你面前，声音压得很低。',
+            '「信是我写的。我在这干了三年，看不下去了，又怕丢工作。」',
+            '「老人没出院。药厂拿他们试药，死了就写出院。地下观察室，编号排到十几号。」',
+            '「保安是我表哥的侄子，听院长的。你躲着他。呼叫铃能把他引开。」',
+            CH2.stage >= 3 ? '她把一把钥匙塞进你手里：「洗衣房暗门。拍到记录就跑，别回头。」' : '「你先去药房和办公室看看，拿到实锤，我给你地下的钥匙。」'],
+            () => { if (CH2.stage >= 3 && !CH2.hasKey) { CH2.hasKey = true; CH2.nurse.gaveKey = true; invAdd('key-basement'); renderInventory();
+                CH2.stage = Math.max(CH2.stage, 5); ch2Objective(); showHint('🔑 拿到地下观察室钥匙，去洗衣房暗门', 3.5, 3); }
+              else if (CH2.stage < 4) { CH2.stage = 4; ch2Objective(); } ch2Save(); },
+            { skipText: '点 击 继 续', advance: true });
+        } else if (!CH2.hasKey && CH2.stage >= 3) { CH2.hasKey = true; CH2.nurse.gaveKey = true; invAdd('key-basement'); renderInventory();
+          ch2Say('护工', '钥匙给你。洗衣房暗门，拍到就跑。', 0); CH2.stage = Math.max(CH2.stage, 5); ch2Objective(); ch2Save(); }
+        else ch2Say('护工', '别跟着我，保安会起疑。呼叫铃能引开他。', 8);
+        return;
+      }
+      if (t === 'ch2elder') { const e = CH2.elders.find(x => ch2Near(x.x, x.z, 2.4, 1));
+        if (e) { ch2Say('老人', e.line, 4); e.talked = true; } return; }
+      if (t === 'ch2bell') { const b = CH2.bells.find(x => ch2Near(x.x, x.z, 1.6, 1));
+        if (b) { Game.Audio.jingle(); showHint('🔔 呼叫铃响了——保安会往这边来，躲开', 2.5, 3);
+          ch2Noise(b.x, FH, b.z, 30); } return; }
+      if (t === 'ch2bottles') { showHint('药瓶没有标签，只有编号：03、07、11……和床位号对得上', 3.5, 3);
+        if (CH2.stage < 3) { CH2.stage = 3; ch2Objective(); } ch2Save(); return; }
+      if (t === 'ch2room') { showHint('周阿婆的床还留着，拖鞋摆得整齐，药盒日期是昨天——她没出院', 3.5, 3);
+        if (CH2.stage < 2) { CH2.stage = 2; ch2Objective(); } ch2Save(); return; }
+      if (t === 'ch2record') { CH2.record = true; CH2.stage = 7; ch2Objective();
+        showSubtitles(['观察记录翻到最后一页：副作用「自然衰老」，死亡「出院」。',
+          '身后，帘子后面有人轻轻咳了一声。',
+          '院长：「记者？出院名单，正好缺一个。」'],
+          () => { CH2.bossOn = true; CH2.boss.state = 'chase'; CH2.boss.mesh.visible = true;
+            CH2.guard.gateGuard = true; CH2.guard.state = 'gate';
+            showHint('⚠️ 院长来了！上楼，冲出大门！', 4, 3); Game.Audio.sting(); ch2Save(); },
+          { skipText: '点 击 继 续', advance: true }); return; }
+      if (t && t.indexOf('ch2item:') === 0) { const it = CH2.items[t.slice(8)];
+        if (it && !it.taken) { if (!invAdd(it.def.id)) { showHint('🎒 物品栏满了（6格）', 2.5); return; }
+          it.taken = true; it.mesh.visible = false; renderInventory(); Game.Audio.jingle();
+          const tips = { remote: '🔔 拿到呼叫铃遥控器：点物品栏使用，铃响引开保安', glasses: '👓 戴上老花镜：证据光点看得更远，小字也清楚了',
+            radio: '📻 拿到收音机：点物品栏放戏曲，声音能引开保安', cane: '🦯 拿到拐杖：能撬开储藏间的柜子', pills: '💊 拿到药片：点物品栏吃，恢复体力' };
+          if (it.def.id === 'glasses') CH2.glasses = true;
+          showHint(tips[it.def.id] || ('拿到' + it.def.name), 3.5, 3); ch2Save(); } return; }
+      if (t === 'ch2hide') { const h = CH2.hides.find(x => ch2Near(x.exitX, x.exitZ, 1.5, x.floor));
+        if (h) enterHide(h); return; }
+      showHint('附近没有可互动的东西', 1.4);
+    }
+    function ch2UseItem(type) {
+      if (type === 'remote') { const b = CH2.bells[Math.floor(Math.random() * CH2.bells.length)];
+        Game.Audio.jingle(); showHint('🔔 遥控器按响了二楼呼叫铃，保安被引过去了', 3, 3); ch2Noise(b.x, FH, b.z, 34); }
+      else if (type === 'radio') { const fwd = new THREE.Vector3(); player.camera.getWorldDirection(fwd);
+        const tx = player.pos.x + fwd.x * 9, tz = player.pos.z + fwd.z * 9;
+        Game.Audio.jingle(); showHint('📻 收音机戏曲声响起来，保安往那边去了', 3, 3);
+        ch2Noise(tx, player.inBasement ? -FH : (player.floorY || 0), tz, 26); }
+      else if (type === 'cane') {
+        if (ch2Near(OX + 14, -10.5, 2.4, 0) && !CH2.caneUsed) { CH2.caneUsed = true;
+          invAdd('film', 2); invAdd('battery', 1); renderInventory(); Game.Audio.click();
+          showHint('🦯 拐杖撬开柜子：胶卷x2 + 电池x1', 3.5, 3); ch2Noise(player.pos.x, 0, player.pos.z, 12); }
+        else showHint('🦯 拐杖：去储藏间撬柜子用', 2.2); }
+      else if (type === 'pills') { invConsume('pills'); if (player.restoreStamina) player.restoreStamina();
+        Game.Audio.jingle(); showHint('💊 药片吃了，体力回满', 2.5); }
+      else if (type === 'glasses') showHint('👓 老花镜戴着：证据光点看得更远', 2.2);
+    }
+    function ch2Caught(who) {
+      if (caught || won || player.hidden) return;
+      caught = true; if (window.Account && !window.__mpActive) Account.onCaught(); ch2ClearSave(); Game.Audio.sting();
+      if (window.__mpActive && window.MPGame) MPGame.onLocalCaught();
+      ch2Say(who, who === '院长' ? '名单上加上你，正好凑整。' : '逮着你了。跟我去值班室，慢慢聊。', 0);
+      document.getElementById('jumpscare').classList.add('open');
+      if (document.exitPointerLock) document.exitPointerLock();
+    }
+    function ch2ChaserUpdate(e, dt, opt) {
+      const py = player.inBasement ? -FH : (player.floorY || 0);
+      const dist = Math.hypot(e.x - player.pos.x, e.z - player.pos.z);
+      const sameFloor = Math.abs(e.y - py) < 1.8;
+      const blinded = gameTime < e.blindUntil;
+      // 看见: 同层+距离+手电/奔跑更远, 躲藏看不见
+      let seeR = opt.see * (player.flashlightOn ? 1.35 : 1) * (player.sprinting ? 1.3 : 1) * (player.crouching ? 0.55 : 1);
+      const fwdX = Math.sin(e.mesh.rotation.y), fwdZ = Math.cos(e.mesh.rotation.y);
+      const dot = dist > 0.01 ? (fwdX * (player.pos.x - e.x) + fwdZ * (player.pos.z - e.z)) / dist : 1;
+      const canSee = !blinded && sameFloor && !player.hidden && dist < seeR && (dot > 0.15 || dist < 2.2);
+      if (canSee) { if (e.state !== 'chase') { runStats.spotted++; showHint('⚠️ ' + opt.name + '发现你了！跑！', 2.5, 3);
+          Game.Audio.sting(); ch2Say(opt.name, opt.found, 10); }
+        e.state = 'chase'; e.loseT = 0; e.lastX = player.pos.x; e.lastZ = player.pos.z; e.lastY = py; }
+      let tx, ty, tz, speed = opt.patrol;
+      if (blinded) { speed = 0; tx = e.x; ty = e.y; tz = e.z; }
+      else if (e.state === 'chase') { speed = opt.chase; tx = player.pos.x; ty = py; tz = player.pos.z;
+        if (!sameFloor || dist > seeR * 1.6) { e.loseT += dt;
+          if (e.loseT > DIFF().loseSecs) { e.state = 'investigate'; e.inv = { x: e.lastX, y: e.lastY, z: e.lastZ }; e.invWait = 4;
+            showHint(opt.name + '跟丢了，正在附近找……别出声', 2.5); } }
+        if (sameFloor && dist < 1.0) { ch2Caught(opt.name); return; }
+      } else if (e.state === 'investigate' && e.inv) { speed = opt.patrol * 1.5; tx = e.inv.x; ty = e.inv.y; tz = e.inv.z;
+        if (ch2Move(e, tx, ty, tz, speed, dt) && Math.abs(e.y - ty) < 1.8) { e.invWait -= dt;
+          e.mesh.rotation.y += dt * 0.9;
+          if (e.invWait <= 0) { e.state = opt.gate ? 'gate' : 'patrol'; e.inv = null; } }
+        e.mesh.position.set(e.x, e.y, e.z); return;
+      } else if (e.state === 'gate') { speed = opt.patrol * 1.4; tx = OX + 3.2; ty = 0; tz = 30.5; }
+      else { const _wps = opt.wps || CH2_WP; const w = _wps[e.wp % _wps.length]; tx = OX + w[0]; ty = w[1]; tz = w[2];
+        if (Math.hypot(e.x - tx, e.z - tz) < 0.7 && Math.abs(e.y - ty) < 1.8) e.wp = (e.wp + 1) % _wps.length; }
+      if (speed > 0) ch2Move(e, tx, ty, tz, speed, dt);
+      e.mesh.position.set(e.x, e.y, e.z);
+      // 脚步+心跳(最近的追捕者)
+      if (sameFloor && dist < 20 && speed > 0.1) { CH2.stepT -= dt;
+        if (CH2.stepT <= 0) { Game.Audio.guardStep(Math.max(0.04, 1 - dist / 20), 0, Math.min(1, dist / 20));
+          CH2.stepT = Math.max(0.32, Math.min(0.68, 1.5 / Math.max(0.8, speed))); } }
+      if (sameFloor && dist < 13) { CH2.heartT -= dt;
+        if (CH2.heartT <= 0) { Game.Audio.heartbeat(Math.max(0.15, Math.min(1, (e.state === 'chase' ? 0.55 : 0) + (1 - dist / 13) * 0.75)));
+          CH2.heartT = Math.max(0.38, Math.min(1.1, 0.34 + dist * 0.055 - (e.state === 'chase' ? 0.14 : 0))); } }
+      Game.Audio.setDread(e.state === 'chase' ? 1 : Math.max(0, 1 - dist / 11));
+    }
+    function updateChapter2(dt, t) {
+      if (!CH2.built) return;
+      // 护工巡逻(内应: 撞见故意转身)
+      const n = CH2.nurse, nw = CH2_NURSE_WP[n.wp % CH2_NURSE_WP.length];
+      const nd = Math.hypot(n.x - player.pos.x, n.z - player.pos.z);
+      if (nd < 2.6 && !player.inBasement && player.floorIndex === 0) {
+        n.mesh.rotation.y += dt * 2.2; // 故意转身装没看见
+        if (!n.met && CH2.stage >= 3) ch2Say('护工', '……你来了。过来，我有话说。', 20);
+      } else if (ch2Move(n, OX + nw[0], nw[1], nw[2], 1.05, dt)) n.wp = (n.wp + 1) % CH2_NURSE_WP.length;
+      n.mesh.position.set(n.x, 0, n.z);
+      const fwdX = Math.sin(n.mesh.rotation.y), fwdZ = Math.cos(n.mesh.rotation.y);
+      CH2.wheelchair.position.set(n.x + fwdX * 0.62, 0, n.z + fwdZ * 0.62);
+      CH2.wheelchair.rotation.y = n.mesh.rotation.y;
+      // 追捕者
+      if (!window.__mpActive) ch2ChaserUpdate(CH2.guard, dt, { name: '保安', patrol: DIFF().patrol, chase: DIFF().chase + 0.15, see: DIFF().see,
+        found: '家属探视？半夜探视？名单上没你名字。', gate: CH2.guard.gateGuard });
+      if (CH2.guard2.mesh.visible && !window.__mpActive) ch2ChaserUpdate(CH2.guard2, dt, { name: '保安', patrol: DIFF().patrol * 0.92,
+        chase: DIFF().chase, see: DIFF().see - 0.5, found: '二楼也敢上来？站住！', wps: CH2_WP2 });
+      if (CH2.bossOn && !window.__mpActive) ch2ChaserUpdate(CH2.boss, dt, { name: '院长', patrol: 1.9, chase: DIFF().chase + 0.55, see: DIFF().see + 1.5,
+        found: '记者？出院名单正好缺一个。' });
+      // 老人呼吸/晃动
+      CH2.elders.forEach((e, i) => { e.mesh.userData.torso.rotation.x = 0.14 + Math.sin(t * 0.9 + i * 2) * 0.03;
+        e.mesh.userData.head.rotation.y = Math.sin(t * 0.35 + i * 1.7) * 0.3; });
+      if (CH2.clockHands) CH2.clockHands.rotation.z = -t * 0.105; // 挂钟走字
+      // 呼叫铃自己响
+      CH2.bellT -= dt;
+      if (CH2.bellT <= 0) { CH2.bellT = 55 + Math.random() * 55;
+        const b = CH2.bells[Math.floor(Math.random() * CH2.bells.length)];
+        Game.Audio.jingle(); showHint('🔔 楼上呼叫铃自己响了……保安被引过去了', 2.5);
+        ch2Noise(b.x, FH, b.z, 30); }
+      // 电视自己开
+      if (!CH2.tvDone && !player.inBasement && player.floorIndex === 0 &&
+          Math.hypot(player.pos.x - (OX - 15), player.pos.z + 6) < 4.5) { CH2.tvDone = true;
+        CH2.tvMat.color.setHex(0x8aa4b4); Game.Audio.sting();
+        showHint('活动室的电视自己开了，播的是十年前的新闻……', 3.5, 3);
+        setTimeout(() => { if (CH2.tvMat) CH2.tvMat.color.setHex(0x0a0c0e); }, 6000); }
+      // 镜子老人
+      if (!CH2.mirrorDone && CH2.mirrorPos && !player.inBasement && player.floorIndex === 1 &&
+          Math.hypot(player.pos.x - CH2.mirrorPos.x, player.pos.z - CH2.mirrorPos.z) < 2.4) { CH2.mirrorDone = true;
+        showHint('镜子里有个老人站在你身后——回头，什么都没有', 3.5, 3); Game.Audio.sting(); }
+      // 地下帘子呼吸
+      if (player.inBasement && Math.random() < dt * 0.08) Game.Audio.breath(0.35);
+      // 目标距离引导(地图大不迷路)
+      CH2.objT -= dt;
+      if (CH2.objT <= 0) { CH2.objT = 0.6;
+        const targets = [[OX - 17.6, 6.5], [OX - 15.1, -11], [OX + 8, 0.5], [OX + 10, -5], [CH2.nurse.x, CH2.nurse.z],
+          [OX - 6, -18.4], [OX + 10, -6], [OX, 34]];
+        const tg = targets[Math.min(CH2.stage, 7)];
+        const d = Math.round(Math.hypot(player.pos.x - tg[0], player.pos.z - tg[1]));
+        const base = objectiveEl.textContent.replace(/ · \d+m$/, '');
+        objectiveEl.textContent = base + ' · ' + d + 'm'; }
+      // 证据推进阶段
+      if (prog.evidence.has('ch2list') && CH2.stage < 1) { CH2.stage = 1; ch2Objective(); ch2Save(); }
+      if (prog.evidence.has('ch2protocol') && CH2.stage < 4) { CH2.stage = 4; ch2Objective(); showHint('协议到手。去找护工小芬，她写了那封信', 3.5, 3); ch2Save(); }
+      // 逃出大门
+      if (CH2.record && !won && !player.inBasement && player.pos.z > 33.4 && Math.abs(player.pos.x - OX) < 4) {
+        won = true; ch2ClearSave(); if (window.__mpActive && window.MPGame) MPGame.onLocalEscape();
+        startEnding(prog.evidence.size >= 5);
+      }
+    }
+    window.__game.ch2 = CH2;
+    window.__game.startChapter2 = startChapter2;
+    window.__game.chapter = () => chapter;
+    window.__game.ch2Interact = ch2DoInteract; window.__game.ch2Target = ch2InteractTarget;
+
+    { const b2 = document.getElementById('btn-start2'); if (b2) b2.addEventListener('click', () => startChapter2(false));
+      const c2 = document.getElementById('btn-continue2');
+      if (c2) { try { if (localStorage.getItem('campus_ch2_save_v1')) c2.style.display = 'block'; } catch (e) {}
+        c2.addEventListener('click', () => startChapter2(true)); } }
 
     function animate() {
       scheduleAnimate();
@@ -11262,7 +12083,7 @@ Game.Story = {
         Game.Audio.land(Math.min(1.1, 0.45 + player.planarSpeed / 6), _ls); } // v2.6.7 落地闷响按材质
       wasGrounded = player.grounded;
       // v2.6 潜入目标:进教学楼后切换到储物间钥匙
-      if (!prog.enteredBuilding && !player.inBasement && Math.abs(player.pos.x) < 8.5 && player.pos.z < 10.5 && player.pos.z > -36) {
+      if (chapter === 1 && !prog.enteredBuilding && !player.inBasement && Math.abs(player.pos.x) < 8.5 && player.pos.z < 10.5 && player.pos.z > -36) {
         prog.enteredBuilding = true; updateObjective();
         showHint('进来了……去一楼储物间，西侧走廊尽头。蹲下走，动静小', 3.5);
         scheduleSave();
@@ -11271,10 +12092,10 @@ Game.Story = {
       for (const k of world.keys) { if (k.taken) continue; k.mesh.rotation.y += dt * 2.2; k.mesh.position.y = k.y + Math.sin(t * 2.6 + k.x) * 0.05;
         const _halo = k.mesh.userData.halo; if (_halo) { const _hs = 0.58 + Math.sin(t * 3.4 + k.x) * 0.1; _halo.scale.set(_hs, _hs, 1); _halo.material.opacity = 0.68 + Math.sin(t * 3.4 + k.x) * 0.22; } }
       // 广播员事件：每60-120秒随机触发
-      if (gameTime >= nextBroadcastAt) { triggerBroadcast(); nextBroadcastAt = gameTime + 105 + Math.random() * 75; }
+      if (chapter === 1 && gameTime >= nextBroadcastAt) { triggerBroadcast(); nextBroadcastAt = gameTime + 105 + Math.random() * 75; }
       if (broadcastHideAt && gameTime > broadcastHideAt) { _bcBar.style.opacity = '0'; broadcastHideAt = 0; }
       // 动态恐怖事件：45–100秒随机触发，保安追击/躲藏时顺延
-      if (gameTime >= nextEventAt) {
+      if (chapter === 1 && gameTime >= nextEventAt) {
         if (G.state === 'chase' || G.state === 'hunt' || hiddenSpot) nextEventAt = gameTime + 12;
         else { triggerDynamicEvent(); nextEventAt = gameTime + 80 + Math.random() * 65; } // v2.6.7 动态事件稀疏化
       }
@@ -11335,8 +12156,8 @@ Game.Story = {
       if (player.coneMat) player.coneMat.uniforms.uTime.value = t;
       updateEvidenceMarkers(t);
       if (world.loadGuardModel) world.loadGuardModel(); // v2.6.1 进游戏后才载保安模型
-      if (window.MPGame && MPGame.active()) MPGame.update(dt, t); else updateGuard(dt, t);
-      updateFolk(dt, t); updateLookUpScare(dt); updateScares(dt, t);
+      if (window.MPGame && MPGame.active()) { MPGame.update(dt, t); if (chapter === 2) updateChapter2(dt, t); } else if (chapter === 2) updateChapter2(dt, t); else updateGuard(dt, t);
+      if (chapter === 1) { updateFolk(dt, t); updateLookUpScare(dt); updateScares(dt, t); }
       if (world.basement.redLight) world.basement.redLight.intensity = 0.95 + Math.sin(t * 2.1) * 0.3;
       promptT -= dt;
       if (promptT <= 0) { promptT = 0.6; const tg = interactTarget();
@@ -11352,11 +12173,19 @@ Game.Story = {
         else if (tg === 'ladder') showHint(hidden.ladderPlaced ? '✋ 按互动键：爬梯子翻墙（动静大，保安会来）' : '✋ 按互动键：搬梯子搭围栏（约8秒，动静很大）', 0.7, 1, true);
         else if (tg === 'drainKey') showHint('✋ 按互动键：翻找' + hidden.keySpot.label, 0.7, 1, true);
         else if (tg === 'drainDoor') showHint(hidden.hasDrainKey ? '✋ 按互动键：用排水道钥匙开铁门' : '🔒 排水道铁门锁着，钥匙在二楼', 0.7, 1, true);
+        else if (tg === 'ch2door') showHint(CH2.hasKey ? '✋ 按互动键：用钥匙开暗门' : '🔒 「配电间」锁着', 0.7, 1, true);
+        else if (tg === 'ch2up') showHint('✋ 按互动键：上楼回洗衣房', 0.7, 1, true);
+        else if (tg === 'ch2nurse') showHint('✋ 按互动键：跟护工小芬说话', 0.7, 1, true);
+        else if (tg === 'ch2elder') showHint('✋ 按互动键：听老人说话', 0.7, 1, true);
+        else if (tg === 'ch2bell') showHint('✋ 按互动键：按呼叫铃引开保安', 0.7, 1, true);
+        else if (tg === 'ch2bottles') showHint('✋ 按互动键：查看编号药瓶', 0.7, 1, true);
+        else if (tg === 'ch2room') showHint('✋ 按互动键：查看周阿婆的床位', 0.7, 1, true);
+        else if (tg === 'ch2record') showHint('✋ 按互动键：翻看观察记录', 0.7, 1, true);
         else if (tg === 'student') showHint('✋ 按互动键：跟那个学生说话', 0.7, 1, true);
         else if (tg === 'hide') { const h = nearHideSpot(); if (h) showHint('✋ 按互动键：躲进' + h.label, 0.7, 1, true); }
         else clearPromptHint(); } // 离开互动范围:提示立刻清掉,不残留
       updateEscapeGuide();
-      if (secretFound && !won && !cutscene.active && !hidden.active && !player.inBasement && player.pos.z > 30.2 && Math.abs(player.pos.x) < 7.5) {
+      if (chapter === 1 && secretFound && !won && !cutscene.active && !hidden.active && !player.inBasement && player.pos.z > 30.2 && Math.abs(player.pos.x) < 7.5) {
         maybeHiddenEscape(); // v2.6.6 到南门先掷隐藏剧情(1/5+保底),没触发才走接应过场
       }
       refreshDebug();
@@ -11373,8 +12202,8 @@ Game.Story = {
         if (hideLeft <= 0) {
           const _spot = hiddenSpot; exitHide();
           showHint('⚠️ 躲不下去了，被迫出来！', 2.5, 3); Game.Audio.breath(true);
-          if (G.state !== 'chase') guardInvestigate(_spot.exitX, _spot.floor * FH, _spot.exitZ, 4); // 弄出动静,保安来搜
-          guardSay('……刚才，是不是有声音？', 'hideout', 35, 0.6);
+          if (chapter === 2) ch2Noise(_spot.exitX, _spot.floor * FH, _spot.exitZ, 14);
+          else { if (G.state !== 'chase') guardInvestigate(_spot.exitX, _spot.floor * FH, _spot.exitZ, 4); guardSay('……刚才，是不是有声音？', 'hideout', 35, 0.6); }
         }
       }
       if (hiddenSpot) { // 柜内真实感：门缝视差+呼吸+保安影子掠过
@@ -11414,8 +12243,8 @@ Game.Story = {
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel,#help-panel,#detail-panel,#pause-overlay,#ending-paper-wrap,#multi-panel,#account-panel,#account-setup')) return; e.preventDefault(); }, { passive: false });
   }
-  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v9').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
-  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=9', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v10').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=10', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
   function bootInit() { if (window.BootUI) BootUI.step('游戏文件已下载，正在启动', 8); requestAnimationFrame(() => setTimeout(() => { try { init(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
 })();
 </script>
@@ -11424,8 +12253,8 @@ Game.Story = {
 /* v2.6.5 自动更新: 打开时比对 version.json 的 build, 有新版自动刷新一次(防循环),
    桌面 PWA 图标打开也能更新, 不用再点新链接。离线/APK/file:// 静默跳过。 */
 (function () {
-  var CURRENT_VERSION = '2.7.2';
-  var CURRENT_BUILD = 49;
+  var CURRENT_VERSION = '2.8.0';
+  var CURRENT_BUILD = 50;
   window.__build = CURRENT_BUILD;
   var pending = null;        // {version, build, notes}
   var checking = false;
@@ -11574,6 +12403,8 @@ Game.Story = {
     { id: 'night_owl', icon: '夜', name: '凌晨的稿子', desc: '在凌晨 0 点到 5 点之间通关' },
     { id: 'mp_first_win', icon: '胜', name: '联机首胜', desc: '双人联机赢下第一局' },
     { id: 'mp_win5', icon: '连', name: '夜巡常客', desc: '双人联机累计赢 5 局' },
+    { id: 'ch2_clear', icon: '院', name: '出院名单', desc: '通关第二章《出院名单》' },
+    { id: 'ch2_true', icon: '药', name: '编号之外', desc: '第二章集齐 5 份证据，达成真结局' },
     { id: 'special_1', icon: '？', name: '特殊成就 · 未揭晓', desc: '敬请期待', special: true },
     { id: 'special_2', icon: '？', name: '特殊成就 · 未揭晓', desc: '敬请期待', special: true },
     { id: 'special_3', icon: '？', name: '特殊成就 · 未揭晓', desc: '敬请期待', special: true }
