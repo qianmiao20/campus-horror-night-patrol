@@ -519,6 +519,26 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
   }
   body.desktop #menu-fullscreen-tip{display:none}
 
+  /* v2.7.1 联机优化: 简约细线, 纯黑平面, 无渐变无发光 */
+  .multi-sec{margin-top:16px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+  .multi-sec h3{font-family:"Songti SC","STSong","SimSun",serif;font-weight:400;letter-spacing:5px;font-size:15px;color:#ece5d8;margin:0 0 8px}
+  .multi-note{font-size:11.5px!important;color:#7d786e!important;letter-spacing:1px}
+  .multi-link{flex:1;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:2px;background:#0a0a0b;color:#c9bfa8;font-size:12.5px;padding:0 10px;font-family:ui-monospace,monospace}
+  .multi-input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:2px;background:#0a0a0b;color:#ece5d8;font-size:14px;letter-spacing:1px;padding:0 10px;font-family:inherit}
+  #multi-mycode{font-family:ui-monospace,monospace;color:#ece5d8;letter-spacing:1px;user-select:all}
+  .friend-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+  .friend-row .f-name{flex:1;min-width:0;color:#ece5d8;font-size:14px;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .friend-row .f-code{color:#7d786e;font-size:11px;font-family:ui-monospace,monospace}
+  .friend-row button{min-height:38px;padding:6px 12px;background:#17181c;border:1px solid rgba(255,255,255,.22);border-radius:2px;color:#e8e2d8;font-size:13px;letter-spacing:2px;cursor:pointer;font-family:inherit}
+  #mp-voice-bar{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:34;display:none;align-items:center;gap:8px}
+  #mp-voice-bar button{min-height:40px;padding:7px 13px;background:rgba(8,8,10,.55);border:1px solid rgba(255,255,255,.3);border-radius:2px;color:#ece5d8;font-size:13px;letter-spacing:2px;cursor:pointer;font-family:inherit}
+  #mp-voice-bar button.on{border-color:#ece5d8;box-shadow:inset 2px 0 0 #a33}
+  #mp-speak-dot{width:8px;height:8px;border-radius:50%;background:#55524b;flex:0 0 auto}
+  #mp-speak-dot.talking{background:#c84040}
+  #mp-quickchat{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));z-index:35;display:none;flex-direction:column;gap:6px}
+  #mp-quickchat button{min-height:38px;padding:7px 14px;background:rgba(10,10,11,.88);border:1px solid rgba(255,255,255,.25);border-radius:2px;color:#ece5d8;font-size:13.5px;letter-spacing:2px;cursor:pointer;font-family:inherit;text-align:left}
+  #mp-chat-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:36;display:none;color:#efe9dd;font-size:16px;letter-spacing:2px;text-shadow:0 1px 8px #000;pointer-events:none;white-space:nowrap}
+  #mp-chat-toast b{color:#c8a86a;font-weight:400}
   /* v2.4.1 安卓联机面板滚动 + 保安听觉方位 */
   #multi-panel{touch-action:pan-y;overflow:hidden}
   .multi-box{max-height:calc(100% - 4px);overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
@@ -711,7 +731,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
         <button class="pause-btn" id="btn-layout-reset" style="min-width:0;flex:1;padding:10px 0">恢复默认</button>
       </div>
       <p class="hint" style="color:#5c636b;font-size:12px">点「自定义键位」后拖动按钮挪位置，滑杆调大小，自动保存。</p>
-      <label>版本更新（当前 v2.7.0）</label>
+      <label>版本更新（当前 v2.7.1）</label>
       <div style="display:flex;gap:8px">
         <button class="pause-btn on" id="btn-auto-update" style="min-width:0;flex:1;padding:10px 0">自动更新：开</button>
         <button class="pause-btn" id="btn-check-update" style="min-width:0;flex:1;padding:10px 0">检查更新</button>
@@ -740,7 +760,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.7.0 · 账号测试版</div>
+    <div id="version-badge">v2.7.1 · 联机优化版</div>
     <button id="update-banner" type="button"></button>
     <button id="account-btn" type="button" aria-label="我的"><span class="acc-ava" id="account-btn-ava"></span><span><span id="account-btn-name">夜行人记者</span><small>我的 · 成就</small></span></button>
     <div id="menu-loading" style="position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(210,218,208,.5);font-size:11px;letter-spacing:2px;z-index:2"></div>
@@ -791,11 +811,20 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
     <div class="multi-row"><input id="multi-join-code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="6位数字" autocomplete="off" enterkeyhint="go"><button class="multi-btn" id="btn-multi-join">加入房间</button></div>
     <div id="multi-status">还没连接。创建或加入一个房间。</div>
     <div class="multi-row"><button class="multi-btn primary" id="btn-multi-start" disabled>开始联机</button></div>
-    <p>保安速度比记者步行快、比奔跑慢；记者的爆闪能晃瞎保安 3 秒。抓到记者保安胜，记者跑到南门记者胜。</p>
+    <div class="multi-row" id="multi-invite-row" style="display:none"><input class="multi-link" id="multi-invite-link" readonly><button class="multi-btn" id="btn-multi-copy" style="flex:0 0 auto;min-width:96px">复制邀请链接</button></div>
+    <p>保安速度比记者步行快、比奔跑慢；记者的爆闪能晃瞎保安 2.6 秒。抓到记者保安胜，记者跑到南门记者胜。</p>
+    <div class="multi-sec"><h3>好 友</h3>
+      <p>我的好友码 <span id="multi-mycode">—</span> <button class="multi-btn" id="btn-copy-mycode" style="min-width:0;min-height:34px;padding:4px 10px;font-size:12.5px">复制</button></p>
+      <div class="multi-row"><input class="multi-input" id="friend-code-input" placeholder="朋友的好友码，如 迁淼记者#A1B2C3" autocomplete="off"><input class="multi-input" id="friend-remark-input" placeholder="备注（可空）" maxlength="10" autocomplete="off" style="flex:0 1 110px"><button class="multi-btn" id="btn-friend-add" style="flex:0 0 auto;min-width:84px">添加</button></div>
+      <div id="friend-list"></div>
+      <p class="multi-note">好友只存在这台手机上，看不到对方在不在线。点「邀请」建房并复制链接，发给朋友点开就进。</p>
+    </div>
     <button class="panel-back" id="btn-multi-back">返 回</button>
   </div></div>
   <div id="multi-hud"></div><div id="guard-sense"><span id="guard-sense-arrow">▲</span><span id="guard-sense-text"></span></div><div id="multi-blind"></div>
-  <div id="multi-result"><div class="multi-result-box"><h2 id="multi-result-title">联机结束</h2><p id="multi-result-text"></p><button class="multi-btn primary" id="btn-multi-menu">返回主菜单</button></div></div>
+  <div id="multi-result"><div class="multi-result-box"><h2 id="multi-result-title">联机结束</h2><p id="multi-result-text"></p><p id="multi-rematch-status" style="color:#c9bfa8;font-size:13px;letter-spacing:1px"></p><div class="multi-row" style="justify-content:center"><button class="multi-btn primary" id="btn-multi-rematch">换边再来</button><button class="multi-btn" id="btn-multi-menu">返回主菜单</button></div></div></div>
+  <div id="mp-voice-bar"><span id="mp-speak-dot"></span><button id="btn-mp-mic" type="button">语音 关</button><button id="btn-mp-chat" type="button">喊话</button></div>
+  <div id="mp-quickchat"></div><div id="mp-chat-toast"></div>
   <div id="vignette"></div>
   <div id="film-grain"></div>
   <div id="objective">🎯 去一楼储物间找校长室钥匙 · 证据 0/5</div>
@@ -841,6 +870,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
         <span>被发现 <b id="stat-spotted">0 次</b></span><span id="stat-route-wrap" style="display:none">路线 <b id="stat-route">-</b></span><span class="ending-grade">评价 <b id="stat-grade">C</b></span>
       </div>
       <div class="ending-actions">
+        <button id="btn-ending-rematch" style="display:none">换边再来</button>
         <button id="btn-ending-restart">再来一夜</button>
         <button id="btn-ending-menu">返回主菜单</button>
       </div>
@@ -8029,14 +8059,14 @@ Game.Story = {
           }
         } else if (G.hearPauseT > 0) { speed = 0; }
         else { speed = 3.4 * DIFF().chase / 4.2; guardPathTo(G.inv.x, G.inv.y, G.inv.z, speed, dt); }
-        if (sameFloor && dist < 0.9 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
+        if (sameFloor && dist < 1.05 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
       } else if (G.state === 'search') {
         speed = 2.3 * DIFF().chase / 4.2; G.searchT -= dt;
         if (!G.searchPt || Math.hypot(G.searchPt.x - G.x, G.searchPt.z - G.z) < 0.7) {
           G.searchPt = { x: Math.max(-7, Math.min(7, G.lastX + (Math.random() - 0.5) * 7)), y: G.lastY, z: Math.max(-23, Math.min(6, G.lastZ + (Math.random() - 0.5) * 9)) };
         }
         guardPathTo(G.searchPt.x, G.searchPt.y, G.searchPt.z, speed, dt);
-        if (sameFloor && dist < 0.9 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
+        if (sameFloor && dist < 1.05 && !player.hidden && gameTime >= hideGraceUntil) { onCaught(); return; }
         if (G.searchT <= 0) goPatrol();
       } else if (G.stareT > 0) { // 巡逻中突然停下歪头盯人(真保安式诡异,不僵尸)
         G.stareT -= dt; speed = 0;
@@ -10183,7 +10213,8 @@ Game.Story = {
     // 全部订阅/发布, 消息带唯一 id 去重。任意一个 broker 两边都通, 联机就能通。
     // 不再依赖 WebRTC/PeerJS(已整段删除, 文件还小了约93KB); relay 延迟约100-300ms,
     // 位置插值已有, 对这个游戏可接受。单机模式零网络: 不点联机就不连任何 broker。
-    const MP_VER = '2.6.1';
+    const MP_VER = '2.7.1'; // v2.7.1 联机优化:双方同版本才进(语音/换边协议)
+    // v2.7.1 优先级: 国内可达的 EMQX 中国/全球先连竞速, 其余后台补连(443 兜底校园网)
     const MP_BROKERS = [
       'wss://broker-cn.emqx.io:8084/mqtt',   // EMQX 国内节点(沙箱实测回环通)
       'wss://broker.emqx.io:8084/mqtt',      // EMQX 全球(沙箱实测回环通)
@@ -10194,7 +10225,9 @@ Game.Story = {
     const MP = { active:false, started:false, over:false, host:false, role:'reporter', code:'', connected:false,
       remote:null, remoteCur:null, lastSend:0, lastRecv:0, blindUntil:0, evidence:0, resultSent:false,
       phase:'idle', myId:'', peerId:null, seq:0, seen:new Set(), brokers:[], fakeBus:null,
-      t0:0, statusTimer:0, presenceTimer:0, joinTimer:0, stepTimer:0, sawPresence:false, verBad:false, dropped:false };
+      t0:0, statusTimer:0, presenceTimer:0, joinTimer:0, stepTimer:0, sawPresence:false, verBad:false, dropped:false,
+      joinT0:0, connectedSecs:null, remoteAt:0, lastX:0, lastZ:0, velX:0, velZ:0, resultCounted:false, snaps:[], smoothSpd:0, lastFrameAt:0,
+      rematchState:'', reconnecting:false, warm:[], warmAdopted:false };
     window.__mpActive = false;
     const mpEl = id => document.getElementById(id);
     const mpStatus = t => { const e = mpEl('multi-status'); if (e) e.textContent = t; };
@@ -10209,6 +10242,27 @@ Game.Story = {
     function mpTopic(side) { return 'weikangao/v1/' + MP.code + '/' + side; }
     function mpBrokerOk() { return MP.fakeBus ? 1 : MP.brokers.filter(b => b.open).length; }
     function mpBrokerTotal() { return MP.fakeBus ? 1 : MP_BROKERS.length; }
+    function mpInviteLink() {
+      let base = location.origin + location.pathname;
+      if (!/^https?:$/.test(location.protocol)) base = 'https://qianmiao20.github.io/campus-horror-night-patrol/';
+      return base + '?room=' + MP.code + (/[?&]mpfake=1/.test(location.search) ? '&mpfake=1' : '');
+    }
+    function mpShowInvite() {
+      const row = mpEl('multi-invite-row'), inp = mpEl('multi-invite-link');
+      if (!row || !inp) return;
+      if (MP.host && MP.code && MP.phase !== 'idle') { inp.value = mpInviteLink(); row.style.display = 'flex'; }
+      else row.style.display = 'none';
+    }
+    function mpCopyText(text, okMsg) {
+      const done = () => mpStatus(okMsg);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => mpCopyFallback(text, done));
+      else mpCopyFallback(text, done);
+    }
+    function mpCopyFallback(text, done) {
+      try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
+      } catch (e) { mpStatus('复制失败，长按链接手动复制：' + text); }
+    }
 
     // ---- 极简 MQTT 3.1.1 over WebSocket: CONNECT/SUBSCRIBE/PUBLISH QoS0/PINGREQ ----
     const _te = new TextEncoder(), _td = new TextDecoder();
@@ -10220,8 +10274,8 @@ Game.Story = {
       out[0] = type; out.set(rem, 1); out.set(body, 1 + rem.length); return out;
     }
     function mqttConcat(parts) { let n = 0; parts.forEach(p => n += p.length); const out = new Uint8Array(n); let o = 0; parts.forEach(p => { out.set(p, o); o += p.length; }); return out; }
-    function mpBrokerConnect(url) {
-      const B = { url, ws:null, open:false, dead:false, buf:new Uint8Array(0), pingTimer:0, retryTimer:0, fails:0 };
+    function mpBrokerConnect(url, warm) {
+      const B = { url, ws:null, open:false, dead:false, buf:new Uint8Array(0), pingTimer:0, retryTimer:0, fails:0, latency:1e9, connectAt:0, warm: !!warm };
       const subscribe = () => {
         if (!B.ws || B.ws.readyState !== 1) return;
         const body = mqttConcat([new Uint8Array([0, 1]), mqttEncStr(mpTopic('h')), new Uint8Array([0]),
@@ -10237,11 +10291,11 @@ Game.Story = {
       B.close = () => { B.dead = true; clearInterval(B.pingTimer); clearTimeout(B.retryTimer);
         try { if (B.ws) { B.ws.onopen = B.ws.onmessage = B.ws.onclose = B.ws.onerror = null; B.ws.close(); } } catch (e) {} B.open = false; };
       const connect = () => {
-        if (B.dead || MP.phase === 'idle') return;
+        if (B.dead || (MP.phase === 'idle' && !B.warm)) return;
         let ws;
         try { ws = new WebSocket(url, 'mqtt'); } catch (e) { scheduleRetry(); return; }
-        B.ws = ws; ws.binaryType = 'arraybuffer'; B.buf = new Uint8Array(0);
-        const connTimeout = setTimeout(() => { try { ws.close(); } catch (e) {} }, 12000); // 连不上12秒换一轮重试, 不无限挂
+        B.ws = ws; ws.binaryType = 'arraybuffer'; B.buf = new Uint8Array(0); B.connectAt = performance.now();
+        const connTimeout = setTimeout(() => { try { ws.close(); } catch (e) {} }, 8000); // v2.7.1 连不上8秒换一轮, 竞速不干等
         ws.onopen = () => {
           const vh = mqttConcat([mqttEncStr('MQTT'), new Uint8Array([4, 0x02, 0, 30])]); // 3.1.1, clean session, keepalive 30s
           try { ws.send(mqttPacket(0x10, mqttConcat([vh, mqttEncStr(mpRandId())]))); } catch (e) {}
@@ -10258,7 +10312,7 @@ Game.Story = {
             B.buf = B.buf.slice(pos + remLen);
             if (type === 0x20) { // CONNACK
               clearTimeout(connTimeout);
-              if (body[1] === 0) { B.open = true; B.fails = 0; subscribe(); mpOnBrokerChange();
+              if (body[1] === 0) { B.open = true; B.fails = 0; B.latency = performance.now() - B.connectAt; if (MP.code) subscribe(); mpOnBrokerChange();
                 clearInterval(B.pingTimer);
                 B.pingTimer = setInterval(() => { try { if (ws.readyState === 1) ws.send(new Uint8Array([0xc0, 0])); } catch (e) {} }, 20000);
               } else { try { ws.close(); } catch (e) {} }
@@ -10275,13 +10329,27 @@ Game.Story = {
         ws.onclose = onDown; ws.onerror = () => { try { ws.close(); } catch (e) {} };
       };
       const scheduleRetry = () => {
-        if (B.dead || MP.phase === 'idle') return;
+        if (B.dead || (MP.phase === 'idle' && !B.warm)) return;
         B.fails++;
         clearTimeout(B.retryTimer);
-        B.retryTimer = setTimeout(connect, Math.min(15000, 2000 + B.fails * 1500) + Math.random() * 1000); // 断线自动重连, 退避
+        B.retryTimer = setTimeout(connect, Math.min(12000, 700 + B.fails * 1200) + Math.random() * 600); // v2.7.1 断线快速重连+退避
       };
       connect();
       return B;
+    }
+    function mpBrokerConnectDelayed(url, i) {
+      // 先占位返回可关闭的壳, 到时再真连; 已有 broker 通了也补连(对方可能只通那台)
+      const shell = { url, open:false, latency:1e9, dead:false, _real:null,
+        publish: (t, p) => { if (shell._real) shell._real.publish(t, p); },
+        subscribe: () => { if (shell._real) shell._real.subscribe(); },
+        close: () => { shell.dead = true; clearTimeout(shell._timer); if (shell._real) shell._real.close(); shell.open = false; } };
+      shell._timer = setTimeout(() => {
+        if (shell.dead || MP.phase === 'idle') return;
+        const real = mpBrokerConnect(url); shell._real = real;
+        Object.defineProperty(shell, 'open', { get: () => real.open });
+        Object.defineProperty(shell, 'latency', { get: () => real.latency });
+      }, 700 * (i - 1));
+      return shell;
     }
     function mpConnectBrokers() {
       mpCloseBrokers();
@@ -10292,15 +10360,29 @@ Game.Story = {
         MP.fakeBus = bc;
         return;
       }
-      MP.brokers = MP_BROKERS.map(mpBrokerConnect);
+      if (MP.warm.length) { // v2.7.1 预热的 broker 直接接管, 省掉 TLS+握手等待
+        MP.brokers = MP.warm.slice(); MP.warmAdopted = true;
+        MP.warm.forEach(b => { b.warm = false; if (b.open) b.subscribe(); });
+        for (let i = MP.warm.length; i < MP_BROKERS.length; i++) MP.brokers.push(mpBrokerConnectDelayed(MP_BROKERS[i], i));
+        return;
+      }
+      MP.brokers = MP_BROKERS.map((url, i) => { // 竞速: 前两台(EMQX)立即连, 其余错峰后台补连
+        if (i < 2) return mpBrokerConnect(url);
+        return mpBrokerConnectDelayed(url, i);
+      });
+    }
+    function mpWarmBrokers() { // 打开联机面板就预连前3台, 点创建/加入时秒进
+      if (MP.warm.length || MP.phase !== 'idle' || /[?&]mpfake=1/.test(location.search)) return;
+      MP.warm = MP_BROKERS.slice(0, 3).map(url => mpBrokerConnect(url, true));
     }
     function mpCloseBrokers() {
       MP.brokers.forEach(b => b.close()); MP.brokers = [];
+      if (MP.warmAdopted) { MP.warm = []; MP.warmAdopted = false; }
       if (MP.fakeBus) { try { MP.fakeBus.close(); } catch (e) {} MP.fakeBus = null; }
     }
     function mpPublishRaw(topic, payload) {
       if (MP.fakeBus) { try { MP.fakeBus.postMessage({ topic, payload }); } catch (e) {} return; }
-      MP.brokers.forEach(b => b.publish(topic, payload));
+      MP.brokers.slice().sort((a, b) => a.latency - b.latency).forEach(b => b.publish(topic, payload)); // 快的先发, 全部发保可达
     }
     // 发游戏消息: 信封带唯一id(多broker去重)+发送者+版本; 关键消息重复3次防丢
     function mpSend(obj, critical) {
@@ -10340,17 +10422,17 @@ Game.Story = {
         if (env.ver !== MP_VER) { mpSendTo(env.from, { t:'verold' }); mpStatus('有人想加入，但对方版本旧。让他刷新到最新版再进（你保持这个页面打开）。'); return; }
         if (MP.peerId && MP.peerId !== env.from) { mpSendTo(env.from, { t:'full' }); return; }
         const first = MP.peerId !== env.from;
-        MP.peerId = env.from; MP.connected = true; MP.lastRecv = performance.now(); MP.dropped = false;
+        MP.peerId = env.from; MP.connected = true; MP.lastRecv = performance.now(); MP.dropped = false; MP.connectedSecs = ((Date.now() - MP.t0) / 1000).toFixed(1);
         mpSend({ t:'accept', hostRole: MP.role }, true);
-        if (first) { mpStatus((MP.peerName || '朋友') + ' 已加入！你是' + (MP.role === 'guard' ? '保安' : '记者') + '，对方是' + (MP.role === 'guard' ? '记者' : '保安') + '。点「开始联机」。'); mpRoleUI(); mpHud(); }
+        if (first) { mpStatus('已连接 · ' + (MP.peerName || '朋友') + ' 已加入 · 用时 ' + MP.connectedSecs + ' 秒。点「开始联机」。'); mpRoleUI(); mpHud(); }
         return;
       }
       if (d.t === 'accept') {
         if (MP.host || MP.phase !== 'joining') return;
-        MP.peerId = env.from; MP.connected = true; MP.phase = 'connected'; MP.lastRecv = performance.now();
+        MP.peerId = env.from; MP.connected = true; MP.phase = 'connected'; MP.lastRecv = performance.now(); MP.connectedSecs = ((Date.now() - MP.t0) / 1000).toFixed(1);
         clearInterval(MP.joinTimer);
         MP.role = d.hostRole === 'guard' ? 'reporter' : 'guard';
-        mpStatus('已连接！房主 ' + (MP.peerName || '') + ' 是' + (d.hostRole === 'guard' ? '保安' : '记者') + '，你是' + (MP.role === 'guard' ? '保安' : '记者') + '。等房主开始…（保持页面打开）');
+        mpStatus('已连接 · 房主 ' + (MP.peerName || '') + ' 是' + (d.hostRole === 'guard' ? '保安' : '记者') + '，你是' + (MP.role === 'guard' ? '保安' : '记者') + ' · 用时 ' + MP.connectedSecs + ' 秒。等房主开始…');
         mpRoleUI(); mpHud(); return;
       }
       if (d.t === 'full') { if (MP.phase === 'joining') mpCancel('这个房间已经有人加入了，满员。让朋友重新建一个房间再进。'); return; }
@@ -10385,23 +10467,33 @@ Game.Story = {
       if (bj) { bj.disabled = false; bj.textContent = MP.phase === 'joining' ? '连接中…点此取消' : '加入房间'; }
     }
     function mpElapsed() { return Math.floor((Date.now() - MP.t0) / 1000); }
-    function mpOnBrokerChange() { mpTickStatus(); }
+    function mpOnBrokerChange() {
+      mpTickStatus();
+      if (MP.started && !MP.over) {
+        const ok = mpBrokerOk();
+        if (ok === 0 && !MP.reconnecting) { MP.reconnecting = true; showHint('连接断了，正在自动重连…别关页面', 5, 3); }
+        else if (ok > 0 && MP.reconnecting) { MP.reconnecting = false; showHint('已重连，继续。', 2.5, 2); mpSend({ t:'ping' }, true); }
+      }
+    }
+    window.addEventListener('online', () => { // 网络恢复立即重连 broker, 不等退避
+      if (MP.phase !== 'idle' && !MP.fakeBus && mpBrokerOk() === 0) mpConnectBrokers();
+    });
     function mpTickStatus() {
-      const ok = mpBrokerOk(), total = mpBrokerTotal(), secs = mpElapsed();
+      const ok = mpBrokerOk(), secs = mpElapsed();
       if (MP.phase === 'creating') {
         if (ok >= 1) { MP.phase = 'hosting';
-          const c = mpEl('multi-code'); c.textContent = MP.code; c.style.display = 'block';
-          mpStatus('房间码 ' + MP.code + '，发给朋友让他加入。你是' + (MP.role === 'guard' ? '保安' : '记者') + '。等朋友进来…（服务器 ' + ok + '/' + total + ' 通，保持页面打开）');
+          const c = mpEl('multi-code'); c.textContent = MP.code; c.style.display = 'block'; mpShowInvite();
+          mpStatus('已建房 · 你是' + (MP.role === 'guard' ? '保安' : '记者') + ' · 等朋友进来（房间码 ' + MP.code + '，或发邀请链接）');
           mpRoleUI();
-        } else mpStatus('正在连联机服务器…（' + ok + '/' + total + ' 通，已等 ' + secs + ' 秒。网络慢就多等一会儿，别关页面）');
+        } else mpStatus('第 1 步/共 2 步 · 连接服务器… ' + secs + ' 秒');
       } else if (MP.phase === 'hosting' && !MP.peerId) {
-        mpStatus('房间码 ' + MP.code + '，发给朋友让他加入。你是' + (MP.role === 'guard' ? '保安' : '记者') + '。等朋友进来…（服务器 ' + ok + '/' + total + ' 通，已等 ' + secs + ' 秒）');
+        mpStatus('等朋友进来… 房间码 ' + MP.code + '（已等 ' + secs + ' 秒）');
       } else if (MP.phase === 'joining') {
-        if (secs >= 45) { mpCancel('没找到房间，确认朋友已建房且房间码没错。（服务器 ' + ok + '/' + total + ' 通，已等 45 秒）可以点「加入房间」重试，或换个网络再试。'); return; }
-        if (MP.verBad) mpStatus('找到房间了，但对方版本旧，让他刷新到最新版再进。（已等 ' + secs + ' 秒）');
-        else if (ok === 0) mpStatus('正在连联机服务器…（0/' + total + ' 通，已等 ' + secs + ' 秒。换 Wi-Fi/流量试试，别关页面）');
-        else if (!MP.sawPresence) mpStatus('正在找房间 ' + MP.code + '…（服务器 ' + ok + '/' + total + ' 通，已等 ' + secs + ' 秒。朋友要先建房并保持页面打开）');
-        else mpStatus('找到房间了，等房主确认…（服务器 ' + ok + '/' + total + ' 通，已等 ' + secs + ' 秒）');
+        if (secs >= 45) { mpCancel('没找到房间。确认朋友已建房、房间码没错，再点「加入房间」重试。'); return; }
+        if (MP.verBad) mpStatus('对方版本旧，让他刷新到最新版再进。');
+        else if (ok === 0) mpStatus('第 1 步/共 3 步 · 连接服务器… ' + secs + ' 秒（连不上就换 Wi-Fi/流量试试）');
+        else if (!MP.sawPresence) mpStatus('第 2 步/共 3 步 · 找房间 ' + MP.code + '… ' + secs + ' 秒（朋友要先建房）');
+        else mpStatus('第 3 步/共 3 步 · 已找到房间，等房主确认… ' + secs + ' 秒');
       }
     }
     function mpStartTimers() {
@@ -10411,7 +10503,7 @@ Game.Story = {
     function mpReset() {
       clearInterval(MP.statusTimer); clearInterval(MP.presenceTimer); clearInterval(MP.joinTimer);
       mpCloseBrokers();
-      MP.phase = 'idle'; MP.connected = false; MP.peerId = null; MP.sawPresence = false; MP.verBad = false; MP.dropped = false;
+      MP.phase = 'idle'; MP.connected = false; MP.peerId = null; MP.sawPresence = false; MP.verBad = false; MP.dropped = false; MP.rematchState = ''; MP.reconnecting = false;
       MP.seen = new Set();
     }
     function mpCancel(msg) {
@@ -10419,7 +10511,7 @@ Game.Story = {
       const wasStarted = MP.started;
       mpReset();
       if (!wasStarted) { MP.host = false; }
-      mpEl('multi-code').style.display = 'none';
+      mpEl('multi-code').style.display = 'none'; mpShowInvite();
       mpStatus(msg || '已取消。可以重新创建/加入房间。');
       mpRoleUI(); mpHud();
     }
@@ -10434,7 +10526,7 @@ Game.Story = {
       mpConnectBrokers();
       clearInterval(MP.presenceTimer);
       const beat = () => mpSend({ t:'presence', hostRole: MP.role });
-      beat(); MP.presenceTimer = setInterval(beat, 1500); // 房主心跳: 加入方靠它找房
+      beat(); MP.presenceTimer = setInterval(beat, 800); // 房主心跳: 加入方靠它找房
       mpStartTimers(); mpTickStatus(); mpRoleUI();
     }
     function mpJoin() {
@@ -10451,7 +10543,7 @@ Game.Story = {
       mpConnectBrokers();
       clearInterval(MP.joinTimer);
       const ask = () => mpSend({ t:'join' });
-      ask(); MP.joinTimer = setInterval(ask, 1200); // 反复请求直到房主 accept 或45秒预算耗尽
+      ask(); MP.joinTimer = setInterval(ask, 500); // v2.7.1 更密的加入请求, 进房更快
       mpStartTimers();
       if (hadRoom) mpStatus('已取消你创建的房间，正在加入房间 ' + code + '…');
       else mpTickStatus();
@@ -10476,8 +10568,33 @@ Game.Story = {
       g.visible = false; world.scene.add(g);
       return { group: g, spot, legL, legR, armL, walkT: 0 };
     })();
+    function mpResetRound() { // v2.7.1 换边再来: 不刷新页面重置对局
+      prog.principalKey = false; prog.basementKey = false; prog.principalUnlocked = false;
+      prog.hatchUnlocked = false; prog.enteredBuilding = true; prog.evidence = new Set();
+      secretFound = false; caught = false; won = false; gameTime = 0; runStats.spotted = 0;
+      hidden.active = false; hidden.phase = ''; hidden.climbT = -1; hidden.drainT = -1;
+      world.keys.forEach(k => { k.taken = false; k.mesh.visible = true; });
+      if (world.basement && world.basement.folder) world.basement.folder.visible = true;
+      if (world.hatchChain) world.hatchChain.visible = true;
+      if (world.hatchDoor) world.hatchDoor.rotation.x = 0; hatchAnim = 0;
+      if (world.principalDoor) { world.principalDoor.group.rotation.y = 0; doorAnim = 0;
+        const list = world.collidersByFloor[2];
+        if (list && list.indexOf(world.principalDoor.collider) < 0) list.push(world.principalDoor.collider); }
+      if (world.batteries) world.batteries.forEach(b => { b.taken = false; if (b.mesh) b.mesh.visible = true; });
+      searchedSpots.clear(); notesFound = 0;
+      player.hidden = false; player.locked = false; player.lockPos = null; hiddenSpot = null;
+      if (player.setBattery) player.setBattery(100);
+      if (player.restoreStamina) player.restoreStamina();
+      document.getElementById('jumpscare').classList.remove('open');
+      document.getElementById('ending-overlay').classList.remove('open');
+      mpEl('multi-result').classList.remove('open');
+      cutscene.active = false;
+      inventory = [null, null, null, null, null, null]; renderInventory(); updateStatus();
+    }
     function mpStartLocal(role) {
-      MP.role = role; MP.active = true; MP.started = true; MP.over = false; MP.resultSent = false; MP.evidence = 0; MP.blindUntil = 0;
+      mpResetRound();
+      MP.role = role; MP.active = true; MP.started = true; MP.over = false; MP.resultSent = false; MP.resultCounted = false; MP.evidence = 0; MP.blindUntil = 0; MP.rematchState = '';
+      mpVoiceUI(); mpRematchUI();
       window.__mpActive = true;
       Game.Audio.unlock();
       mpPanelOpen(false); document.body.classList.add('in-game');
@@ -10495,20 +10612,37 @@ Game.Story = {
       } else {
         renderInventory();
         player.teleport(0, 0, 6, Math.PI, false);
-        player.speedMul = 1.4; // 4.2 m/s: 快于记者步行3.0, 慢于奔跑5.5
+        player.speedMul = 1.52; // v2.7.1 保安加强 4.56 m/s: 快于记者步行3.0, 慢于奔跑5.5(记者冲刺仍能甩开)
         guard.mesh.visible = false; // 第一人称当保安, 不显示自己模型挡视线
         mpReporter.group.visible = true;
         objectiveEl.textContent = '你是保安：抓住记者，别让他跑到南门';
         showHint('联机开始：你是保安，抓住记者！手电按 F，爆闪会晃瞎你', 5, 3);
         if (!player.flashlightOn) input.flashlight = true;
       }
-      MP.remote = null; MP.remoteCur = null; MP.lastSend = 0; MP.lastRecv = performance.now();
+      MP.remote = null; MP.remoteCur = null; MP.snaps = []; MP.smoothSpd = 0; MP.lastSend = 0; MP.lastRecv = performance.now();
       started = true; armFirstFrameWatchdog(); mpHud();
       try { const el = document.documentElement; if (el.requestFullscreen) { const p = el.requestFullscreen(); if (p && p.then) p.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {}); } } catch (e) {}
       if (!input.isTouch && canvas.requestPointerLock) { try { const _pl = canvas.requestPointerLock(); if (_pl && _pl.catch) _pl.catch(() => {}); } catch (e) {} }
     }
+    function mpCountResult(winner) {
+      if (MP.resultCounted) return; MP.resultCounted = true;
+      if (window.Account && Account.onMpResult) Account.onMpResult(winner === MP.role);
+    }
+    function mpRematchUI() {
+      const btns = [mpEl('btn-multi-rematch'), mpEl('btn-ending-rematch')];
+      const st = mpEl('multi-rematch-status');
+      btns.forEach(b => { if (!b) return;
+        b.style.display = MP.active ? '' : 'none';
+        if (MP.rematchState === 'asked') { b.textContent = '等对方确认…'; b.disabled = true; }
+        else if (MP.rematchState === 'incoming') { b.textContent = '确认换边再来'; b.disabled = false; }
+        else { b.textContent = MP.host ? '换边再来' : '换边再来（房主发起）'; b.disabled = !MP.host; }
+      });
+      if (st) st.textContent = MP.rematchState === 'incoming' ? '对方想换边再来一局，点确认就开始。'
+        : MP.rematchState === 'asked' ? '已邀请对方换边，等他确认…' : '';
+    }
     function mpShowResult(winner, text) {
-      if (MP.over) return; MP.over = true;
+      if (MP.over && MP.resultCounted) { /* 已结算 */ }
+      MP.over = true; mpCountResult(winner); mpRematchUI();
       const iWin = winner === MP.role;
       mpEl('multi-result-title').textContent = iWin ? '你赢了' : '你输了';
       mpEl('multi-result-text').textContent = text;
@@ -10518,10 +10652,25 @@ Game.Story = {
     }
     function mpFinish(winner, text, fromRemote) {
       if (MP.over) return;
+      MP.over = true; mpCountResult(winner);
       if (!fromRemote && !MP.resultSent) { MP.resultSent = true; mpSend({ t:'result', winner, text }, true); }
       if (MP.role === 'reporter' && winner === 'guard' && !caught) { onCaught(); }
       if (!(MP.role === 'reporter' && winner === 'reporter')) mpShowResult(winner, text); // 记者逃生走原过场/结算
-      else MP.over = true;
+      mpRematchUI();
+    }
+    function mpRematchClick() {
+      if (!MP.active || !MP.connected) { showHint('对方不在线，没法换边再来。', 3, 2); return; }
+      if (MP.rematchState === 'incoming') { // 加入方确认
+        MP.rematchState = '';
+        mpSend({ t:'rematch-accept' }, true);
+        const newRole = MP.role === 'guard' ? 'reporter' : 'guard';
+        showHint('换边再来！你是' + (newRole === 'guard' ? '保安' : '记者'), 3, 2);
+        mpStartLocal(newRole);
+        return;
+      }
+      if (!MP.host) return;
+      MP.rematchState = 'asked'; mpRematchUI();
+      mpSend({ t:'rematch' }, true);
     }
     function mpOnData(d) {
       if (!d || !d.t) return;
@@ -10534,7 +10683,9 @@ Game.Story = {
         mpStartLocal(MP.host ? MP.role : (d.hostRole === 'guard' ? 'reporter' : 'guard'));
       } else if (d.t === 'state') {
         if (!MP.started && MP.connected && d.role) mpStartLocal(d.role === 'guard' ? 'reporter' : 'guard'); // start包丢了也靠state自动开局
-        MP.remote = d;
+        MP.remote = d; MP.remoteAt = performance.now();
+        MP.snaps.push({ t: MP.remoteAt, x: d.x, z: d.z, floorY: d.floorY || 0, yaw: d.yaw || 0, vx: d.vx || 0, vz: d.vz || 0 });
+        if (MP.snaps.length > 24) MP.snaps.splice(0, MP.snaps.length - 24);
         if (!MP.remoteCur) MP.remoteCur = { x:d.x, y:d.y, z:d.z, floorY:d.floorY, yaw:d.yaw };
         if (MP.role === 'guard' && typeof d.evidence === 'number' && d.evidence !== MP.evidence) { MP.evidence = d.evidence; mpHud(); showHint('📷 记者拍到证据 ' + d.evidence + '/5', 2.5, 2); }
       } else if (d.t === 'blind') {
@@ -10546,6 +10697,20 @@ Game.Story = {
           showHint('⚡ 被爆闪晃瞎了！', 2.5, 3); Game.Audio.flashPop();
         }
       } else if (d.t === 'ping') { mpSend({ t:'pong' });
+      } else if (d.t === 'rematch') {
+        if (!MP.host && MP.over) { MP.rematchState = 'incoming'; mpRematchUI(); showHint('对方想换边再来一局，在结算页点确认。', 5, 2); }
+      } else if (d.t === 'rematch-accept') {
+        if (MP.host && MP.rematchState === 'asked') {
+          MP.rematchState = '';
+          const newHostRole = MP.role === 'guard' ? 'reporter' : 'guard';
+          mpSend({ t:'start', hostRole: newHostRole, rematch: true }, true);
+          showHint('换边再来！你是' + (newHostRole === 'guard' ? '保安' : '记者'), 3, 2);
+          mpStartLocal(newHostRole);
+        }
+      } else if (d.t === 'chat') {
+        mpShowChat(MP.peerName || '对方', MP_QUICK_CHAT[d.idx] || '');
+      } else if (d.t === 'rtc') {
+        mpVoiceSignal(d);
       } else if (d.t === 'result') {
         mpFinish(d.winner, d.text || '', true);
       }
@@ -10554,9 +10719,9 @@ Game.Story = {
     const MPGame = {
       active: () => MP.active && MP.started,
       isGuard: () => MP.active && MP.role === 'guard',
-      sendBlind: () => { if (MP.active && MP.role === 'reporter') mpSend({ t:'blind', dur:3 }, true); },
-      onLocalCaught: () => { if (MP.active && MP.role === 'reporter' && !MP.over) { MP.over = true; if (!MP.resultSent) { MP.resultSent = true; mpSend({ t:'result', winner:'guard', text:'保安抓住了记者。今晚，稿子发不出去。' }, true); } } },
-      onLocalEscape: () => { if (MP.active && MP.role === 'reporter' && !MP.over) { MP.over = true; if (!MP.resultSent) { MP.resultSent = true; mpSend({ t:'result', winner:'reporter', text:'记者跑到南门上车了，保安没追上。' }, true); } } },
+      sendBlind: () => { if (MP.active && MP.role === 'reporter') mpSend({ t:'blind', dur:2.6 }, true); }, // 爆闪仍是记者反制, 时长微降
+      onLocalCaught: () => { if (MP.active && MP.role === 'reporter' && !MP.over) { MP.over = true; mpCountResult('guard'); mpRematchUI(); if (!MP.resultSent) { MP.resultSent = true; mpSend({ t:'result', winner:'guard', text:'保安抓住了记者。今晚，稿子发不出去。' }, true); } } },
+      onLocalEscape: () => { if (MP.active && MP.role === 'reporter' && !MP.over) { MP.over = true; mpCountResult('reporter'); mpRematchUI(); if (!MP.resultSent) { MP.resultSent = true; mpSend({ t:'result', winner:'reporter', text:'记者跑到南门上车了，保安没追上。' }, true); } } },
       beforePlayerUpdate: dt => {
         if (!MP.active) return;
         if (MP.role === 'guard') {
@@ -10569,20 +10734,58 @@ Game.Story = {
       update: (dt, t) => {
         // 发送自身状态 ~10Hz(本地立即动, 远端插值; 降频防可靠通道堵包)
         const now = performance.now();
-        if (now - MP.lastSend >= 100) {
+        const _vx = dt > 0 ? (player.pos.x - MP.lastX) / dt : 0, _vz = dt > 0 ? (player.pos.z - MP.lastZ) / dt : 0;
+        MP.velX = MP.velX * 0.6 + _vx * 0.4; MP.velZ = MP.velZ * 0.6 + _vz * 0.4;
+        MP.lastX = player.pos.x; MP.lastZ = player.pos.z;
+        const _moving = Math.hypot(MP.velX, MP.velZ) > 0.3;
+        if (now - MP.lastSend >= (_moving ? 50 : 120)) { // v2.7.1 动时20Hz喂插值缓冲, 静止降频省流量
           MP.lastSend = now;
-          mpSend({ t:'state', role: MP.role, x: player.pos.x, y: player.pos.y, z: player.pos.z,
+          mpSend({ t:'state', role: MP.role, x: player.pos.x, y: player.pos.y, z: player.pos.z, vx: MP.velX, vz: MP.velZ,
             floorY: player.inBasement ? -FH : (player.floorY || 0), basement: !!player.inBasement,
             yaw: player.yawObj.rotation.y, flash: !!player.flashlightOn, crouch: !!player.crouching,
             sprint: !!player.sprinting, hidden: !!player.hidden, evidence: prog.evidence.size,
             blinded: now < MP.blindUntil });
         }
-        if (MP.connected && MP.started && !MP.over && now - MP.lastRecv > 15000) { MP.connected = false; MP.dropped = true; mpHud(); showHint('⚠ 对方好像掉线了（15 秒没消息），等他回来自动继续…', 6, 3); } // v2.6.1 放宽到15秒, 恢复自动续上不判负
+        if (MP.connected && MP.started && !MP.over && now - MP.lastRecv > 12000) { MP.connected = false; MP.dropped = true; mpHud(); showHint('对方掉线了，等他自动重连回来…', 6, 3); } // 12秒无消息判掉线, 恢复自动续上不判负
         const r = MP.remote; if (!r || !MP.remoteCur) return;
-        const k = 1 - Math.exp(-12 * dt), c = MP.remoteCur;
+        const c = MP.remoteCur;
         const px = c.x, pz = c.z;
-        c.x += (r.x - c.x) * k; c.z += (r.z - c.z) * k; c.floorY += ((r.floorY || 0) - c.floorY) * k; c.yaw = mpLerpAngle(c.yaw, r.yaw || 0, k);
-        const spd = dt > 0 ? Math.hypot(c.x - px, c.z - pz) / dt : 0;
+        // v2.7.1 快照缓冲插值: 渲染180ms前的轨迹, 两快照间线性插值, 宁可慢一点点也不一抽一抽
+        const renderT = now - 180, snaps = MP.snaps;
+        let tx = r.x, tz = r.z, tFloor = r.floorY || 0, tYaw = r.yaw || 0;
+        if (snaps.length >= 2) {
+          let a = snaps[0], b = snaps[snaps.length - 1];
+          for (let i = 0; i < snaps.length - 1; i++) {
+            if (snaps[i].t <= renderT && snaps[i + 1].t >= renderT) { a = snaps[i]; b = snaps[i + 1]; break; }
+          }
+          if (renderT <= snaps[0].t) { a = b = snaps[0]; }
+          else if (renderT >= b.t) { // 缓冲耗尽: 按末速度外推, 上限120ms且衰减
+            const ex = Math.min(0.12, (renderT - b.t) / 1000);
+            tx = b.x + b.vx * ex * 0.7; tz = b.z + b.vz * ex * 0.7; tFloor = b.floorY; tYaw = b.yaw;
+            a = b = null;
+          }
+          if (a && b) {
+            const span = Math.max(1, b.t - a.t), f = Math.max(0, Math.min(1, (renderT - a.t) / span));
+            tx = a.x + (b.x - a.x) * f; tz = a.z + (b.z - a.z) * f;
+            tFloor = a.floorY + (b.floorY - a.floorY) * f;
+            tYaw = mpLerpAngle(a.yaw, b.yaw, f);
+          }
+        }
+        const jump = Math.hypot(tx - c.x, tz - c.z);
+        const realDt = MP.lastFrameAt ? Math.min(0.5, (now - MP.lastFrameAt) / 1000) : dt;
+        MP.lastFrameAt = now;
+        if (jump > 6) { c.x = tx; c.z = tz; c.floorY = tFloor; c.yaw = tYaw; } // 传送/重连大跳变直接贴合
+        else {
+          const k = 1 - Math.exp(-18 * Math.max(dt, realDt)); // 轻平滑去毛刺, 主平滑靠缓冲插值
+          let mx = (tx - c.x) * k, mz = (tz - c.z) * k;
+          const step = Math.hypot(mx, mz), maxStep = 6.5 * Math.max(realDt, 1 / 60) + 0.02; // 限速防一抽
+          if (step > maxStep) { mx *= maxStep / step; mz *= maxStep / step; }
+          c.x += mx; c.z += mz;
+          c.floorY += (tFloor - c.floorY) * k; c.yaw = mpLerpAngle(c.yaw, tYaw, k);
+        }
+        const rawSpd = dt > 0 ? Math.hypot(c.x - px, c.z - pz) / dt : 0;
+        MP.smoothSpd += (rawSpd - MP.smoothSpd) * Math.min(1, dt * 8); // 动画步频低通, 不抖
+        const spd = MP.smoothSpd;
         if (MP.role === 'reporter') {
           // 远程真人保安替代 AI
           G.x = c.x; G.y = c.floorY; G.z = c.z; G.state = spd > 3 ? 'chase' : 'patrol';
@@ -10613,7 +10816,7 @@ Game.Story = {
               Game.Audio.heartbeat(_inten);
               MP.gHeartT = Math.max(0.38, Math.min(1.15, 0.34 + dist * 0.055 - (spd > 3 ? 0.14 : 0))); }
           }
-          if (!MP.over && sameFloor && dist < 0.9 && !player.hidden && gameTime >= hideGraceUntil && !r.blinded) { onCaught(); }
+          if (!MP.over && sameFloor && dist < 1.05 && !player.hidden && gameTime >= hideGraceUntil && !r.blinded) { onCaught(); }
         } else {
           // 保安视角: 远程记者模型
           const g = mpReporter.group;
@@ -10630,7 +10833,7 @@ Game.Story = {
           // 保安优势: 听记者脚步(距离衰减+左右声道) + 克制的方位指示(只给方向/远近/楼层, 不透视位置)
           {
             const senseEl = mpEl('guard-sense');
-            const range = r.hidden ? 0 : (r.sprint ? 24 : (r.crouch ? 7 : 15));
+            const range = r.hidden ? 0 : (r.sprint ? 28 : (r.crouch ? 9 : 18)); // v2.7.1 保安听力加强(躲藏仍听不到)
             const floorDiff = (r.floorY || 0) - (player.floorY || 0);
             const audible = range > 0 && spd > 0.6 && dist < range && !MP.over;
             if (audible) {
@@ -10647,7 +10850,7 @@ Game.Story = {
               }
               if (senseEl) {
                 senseEl.style.display = 'flex';
-                senseEl.style.opacity = String(0.35 + closeness * 0.65);
+                senseEl.style.opacity = String(0.5 + closeness * 0.5); // v2.7.1 方向指示更清楚
                 mpEl('guard-sense-arrow').style.transform = 'rotate(' + bearing.toFixed(3) + 'rad)';
                 const nearTxt = dist < 5 ? '很近' : dist < 10 ? '不远' : '还远';
                 const floorTxt = r.basement ? ' · 地下室' : (floorDiff > 1.8 ? ' · 楼上' : floorDiff < -1.8 ? ' · 楼下' : '');
@@ -10655,7 +10858,7 @@ Game.Story = {
               }
             } else if (senseEl) { senseEl.style.opacity = '0'; }
           }
-          if (!MP.over && sameFloor && dist < 0.9 && !r.hidden && performance.now() >= MP.blindUntil) {
+          if (!MP.over && sameFloor && dist < 1.05 && !r.hidden && performance.now() >= MP.blindUntil) {
             mpFinish('guard', '你抓住了记者。今晚，稿子发不出去。', false);
           }
         }
@@ -10664,11 +10867,202 @@ Game.Story = {
     setInterval(() => { if (MP.connected) mpSend({ t:'ping' }); }, 3000); // 心跳保活, 防 NAT/信令空闲断开
     window.MPGame = MPGame;
     window.__mp = MP; // 自测钩子
+
+    // ===== v2.7.1 好友(本地) + 语音通话(WebRTC) + 快捷喊话 =====
+    const MP_QUICK_CHAT = ['你在哪？', '别过来', '我看到你了', '快跑', '等我一下', '好局'];
+    let _chatToastTimer = 0;
+    function mpShowChat(name, text) {
+      if (!text) return;
+      const e = mpEl('mp-chat-toast'); if (!e) return;
+      e.innerHTML = '';
+      const b = document.createElement('b'); b.textContent = name + '：';
+      e.appendChild(b); e.appendChild(document.createTextNode(text));
+      e.style.display = 'block';
+      clearTimeout(_chatToastTimer);
+      _chatToastTimer = setTimeout(() => { e.style.display = 'none'; }, 2600);
+    }
+    // ---- 好友: 本地列表, 好友码=记者名#6位ID ----
+    const FRIEND_KEY = 'campus_friends_v1';
+    function friendLoad() {
+      try { const d = JSON.parse(localStorage.getItem(FRIEND_KEY) || 'null'); if (d && d.myId) return d; } catch (e) {}
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let id = ''; for (let i = 0; i < 6; i++) id += chars[Math.floor(Math.random() * chars.length)];
+      const d = { myId: id, friends: [] };
+      try { localStorage.setItem(FRIEND_KEY, JSON.stringify(d)); } catch (e) {}
+      return d;
+    }
+    function friendSave(d) { try { localStorage.setItem(FRIEND_KEY, JSON.stringify(d)); } catch (e) {} }
+    function myFriendCode() {
+      const d = friendLoad();
+      return (window.Account ? Account.displayName() : '夜行人记者') + '#' + d.myId;
+    }
+    function friendRender() {
+      const codeEl = mpEl('multi-mycode'); if (codeEl) codeEl.textContent = myFriendCode();
+      const list = mpEl('friend-list'); if (!list) return;
+      const d = friendLoad();
+      list.innerHTML = '';
+      if (!d.friends.length) {
+        const p = document.createElement('p'); p.className = 'multi-note';
+        p.textContent = '还没有好友。把你的好友码发给朋友，或输入朋友的码添加。';
+        list.appendChild(p); return;
+      }
+      d.friends.forEach((f, i) => {
+        const row = document.createElement('div'); row.className = 'friend-row';
+        const name = document.createElement('span'); name.className = 'f-name';
+        name.textContent = f.remark || f.name;
+        const code = document.createElement('span'); code.className = 'f-code'; code.textContent = '#' + f.id;
+        const inv = document.createElement('button'); inv.type = 'button'; inv.textContent = '邀请';
+        inv.addEventListener('click', () => {
+          if (MP.phase === 'idle' || !MP.host) mpCreate();
+          setTimeout(() => { mpShowInvite(); mpCopyText(mpInviteLink(), '邀请链接已复制，发给' + (f.remark || f.name) + '，他点开就进房。'); }, 350);
+        });
+        const del = document.createElement('button'); del.type = 'button'; del.textContent = '删除';
+        del.addEventListener('click', () => { const dd = friendLoad(); dd.friends.splice(i, 1); friendSave(dd); friendRender(); });
+        row.appendChild(name); row.appendChild(code); row.appendChild(inv); row.appendChild(del);
+        list.appendChild(row);
+      });
+    }
+    function friendAdd() {
+      const raw = (mpEl('friend-code-input').value || '').trim();
+      const remark = (mpEl('friend-remark-input').value || '').trim().slice(0, 10);
+      const m = raw.match(/^(.+?)#([A-Za-z0-9]{6})$/);
+      if (!m) { mpStatus('好友码格式不对，应是「名字#6位码」，如 迁淼记者#A1B2C3。'); return; }
+      const name = m[1].slice(0, 14), id = m[2].toUpperCase();
+      const d = friendLoad();
+      if (id === d.myId) { mpStatus('这是你自己的好友码。'); return; }
+      if (d.friends.some(f => f.id === id)) { mpStatus('已经是好友了。'); return; }
+      d.friends.push({ name, id, remark });
+      friendSave(d);
+      mpEl('friend-code-input').value = ''; mpEl('friend-remark-input').value = '';
+      friendRender();
+      mpStatus('已添加好友 ' + (remark || name) + '。点「邀请」建房发链接给他。');
+    }
+    // ---- 语音: WebRTC 点对点, 信令走 MQTT; 失败回退快捷喊话 ----
+    const Voice = { pc: null, stream: null, micOn: false, peerReady: false, connected: false, log: [],
+      audioEl: null, analyser: null, remoteAnalyser: null, failTimer: 0, lastChatAt: 0 };
+    function mpVoiceUI() {
+      const bar = mpEl('mp-voice-bar'); if (!bar) return;
+      bar.style.display = MP.active ? 'flex' : 'none';
+      const mic = mpEl('btn-mp-mic');
+      if (mic) { mic.textContent = Voice.micOn ? (Voice.connected ? '语音 开' : '语音 连接中') : '语音 关';
+        mic.classList.toggle('on', Voice.micOn); }
+    }
+    function mpVoiceFail(msg) {
+      clearTimeout(Voice.failTimer);
+      Voice.connected = false; mpVoiceUI();
+      showHint(msg || '语音没连上（网络限制），用「喊话」发快捷句吧。', 4, 2);
+      const qc = mpEl('mp-quickchat'); if (qc) qc.style.display = 'flex';
+    }
+    function mpVoiceEnsurePC() {
+      if (Voice.pc) return Voice.pc;
+      if (typeof RTCPeerConnection === 'undefined') return null;
+      const pc = new RTCPeerConnection({ iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        { urls: 'stun:stun.miwifi.com' }
+      ] });
+      Voice.pc = pc;
+      pc.onicecandidate = e => { if (e.candidate) mpSend({ t:'rtc', kind:'ice', cand: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
+      pc.ontrack = e => {
+        if (!Voice.audioEl) { Voice.audioEl = document.createElement('audio'); Voice.audioEl.autoplay = true; Voice.audioEl.playsInline = true; document.body.appendChild(Voice.audioEl); }
+        Voice.audioEl.srcObject = e.streams[0];
+        Voice.audioEl.play().catch(() => {});
+        mpVoiceAnalyser(e.streams[0], true);
+      };
+      pc.onconnectionstatechange = () => { Voice.log.push('pc:' + pc.connectionState + '/' + pc.iceConnectionState);
+        if (pc.connectionState === 'connected') { Voice.connected = true; clearTimeout(Voice.failTimer); mpVoiceUI(); showHint('语音已接通。', 2.5, 2); }
+        else if (pc.connectionState === 'failed') mpVoiceFail();
+        else if (pc.connectionState === 'disconnected') { Voice.connected = false; mpVoiceUI(); }
+      };
+      if (Voice.stream) Voice.stream.getTracks().forEach(tr => pc.addTrack(tr, Voice.stream));
+      return pc;
+    }
+    function mpVoiceAnalyser(stream, remote) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        Voice._ac = Voice._ac || new AC();
+        const src = Voice._ac.createMediaStreamSource(stream);
+        const an = Voice._ac.createAnalyser(); an.fftSize = 256;
+        src.connect(an);
+        if (remote) Voice.remoteAnalyser = an; else Voice.analyser = an;
+        if (!Voice._speakTimer) Voice._speakTimer = setInterval(() => {
+          const dot = mpEl('mp-speak-dot'); if (!dot) return;
+          const level = an2 => { if (!an2) return 0; const buf = new Uint8Array(an2.frequencyBinCount);
+            an2.getByteFrequencyData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i]; return sum / buf.length; };
+          dot.classList.toggle('talking', level(Voice.analyser) > 18 || level(Voice.remoteAnalyser) > 18);
+        }, 160);
+      } catch (e) {}
+    }
+    async function mpVoiceOffer() {
+      const pc = mpVoiceEnsurePC(); if (!pc) { mpVoiceFail('这台设备不支持语音通话，用「喊话」吧。'); return; }
+      clearTimeout(Voice.failTimer);
+      Voice.failTimer = setTimeout(() => { if (!Voice.connected) mpVoiceFail(); }, 12000);
+      try {
+        Voice.log.push('offerStart'); const offer = await pc.createOffer(); Voice.log.push('offerMade');
+        await pc.setLocalDescription(offer);
+        Voice.log.push('offerSent'); mpSend({ t:'rtc', kind:'offer', sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }, true);
+        clearTimeout(Voice.failTimer);
+        Voice.failTimer = setTimeout(() => { if (!Voice.connected) mpVoiceFail(); }, 12000);
+      } catch (e) { Voice.log.push('offerErr:' + (e && e.message)); mpVoiceFail(); }
+    }
+    async function mpVoiceSignal(d) {
+      Voice.log.push('sig:' + d.kind);
+      try {
+        if (d.kind === 'ready') {
+          Voice.peerReady = true;
+          if (MP.host && Voice.micOn) mpVoiceOffer();
+          else if (!Voice.micOn) showHint('对方想语音通话，点右下「语音」接通。', 4, 2);
+          return;
+        }
+        if (d.kind === 'offer') {
+          if (!Voice.micOn) { Voice.peerReady = true; showHint('对方发来语音，点右下「语音」接通。', 4, 2); Voice._pendingOffer = d.sdp; return; }
+          const pc = mpVoiceEnsurePC(); if (!pc) return;
+          await pc.setRemoteDescription(d.sdp);
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          Voice.log.push('answerSent'); mpSend({ t:'rtc', kind:'answer', sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }, true);
+          clearTimeout(Voice.failTimer);
+          Voice.failTimer = setTimeout(() => { if (!Voice.connected) mpVoiceFail(); }, 12000);
+        } else if (d.kind === 'answer') {
+          if (Voice.pc) await Voice.pc.setRemoteDescription(d.sdp);
+        } else if (d.kind === 'ice') {
+          if (Voice.pc && d.cand) await Voice.pc.addIceCandidate(d.cand).catch(() => {});
+        }
+      } catch (e) { Voice.log.push('sigErr:' + (e && e.message)); }
+    }
+    async function mpVoiceToggle() {
+      if (!MP.active) { showHint('进联机对局后才能开语音。', 2.5, 2); return; }
+      if (Voice.micOn) {
+        Voice.micOn = false;
+        if (Voice.stream) Voice.stream.getTracks().forEach(tr => { tr.enabled = false; });
+        mpVoiceUI(); showHint('语音已关（静音）。', 2, 2);
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { mpVoiceFail('这台设备/浏览器不支持麦克风，用「喊话」吧。'); return; }
+      try {
+        if (!Voice.stream) {
+          Voice.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+          mpVoiceAnalyser(Voice.stream, false);
+          if (Voice.pc) Voice.stream.getTracks().forEach(tr => Voice.pc.addTrack(tr, Voice.stream));
+        }
+        Voice.stream.getTracks().forEach(tr => { tr.enabled = true; });
+        Voice.micOn = true; mpVoiceUI();
+        mpSend({ t:'rtc', kind:'ready' }, true);
+        if (Voice._pendingOffer) { const sdp = Voice._pendingOffer; Voice._pendingOffer = null; mpVoiceSignal({ kind:'offer', sdp }); }
+        else if (MP.host && Voice.peerReady) mpVoiceOffer();
+        else showHint('麦克风已开，等对方也开语音…', 3, 2);
+      } catch (e) {
+        Voice.micOn = false; mpVoiceUI();
+        showHint('麦克风没授权，语音用不了。用「喊话」发快捷句吧。', 4, 2);
+        const qc = mpEl('mp-quickchat'); if (qc) qc.style.display = 'flex';
+      }
+    }
+    window.__mpVoice = Voice; window.__mpVoiceToggle = mpVoiceToggle; window.__mpVoiceOffer = mpVoiceOffer; // 自测钩子
     // 联机 UI 绑定
     mpEl('btn-multi').disabled = false;
     function mpPanelOpen(open) { mpEl('multi-panel').classList.toggle('open', !!open); if (canvas) canvas.style.pointerEvents = open ? 'none' : ''; } // 面板打开时画布不抢触摸, 列表走原生滚动
     window.__mpPanelOpen = mpPanelOpen;
-    mpEl('btn-multi').addEventListener('click', () => { Game.Audio.unlock(); mpPanelOpen(true); mpRoleUI(); });
+    mpEl('btn-multi').addEventListener('click', () => { Game.Audio.unlock(); mpPanelOpen(true); mpRoleUI(); friendRender(); mpWarmBrokers(); });
     const mpClose = () => mpPanelOpen(false);
     mpEl('btn-close-multi').addEventListener('pointerdown', e => { e.preventDefault(); mpClose(); });
     mpEl('btn-multi-back').addEventListener('click', mpClose);
@@ -10711,6 +11105,37 @@ Game.Story = {
     if (window.__pendingRole) { MP.role = window.__pendingRole; window.__pendingRole = null; }
     mpRoleUI();
     if (window.__pendingMp) { const act = window.__pendingMp; window.__pendingMp = null; setTimeout(() => { if (act === 'create') mpCreate(); else mpJoin(); }, 60); }
+    // v2.7.1 新 UI 绑定
+    mpEl('btn-multi-copy').addEventListener('click', () => mpCopyText(mpEl('multi-invite-link').value, '邀请链接已复制，发给朋友点开就进房。'));
+    mpEl('btn-copy-mycode').addEventListener('click', () => mpCopyText(myFriendCode(), '好友码已复制：' + myFriendCode()));
+    mpEl('btn-friend-add').addEventListener('click', friendAdd);
+    mpEl('btn-multi-rematch').addEventListener('click', mpRematchClick);
+    { const er = mpEl('btn-ending-rematch'); if (er) er.addEventListener('click', mpRematchClick); }
+    mpEl('btn-mp-mic').addEventListener('click', () => { mpVoiceToggle(); });
+    { const qc = mpEl('mp-quickchat');
+      MP_QUICK_CHAT.forEach((text, idx) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+        b.addEventListener('click', () => {
+          const now = Date.now(); if (now - Voice.lastChatAt < 1000) return; Voice.lastChatAt = now;
+          mpSend({ t:'chat', idx }, true);
+          mpShowChat('我', text);
+          qc.style.display = 'none';
+        });
+        qc.appendChild(b);
+      });
+      mpEl('btn-mp-chat').addEventListener('click', () => {
+        qc.style.display = qc.style.display === 'flex' ? 'none' : 'flex';
+      });
+    }
+    friendRender();
+    // 邀请链接: ?room=123456 点开自动填码加入
+    { const roomParam = (location.search.match(/[?&]room=(\d{6})/) || [])[1];
+      if (roomParam) {
+        mpEl('multi-join-code').value = roomParam;
+        mpPanelOpen(true); mpWarmBrokers();
+        setTimeout(() => { if (MP.phase === 'idle') mpJoin(); }, 400);
+      }
+    }
 
     function animate() {
       scheduleAnimate();
@@ -10933,8 +11358,8 @@ Game.Story = {
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel,#help-panel,#detail-panel,#pause-overlay,#ending-paper-wrap,#multi-panel,#account-panel,#account-setup')) return; e.preventDefault(); }, { passive: false });
   }
-  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v7').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
-  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=7', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v8').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=8', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
   function bootInit() { if (window.BootUI) BootUI.step('游戏文件已下载，正在启动', 8); requestAnimationFrame(() => setTimeout(() => { try { init(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
 })();
 </script>
@@ -10943,8 +11368,8 @@ Game.Story = {
 /* v2.6.5 自动更新: 打开时比对 version.json 的 build, 有新版自动刷新一次(防循环),
    桌面 PWA 图标打开也能更新, 不用再点新链接。离线/APK/file:// 静默跳过。 */
 (function () {
-  var CURRENT_VERSION = '2.7.0';
-  var CURRENT_BUILD = 47;
+  var CURRENT_VERSION = '2.7.1';
+  var CURRENT_BUILD = 48;
   window.__build = CURRENT_BUILD;
   var pending = null;        // {version, build, notes}
   var checking = false;
@@ -11091,6 +11516,8 @@ Game.Story = {
     { id: 'blind5', icon: '闪', name: '闪光灯警告', desc: '累计用爆闪致盲保安 5 次' },
     { id: 'hide_master', icon: '柜', name: '躲藏大师', desc: '累计躲藏 10 次' },
     { id: 'night_owl', icon: '夜', name: '凌晨的稿子', desc: '在凌晨 0 点到 5 点之间通关' },
+    { id: 'mp_first_win', icon: '胜', name: '联机首胜', desc: '双人联机赢下第一局' },
+    { id: 'mp_win5', icon: '连', name: '夜巡常客', desc: '双人联机累计赢 5 局' },
     { id: 'special_1', icon: '？', name: '特殊成就 · 未揭晓', desc: '敬请期待', special: true },
     { id: 'special_2', icon: '？', name: '特殊成就 · 未揭晓', desc: '敬请期待', special: true },
     { id: 'special_3', icon: '？', name: '特殊成就 · 未揭晓', desc: '敬请期待', special: true }
@@ -11104,7 +11531,7 @@ Game.Story = {
     try { var h = JSON.parse(localStorage.getItem('campus_hidden_stats') || '{}'); clears = h.clears || 0; } catch (e) {}
     return { name: name || '夜行人', avatar: AVATARS[avatar] ? avatar : 'press', createdAt: today(),
       clears: clears, bestTime: null, hiddenTriggers: 0, hiddenEscapes: 0,
-      caught: 0, blinds: 0, hides: 0, achievements: {}, migratedClears: clears };
+      caught: 0, blinds: 0, hides: 0, mpWins: 0, mpLosses: 0, achievements: {}, migratedClears: clears };
   }
   var acc = load();
   var selAvatar = acc ? acc.avatar : 'press';
@@ -11144,7 +11571,8 @@ Game.Story = {
     if (a) toast(a);
     return true;
   }
-  function ensure() { if (!acc) { acc = fresh('夜行人', 'press'); save(); } return acc; }
+  function ensure() { if (!acc) { acc = fresh('夜行人', 'press'); save(); }
+    if (acc.mpWins == null) acc.mpWins = 0; if (acc.mpLosses == null) acc.mpLosses = 0; return acc; }
   var Account = {
     displayName: displayName,
     data: function () { return acc; },
@@ -11154,6 +11582,10 @@ Game.Story = {
     onBlind: function () { ensure(); acc.blinds++; save(); if (acc.blinds >= 5) unlock('blind5'); },
     onHide: function () { ensure(); acc.hides++; save(); if (acc.hides >= 10) unlock('hide_master'); },
     onHiddenTrigger: function () { ensure(); acc.hiddenTriggers++; save(); },
+    onMpResult: function (iWin) { ensure(); if (iWin) acc.mpWins++; else acc.mpLosses++; save();
+      if (acc.mpWins >= 1) unlock('mp_first_win');
+      if (acc.mpWins >= 5) unlock('mp_win5');
+      syncBtn(); },
     onEnding: function (r) {
       ensure();
       if (r.hiddenRoute === 'bad') return; // 没逃出不算通关
@@ -11203,7 +11635,8 @@ Game.Story = {
     $('acc-ach-count').textContent = got + '/' + ACHIEVEMENTS.length;
     var stats = [
       [acc.clears, '通关次数'], [fmtTime(acc.bestTime), '最快通关'], [got, '成就'],
-      [acc.hiddenTriggers, '隐藏触发'], [acc.hiddenEscapes, '隐藏逃出'], [acc.caught, '被抓次数']
+      [acc.hiddenTriggers, '隐藏触发'], [acc.hiddenEscapes, '隐藏逃出'], [acc.caught, '被抓次数'],
+      [(acc.mpWins || 0) + ' 胜 ' + (acc.mpLosses || 0) + ' 负', '联机战绩']
     ];
     $('acc-stats').innerHTML = stats.map(function (s) {
       return '<div class="acc-stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>';
@@ -11251,7 +11684,7 @@ Game.Story = {
       acc.avatar = editAvatar; save(); syncBtn(); renderPanel();
     });
     if (!acc) setTimeout(function () {
-      if (!document.body.classList.contains('in-game')) $('account-setup').classList.add('open');
+      if (!document.body.classList.contains('in-game') && !/[?&]room=\d{6}/.test(location.search)) $('account-setup').classList.add('open');
     }, 700);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
