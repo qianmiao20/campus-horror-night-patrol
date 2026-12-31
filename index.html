@@ -731,7 +731,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
         <button class="pause-btn" id="btn-layout-reset" style="min-width:0;flex:1;padding:10px 0">恢复默认</button>
       </div>
       <p class="hint" style="color:#5c636b;font-size:12px">点「自定义键位」后拖动按钮挪位置，滑杆调大小，自动保存。</p>
-      <label>版本更新（当前 v2.8.1）</label>
+      <label>版本更新（当前 v2.8.2）</label>
       <div style="display:flex;gap:8px">
         <button class="pause-btn on" id="btn-auto-update" style="min-width:0;flex:1;padding:10px 0">自动更新：开</button>
         <button class="pause-btn" id="btn-check-update" style="min-width:0;flex:1;padding:10px 0">检查更新</button>
@@ -762,7 +762,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.8.1 · 第二章重改版</div>
+    <div id="version-badge">v2.8.2 · 视觉打磨版</div>
     <button id="update-banner" type="button"></button>
     <button id="account-btn" type="button" aria-label="我的"><span class="acc-ava" id="account-btn-ava"></span><span><span id="account-btn-name">夜行人记者</span><small>我的 · 成就</small></span></button>
     <div id="menu-loading" style="position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(210,218,208,.5);font-size:11px;letter-spacing:2px;z-index:2"></div>
@@ -815,7 +815,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
     <div id="multi-status">还没连接。创建或加入一个房间。</div>
     <div class="multi-row"><button class="multi-btn primary" id="btn-multi-start" disabled>开始联机</button></div>
     <div class="multi-row" id="multi-invite-row" style="display:none"><input class="multi-link" id="multi-invite-link" readonly><button class="multi-btn" id="btn-multi-copy" style="flex:0 0 auto;min-width:96px">复制邀请链接</button></div>
-    <p>保安速度比记者步行快、比奔跑慢；记者的爆闪能晃瞎保安 2.6 秒。抓到记者保安胜，记者逃出大门记者胜。第二章联机在养老院地图，记者查试药案逃出院门，保安/院长抓人。</p>
+    <p>保安速度比记者步行快、比奔跑慢；记者的爆闪能晃瞎保安 3.2 秒。抓到记者保安胜，记者逃出大门记者胜。第二章联机在养老院地图，记者查试药案逃出院门，保安/院长抓人。</p>
     <div class="multi-sec"><h3>好 友</h3>
       <p>我的好友码 <span id="multi-mycode">—</span> <button class="multi-btn" id="btn-copy-mycode" style="min-width:0;min-height:34px;padding:4px 10px;font-size:12.5px">复制</button></p>
       <div class="multi-row"><input class="multi-input" id="friend-code-input" placeholder="朋友的好友码，如 迁淼记者#A1B2C3" autocomplete="off"><input class="multi-input" id="friend-remark-input" placeholder="备注（可空）" maxlength="10" autocomplete="off" style="flex:0 1 110px"><button class="multi-btn" id="btn-friend-add" style="flex:0 0 auto;min-width:84px">添加</button></div>
@@ -7049,7 +7049,7 @@ Game.Story = {
           for (let i = 0; i < world.floorCullList.length; i++) { const o = world.floorCullList[i];
             const b = o.userData.ch2band;
             let v = false;
-            if (b !== undefined) v = !!forceAll || b === 'out' || (inBasement ? b === 'B' : (b === floorIdx || b === floorIdx - 1 || b === floorIdx + 1 || (floorIdx === 0 && b === 'B')));
+            if (b !== undefined) v = !!forceAll || b === 'out' || (inBasement ? b === 'B' : (b === 2 || b === floorIdx || b === floorIdx - 1 || b === floorIdx + 1 || (floorIdx === 0 && b === 'B'))); // v2.8.2 屋顶带常显, 院子里不再缺屋顶
             if (o.visible !== v) o.visible = v; }
           return; }
         const x = player.pos.x, y = player.pos.y, z = player.pos.z;
@@ -8852,7 +8852,7 @@ Game.Story = {
       cutCaption.classList.remove('on'); cutFade.style.opacity = '0';
       startEnding(cutscene.isTrue); // 接现有天亮/报纸头版/印章/结算仪式
     }
-    cutOverlay.addEventListener('pointerdown', e => { e.preventDefault(); if (hidden.active && hidden.phase === 'drain') finishDrainCutscene(); else if (intro.active) finishIntro(); else finishEscapeCutscene(); });
+    cutOverlay.addEventListener('pointerdown', e => { e.preventDefault(); if (window.__game && window.__game.ch2Intro && window.__game.ch2Intro.active) window.__game.finishCh2Intro(); else if (hidden.active && hidden.phase === 'drain') finishDrainCutscene(); else if (intro.active) finishIntro(); else finishEscapeCutscene(); });
     const clamp01 = v => Math.max(0, Math.min(1, v));
     const easeOut = v => 1 - Math.pow(1 - clamp01(v), 3);
     const easeIn = v => { v = clamp01(v); return v * v * (0.6 + 0.4 * v); };
@@ -9654,7 +9654,7 @@ Game.Story = {
       if (hiddenSpot || caught || won) return;
       if (gameTime < flashCdUntil) { showHint('⚡ 爆闪还在冷却（' + Math.ceil(flashCdUntil - gameTime) + '秒）', 1.6); Game.Audio.click(); return; }
       if (invCount('film') <= 0) { showHint('🎞️ 没胶卷了，翻抽屉找找', 2.2); Game.Audio.click(); return; }
-      invConsume('film'); flashCdUntil = gameTime + 30;
+      invConsume('film'); flashCdUntil = gameTime + (window.__mpActive ? 22 : 30); // v2.8.2 联机爆闪冷却30→22秒, 单机不变
       Game.Audio.flashPop(); Game.Audio.sting();
       const flash = document.getElementById('camera-flash');
       flash.style.transition = 'none'; flash.style.opacity = '1';
@@ -10733,7 +10733,7 @@ Game.Story = {
           prog.evidence = new Set(); caught = false; won = false;
           inventory = [null, null, null, null, null, null]; renderInventory();
           player.teleport(OX + 6, 0, 30, 0, false);
-          player.speedMul = 1.52;
+          player.speedMul = 1.15; // v2.8.2 联机保安削弱 3.45 m/s(原设定4.56且被每帧覆盖成3.0), 单机保安数值不动
           guard.mesh.visible = false;
           mpReporter.group.visible = true;
           objectiveEl.textContent = '你是保安/院长：抓住记者，别让他拿到记录逃出院门';
@@ -10768,7 +10768,7 @@ Game.Story = {
       } else {
         renderInventory();
         player.teleport(0, 0, 6, Math.PI, false);
-        player.speedMul = 1.52; // v2.7.1 保安加强 4.56 m/s: 快于记者步行3.0, 慢于奔跑5.5(记者冲刺仍能甩开)
+        player.speedMul = 1.15; // v2.8.2 联机保安削弱 3.45 m/s(原设定4.56): 略快于记者步行3.0, 记者奔跑5.5轻松甩开; 单机保安不动
         guard.mesh.visible = false; // 第一人称当保安, 不显示自己模型挡视线
         mpReporter.group.visible = true;
         objectiveEl.textContent = '你是保安：抓住记者，别让他跑到南门';
@@ -10877,7 +10877,7 @@ Game.Story = {
     const MPGame = {
       active: () => MP.active && MP.started,
       isGuard: () => MP.active && MP.role === 'guard',
-      sendBlind: () => { if (MP.active && MP.role === 'reporter') mpSend({ t:'blind', dur:2.6 }, true); }, // 爆闪仍是记者反制, 时长微降
+      sendBlind: () => { if (MP.active && MP.role === 'reporter') mpSend({ t:'blind', dur:3.2 }, true); }, // v2.8.2 记者反制加强: 联机致盲2.6→3.2秒
       onLocalCaught: () => { if (MP.active && MP.role === 'reporter' && !MP.over) { MP.over = true; mpCountResult('guard'); mpRematchUI(); if (!MP.resultSent) { MP.resultSent = true; mpSend({ t:'result', winner:'guard', text:'保安抓住了记者。今晚，稿子发不出去。' }, true); } } },
       onLocalEscape: () => { if (MP.active && MP.role === 'reporter' && !MP.over) { MP.over = true; mpCountResult('reporter'); mpRematchUI(); if (!MP.resultSent) { MP.resultSent = true; mpSend({ t:'result', winner:'reporter', text:'记者跑到南门上车了，保安没追上。' }, true); } } },
       beforePlayerUpdate: dt => {
@@ -10974,7 +10974,7 @@ Game.Story = {
               Game.Audio.heartbeat(_inten);
               MP.gHeartT = Math.max(0.38, Math.min(1.15, 0.34 + dist * 0.055 - (spd > 3 ? 0.14 : 0))); }
           }
-          if (!MP.over && sameFloor && dist < 1.05 && !player.hidden && gameTime >= hideGraceUntil && !r.blinded) { onCaught(); }
+          if (!MP.over && sameFloor && dist < 0.88 && !player.hidden && gameTime >= hideGraceUntil && !r.blinded) { onCaught(); } // v2.8.2 联机抓捕半径1.05→0.88
         } else {
           // 保安视角: 远程记者模型
           const g = mpReporter.group;
@@ -10991,7 +10991,7 @@ Game.Story = {
           // 保安优势: 听记者脚步(距离衰减+左右声道) + 克制的方位指示(只给方向/远近/楼层, 不透视位置)
           {
             const senseEl = mpEl('guard-sense');
-            const range = r.hidden ? 0 : (r.sprint ? 28 : (r.crouch ? 9 : 18)); // v2.7.1 保安听力加强(躲藏仍听不到)
+            const range = r.hidden ? 0 : (r.sprint ? 20 : (r.crouch ? 6.5 : 13)); // v2.8.2 联机保安听力削弱 28/18/9→20/13/6.5(躲藏仍听不到)
             const floorDiff = (r.floorY || 0) - (player.floorY || 0);
             const audible = range > 0 && spd > 0.6 && dist < range && !MP.over;
             if (audible) {
@@ -11008,15 +11008,15 @@ Game.Story = {
               }
               if (senseEl) {
                 senseEl.style.display = 'flex';
-                senseEl.style.opacity = String(0.5 + closeness * 0.5); // v2.7.1 方向指示更清楚
+                senseEl.style.opacity = String(0.28 + closeness * 0.42); // v2.8.2 脚步方向指示变淡, 不再全程透视感
                 mpEl('guard-sense-arrow').style.transform = 'rotate(' + bearing.toFixed(3) + 'rad)';
-                const nearTxt = dist < 5 ? '很近' : dist < 10 ? '不远' : '还远';
+                const nearTxt = dist < 4 ? '很近' : dist < 8 ? '不远' : '还远'; // v2.8.2 距离提示更粗
                 const floorTxt = r.basement ? ' · 地下室' : (floorDiff > 1.8 ? ' · 楼上' : floorDiff < -1.8 ? ' · 楼下' : '');
                 mpEl('guard-sense-text').textContent = '脚步声 · ' + nearTxt + floorTxt;
               }
             } else if (senseEl) { senseEl.style.opacity = '0'; }
           }
-          if (!MP.over && sameFloor && dist < 1.05 && !r.hidden && performance.now() >= MP.blindUntil) {
+          if (!MP.over && sameFloor && dist < 0.88 && !r.hidden && performance.now() >= MP.blindUntil) { // v2.8.2 联机抓捕半径1.05→0.88
             mpFinish('guard', '你抓住了记者。今晚，稿子发不出去。', false);
           }
         }
@@ -11314,6 +11314,8 @@ Game.Story = {
         if (world.scene.fog) world.scene.fog.density = on ? 0.019 : 0.048;
         if (world.moon) world.moon.intensity = on ? 0.26 : 0.12;
         if (world.scene.background && world.scene.background.setHex) world.scene.background.setHex(on ? 0x0a1018 : 0x05070c);
+        if (world.scene.fog && world.scene.fog.color) world.scene.fog.color.setHex(on ? 0x0d141d : 0x05070c); // v2.8.2 雾色与夜空统一, 不硬切
+        if (player.camera) { player.camera.near = on ? 0.045 : 0.1; player.camera.updateProjectionMatrix(); } // v2.8.2 近裁面收小, 贴墙不看穿墙体
       } catch (e) {} }
     window.__game.ch2Ambient = ch2Ambient;
     function ch2Say(who, text, cd) {
@@ -11331,32 +11333,90 @@ Game.Story = {
       const M = {
         wall: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#d6cdb8'; x.fillRect(0, 0, 256, 256);
           for (let i = 0; i < 2600; i++) { x.fillStyle = 'rgba(' + (150 + Math.random() * 70) + ',' + (140 + Math.random() * 60) + ',' + (115 + Math.random() * 50) + ',.16)'; x.fillRect(Math.random() * 256, Math.random() * 256, 2.4, 2.4); }
-          x.fillStyle = 'rgba(120,105,85,.10)'; for (let i = 0; i < 14; i++) x.fillRect(Math.random() * 256, 0, 2, 256); }), roughness: 0.94 }),
-        wains: new THREE.MeshStandardMaterial({ color: 0x5d7263, roughness: 0.8 }),
+          x.fillStyle = 'rgba(120,105,85,.10)'; for (let i = 0; i < 14; i++) x.fillRect(Math.random() * 256, 0, 2, 256);
+          for (let i = 0; i < 9; i++) { const gx = Math.random() * 256, gy = Math.random() * 150; const gr = x.createRadialGradient(gx, gy, 2, gx, gy, 26 + Math.random() * 42);
+            gr.addColorStop(0, 'rgba(122,102,74,.20)'); gr.addColorStop(1, 'rgba(122,102,74,0)'); x.fillStyle = gr; x.fillRect(gx - 70, gy - 70, 140, 160); } // 水渍
+          const bg2 = x.createLinearGradient(0, 190, 0, 256); bg2.addColorStop(0, 'rgba(96,82,64,0)'); bg2.addColorStop(1, 'rgba(96,82,64,.28)'); x.fillStyle = bg2; x.fillRect(0, 190, 256, 66); // 墙根积灰
+          x.strokeStyle = 'rgba(105,92,72,.16)'; x.lineWidth = 1; for (let i = 0; i < 3; i++) { let cx = Math.random() * 256, cy = Math.random() * 90; x.beginPath(); x.moveTo(cx, cy);
+            for (let j = 0; j < 6; j++) { cx += (Math.random() - 0.5) * 14; cy += 12 + Math.random() * 16; x.lineTo(cx, cy); } x.stroke(); } }), roughness: 0.94 }), // 裂纹
+        wains: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 128, (x) => { x.fillStyle = '#5d7263'; x.fillRect(0, 0, 256, 128);
+          for (let i = 0; i < 4; i++) { x.strokeStyle = 'rgba(38,52,42,.55)'; x.lineWidth = 3; x.strokeRect(i * 64 + 5, 8, 54, 112); }
+          for (let i = 0; i < 500; i++) { x.fillStyle = 'rgba(220,228,210,' + Math.random() * 0.10 + ')'; x.fillRect(Math.random() * 256, 90 + Math.random() * 38, 2 + Math.random() * 7, 1.4); } }), roughness: 0.8 }), // 墙裙分格+踢痕
         floor: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#8b8578'; x.fillRect(0, 0, 256, 256);
           for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#8a8474' : '#97907e'; x.fillRect(i * 64, j * 64, 62, 62); }
-          x.fillStyle = 'rgba(40,36,30,.25)'; for (let i = 0; i < 260; i++) x.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }), roughness: 0.6 }),
+          x.fillStyle = 'rgba(40,36,30,.25)'; for (let i = 0; i < 260; i++) x.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+          x.strokeStyle = 'rgba(52,48,40,.28)'; for (let i = 0; i < 42; i++) { x.lineWidth = 0.8 + Math.random(); x.beginPath();
+            const sx = Math.random() * 256, sy = Math.random() * 256; x.moveTo(sx, sy); x.lineTo(sx + (Math.random() - 0.5) * 90, sy + (Math.random() - 0.5) * 26); x.stroke(); } }), roughness: 0.6 }), // 地面划痕
         wood: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#7a5636'; x.fillRect(0, 0, 256, 256);
           for (let i = 0; i < 46; i++) { x.strokeStyle = 'rgba(70,42,22,' + (0.14 + Math.random() * 0.24) + ')'; x.lineWidth = 1 + Math.random() * 2.4;
-            x.beginPath(); x.moveTo(0, i * 6 + Math.random() * 4); x.bezierCurveTo(80, i * 6 + 5, 170, i * 6 - 5, 256, i * 6 + 2); x.stroke(); } }), roughness: 0.82 }),
-        woodDark: new THREE.MeshStandardMaterial({ color: 0x4a3220, roughness: 0.88 }),
-        metal: new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 0.45, metalness: 0.6 }),
-        white: new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.9 }),
-        red: new THREE.MeshStandardMaterial({ color: 0x8f1d1d, roughness: 0.9 }),
+            x.beginPath(); x.moveTo(0, i * 6 + Math.random() * 4); x.bezierCurveTo(80, i * 6 + 5, 170, i * 6 - 5, 256, i * 6 + 2); x.stroke(); }
+          for (let i = 0; i < 7; i++) { const kx = Math.random() * 256, ky = Math.random() * 256;
+            for (let r = 9; r > 1; r -= 2.4) { x.strokeStyle = 'rgba(62,36,18,.4)'; x.beginPath(); x.ellipse(kx, ky, r * 1.7, r, 0.3, 0, 7); x.stroke(); } } }), roughness: 0.82 }), // 木结
+        woodDark: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#4a3220'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 40; i++) { x.strokeStyle = 'rgba(28,16,8,' + (0.2 + Math.random() * 0.3) + ')'; x.lineWidth = 1 + Math.random() * 2;
+            x.beginPath(); x.moveTo(0, i * 7); x.bezierCurveTo(80, i * 7 + 4, 170, i * 7 - 4, 256, i * 7); x.stroke(); }
+          for (let i = 0; i < 300; i++) { x.fillStyle = 'rgba(214,182,140,' + Math.random() * 0.08 + ')'; x.fillRect(Math.random() * 256, Math.random() * 256, 3, 1.4); } }), roughness: 0.88 }),
+        metal: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#8a9096'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 900; i++) { x.fillStyle = 'rgba(60,64,68,' + Math.random() * 0.16 + ')'; x.fillRect(Math.random() * 256, Math.random() * 256, 2.4, 2.4); }
+          for (let i = 0; i < 26; i++) { const gx = Math.random() * 256, gy = Math.random() * 256; const gr = x.createRadialGradient(gx, gy, 1, gx, gy, 8 + Math.random() * 22);
+            gr.addColorStop(0, 'rgba(128,74,42,.5)'); gr.addColorStop(1, 'rgba(128,74,42,0)'); x.fillStyle = gr; x.fillRect(gx - 32, gy - 32, 64, 64); } }), roughness: 0.52, metalness: 0.55 }), // 锈迹
+        white: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#e8e4da'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 1400; i++) { x.fillStyle = 'rgba(150,142,126,' + Math.random() * 0.13 + ')'; x.fillRect(Math.random() * 256, Math.random() * 256, 2.2, 2.2); }
+          for (let i = 0; i < 16; i++) { x.fillStyle = 'rgba(128,116,96,.14)'; x.fillRect(Math.random() * 256, Math.random() * 256, 12 + Math.random() * 40, 2); } }), roughness: 0.9 }),
+        red: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#8f1d1d'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 60; i++) { x.fillStyle = 'rgba(60,10,10,' + Math.random() * 0.22 + ')'; x.fillRect(Math.random() * 256, 0, 2 + Math.random() * 5, 256); } }), roughness: 0.92 }),
         quilt: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#7a2020'; x.fillRect(0, 0, 256, 256);
           x.fillStyle = '#a83a32'; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { x.beginPath(); x.arc(28 + i * 52, 28 + j * 52, 13, 0, 7); x.fill(); }
-          x.strokeStyle = '#d8b878'; x.lineWidth = 2; x.strokeRect(8, 8, 240, 240); }), roughness: 0.95 }),
-        curtain: new THREE.MeshStandardMaterial({ color: 0xb8c4bc, roughness: 0.95, side: THREE.DoubleSide }),
-        dark: new THREE.MeshStandardMaterial({ color: 0x2c2f33, roughness: 0.95 }),
-        ground: new THREE.MeshStandardMaterial({ color: 0x4a5546, roughness: 1 }),
+          x.strokeStyle = '#d8b878'; x.lineWidth = 2; x.strokeRect(8, 8, 240, 240);
+          for (let i = 0; i < 8; i++) { const gr = x.createLinearGradient(i * 34, 0, i * 34 + 34, 0);
+            gr.addColorStop(0, 'rgba(40,6,6,.30)'); gr.addColorStop(0.5, 'rgba(255,190,160,.10)'); gr.addColorStop(1, 'rgba(40,6,6,.30)');
+            x.fillStyle = gr; x.fillRect(i * 34, 0, 34, 256); } }), roughness: 0.95 }), // 被褥褶皱明暗
+        curtain: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#aebdb2'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 10; i++) { const gr = x.createLinearGradient(i * 26, 0, i * 26 + 26, 0);
+            gr.addColorStop(0, 'rgba(52,66,58,.42)'); gr.addColorStop(0.45, 'rgba(238,244,236,.20)'); gr.addColorStop(1, 'rgba(52,66,58,.42)');
+            x.fillStyle = gr; x.fillRect(i * 26, 0, 26, 256); }
+          for (let i = 0; i < 200; i++) { x.fillStyle = 'rgba(90,100,88,.12)'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 5); } }), roughness: 0.95, side: THREE.DoubleSide }), // 窗帘垂褶
+        dark: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#2c2f33'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 1100; i++) { x.fillStyle = 'rgba(170,178,186,' + Math.random() * 0.10 + ')'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } }), roughness: 0.95 }),
+        ground: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#44513f'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 4200; i++) { x.strokeStyle = 'rgba(' + (52 + Math.random() * 60) + ',' + (86 + Math.random() * 62) + ',48,.5)'; x.lineWidth = 1;
+            const gx = Math.random() * 256, gy = Math.random() * 256; x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx + (Math.random() - 0.5) * 5, gy - 3 - Math.random() * 6); x.stroke(); }
+          for (let i = 0; i < 24; i++) { x.fillStyle = 'rgba(96,82,58,.20)'; x.beginPath(); x.ellipse(Math.random() * 256, Math.random() * 256, 12 + Math.random() * 30, 6 + Math.random() * 14, Math.random(), 0, 7); x.fill(); } }), roughness: 1 }),
         conc: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#8d8d84'; x.fillRect(0, 0, 256, 256);
           for (let i = 0; i < 3200; i++) { x.fillStyle = 'rgba(90,90,84,.18)'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
-          x.strokeStyle = 'rgba(70,70,64,.5)'; x.lineWidth = 3; x.strokeRect(0, 0, 256, 256); }), roughness: 0.95 })
+          x.strokeStyle = 'rgba(70,70,64,.5)'; x.lineWidth = 3; x.strokeRect(0, 0, 256, 256);
+          x.strokeStyle = 'rgba(66,64,58,.4)'; x.lineWidth = 1; for (let i = 0; i < 6; i++) { let cx = Math.random() * 256, cy = Math.random() * 256;
+            x.beginPath(); x.moveTo(cx, cy); for (let j = 0; j < 5; j++) { cx += (Math.random() - 0.5) * 44; cy += (Math.random() - 0.5) * 44; x.lineTo(cx, cy); } x.stroke(); } }), roughness: 0.95 })
       };
+      [M.wall, M.wains, M.floor, M.wood, M.woodDark, M.metal, M.quilt, M.curtain, M.conc].forEach(m => { if (m.map) { m.bumpMap = m.map; m.bumpScale = 0.012; } }); // v2.8.2 凹凸感, 不再纯平面
+      M.ground.map.wrapS = M.ground.map.wrapT = THREE.RepeatWrapping; M.ground.map.repeat.set(14, 18);
+      M.wall.map.wrapS = M.wall.map.wrapT = THREE.RepeatWrapping;
       M.floor.map.wrapS = M.floor.map.wrapT = THREE.RepeatWrapping; M.floor.map.repeat.set(10, 10);
       const colF = [world.collidersByFloor[0], world.collidersByFloor[1], world.collidersByFloor[2]];
+      const _rboxCache = new Map();
+      function rboxGeo(w, h, d) { // v2.8.2 圆角盒: 家具/构件去几何拼接硬边(挤出圆角矩形+倒角)
+        const key = w.toFixed(3) + 'x' + h.toFixed(3) + 'x' + d.toFixed(3);
+        if (_rboxCache.has(key)) return _rboxCache.get(key);
+        const r = Math.min(0.05, Math.min(w, h, d) * 0.24);
+        let geo;
+        if (r < 0.008) geo = new THREE.BoxGeometry(w, h, d);
+        else {
+          const hw = w / 2 - r, hh = h / 2 - r, sh = new THREE.Shape();
+          sh.moveTo(-hw, -h / 2); sh.lineTo(hw, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -hh);
+          sh.lineTo(w / 2, hh); sh.quadraticCurveTo(w / 2, h / 2, hw, h / 2);
+          sh.lineTo(-hw, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, hh);
+          sh.lineTo(-w / 2, -hh); sh.quadraticCurveTo(-w / 2, -h / 2, -hw, -h / 2);
+          geo = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.01, d - r * 2), bevelEnabled: true,
+            bevelThickness: r, bevelSize: r * 0.92, bevelSegments: 1, curveSegments: 2, steps: 1 });
+          geo.translate(0, 0, -(d - r * 2) / 2);
+        }
+        _rboxCache.set(key, geo); return geo;
+      }
+      const _roundMats = new Set([M.wood, M.woodDark, M.white, M.quilt, M.red, M.curtain, M.metal, M.dark]);
       function box(x, y, z, w, h, d, mat, col) {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        const useRound = (_roundMats.has(mat) || (mat.userData && mat.userData.round)) &&
+          Math.max(w, h, d) < 7.5 && Math.max(w, h, d) > 0.34 && Math.min(w, h, d) > 0.07;
+        const m = new THREE.Mesh(useRound ? rboxGeo(w, h, d) : new THREE.BoxGeometry(w, h, d), mat);
         m.position.set(OX + x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m);
         if (col != null) { const list = col === 'B' ? world.basement.colliders : col === 'A' ? world.collidersAlways : colF[col];
           list.push({ minX: OX + x - w / 2, maxX: OX + x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 }); }
@@ -11366,12 +11426,24 @@ Game.Story = {
         m.position.set(OX + x, y, z); m.castShadow = true; g.add(m);
         if (col != null) { const list = col === 'B' ? world.basement.colliders : col === 'A' ? world.collidersAlways : colF[col];
           list.push({ minX: OX + x - r, maxX: OX + x + r, minZ: z - r, maxZ: z + r }); } return m; }
-      function sign(x, y, z, w, h, tex, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); m.position.set(OX + x, y, z); m.rotation.y = ry || 0; g.add(m); return m; }
-      function textTex(lines, bg, fg, font) { return ch2Tex(512, Math.max(128, lines.length * 92), (x, w, h) => {
-        x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = fg; x.lineWidth = 5; x.strokeRect(12, 12, w - 24, h - 24);
-        x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font || 'bold 54px "Songti SC",serif';
-        lines.forEach((s, i) => x.fillText(s, w / 2, h * (i + 0.5) / lines.length)); }); }
+      function sign(x, y, z, w, h, tex, ry) { // v2.8.2 文字等比适配: 牌面按纹理宽高比在框内缩放, 字不挤不窄不变形
+        let pw = w, ph = h;
+        if (tex && tex.image && tex.image.width) { const ar = tex.image.width / tex.image.height;
+          if (w / h > ar) pw = h * ar; else ph = w / ar; }
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph),
+          new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); m.position.set(OX + x, y, z); m.rotation.y = ry || 0; g.add(m); return m; }
+      function textTex(lines, bg, fg, font) { // v2.8.2 画布按字数/字号定宽高, 正常字大小
+        const f = font || 'bold 54px "Songti SC",serif';
+        const px = parseInt((f.match(/(\d+)px/) || [0, 54])[1], 10);
+        const longest = Math.max.apply(null, lines.map(s2 => s2.replace(/\s/g, '').length).concat([2]));
+        const cw = Math.max(384, Math.min(1024, Math.round(longest * px * 1.22 + 72)));
+        const ch = Math.round(lines.length * px * 1.5 + 44);
+        return ch2Tex(cw, ch, (x, w, h) => {
+          x.fillStyle = bg; x.fillRect(0, 0, w, h);
+          for (let i = 0; i < 500; i++) { x.fillStyle = 'rgba(110,96,74,' + Math.random() * 0.08 + ')'; x.fillRect(Math.random() * w, Math.random() * h, 2.4, 2.4); }
+          x.strokeStyle = fg; x.lineWidth = 5; x.strokeRect(12, 12, w - 24, h - 24);
+          x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = f;
+          lines.forEach((s2, i) => x.fillText(s2, w / 2, h * (i + 0.5) / lines.length)); }); }
       // ---- 院子与外墙 ----
       const yard = new THREE.Mesh(new THREE.PlaneGeometry(54, 70), M.ground);
       yard.rotation.x = -Math.PI / 2; yard.position.set(OX, -0.02, 5); yard.receiveShadow = true; g.add(yard);
@@ -11620,6 +11692,27 @@ Game.Story = {
         const armL = mkLimb(-0.3, 1.42, 0.62, 0.065, cloth), armR = mkLimb(0.3, 1.42, 0.62, 0.065, cloth);
         const legL = mkLimb(-0.13, 0.78, 0.78, 0.085, pants), legR = mkLimb(0.13, 0.78, 0.78, 0.085, pants);
         if (opt.apron) { const ap = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.62, 0.03), M.white); ap.position.set(0, 1.05, 0.24); p.add(ap); }
+        // v2.8.2 程序化回退人物也补脸/手/鞋/衣领, 不再光头柱子
+        { const eyeM = new THREE.MeshBasicMaterial({ color: 0x17130f });
+          [-0.055, 0.055].forEach(ex => { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), eyeM);
+            eye.position.set(ex, 1.69, 0.145); p.add(eye);
+            const brow = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.012), hair.material);
+            brow.position.set(ex, 1.725, 0.148); p.add(brow); });
+          const nose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.07, 8), skin);
+          nose.position.set(0, 1.645, 0.165); nose.rotation.x = Math.PI / 2.4; p.add(nose);
+          const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.012, 0.012),
+            new THREE.MeshStandardMaterial({ color: 0x7a4a42, roughness: 0.8 })); mouth.position.set(0, 1.585, 0.148); p.add(mouth);
+          [-0.155, 0.155].forEach(ex => { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), skin);
+            ear.position.set(ex, 1.66, 0); ear.scale.set(0.55, 1, 0.8); p.add(ear); });
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 8, 18), cloth);
+          collar.position.y = 1.47; collar.rotation.x = Math.PI / 2.25; p.add(collar);
+          for (let bi = 0; bi < 3; bi++) { const btn = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), M.dark);
+            btn.position.set(0, 1.34 - bi * 0.17, 0.245 - bi * 0.012); p.add(btn); }
+          [armL, armR].forEach(a => { const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), skin);
+            hand.position.y = -0.66; hand.scale.set(0.85, 1.25, 0.9); a.add(hand); });
+          [legL, legR].forEach(l => { const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.27), M.dark);
+            shoe.position.set(0, -0.76, 0.05); l.add(shoe); });
+        }
         if (opt.torch) { const cone = new THREE.Mesh(new THREE.ConeGeometry(0.85, 5.2, 18, 1, true),
             new THREE.MeshBasicMaterial({ color: 0xffe9b8, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
           cone.rotation.x = -Math.PI / 2 - 0.06; cone.position.set(0.3, 1.32, 2.75); p.add(cone);
@@ -11648,11 +11741,15 @@ Game.Story = {
       CH2.elders = [];
       [[-15.1, FH, -18.4, '夜里别出声……他们数人头呢。'], [15.1, FH, -12.4, '我闺女说周末来接我……都三个周末了。'],
        [-15.1, FH, -6.4, '药是苦的。吃了药，就想不起来家了。']].forEach((e, i) => {
+        const elderLines = [
+          ['夜里别出声……他们数人头呢。', '周阿婆的床空了三天，拖鞋还摆着。摆给谁看？', '呼叫铃响，保安就上楼。你记着，铃是护工小芬装的。'],
+          ['我闺女说周末来接我……都三个周末了。', '探视登记本上，我闺女的名字，是院长替她签的。', '你要是记者，把我的名字写对。别写编号。'],
+          ['药是苦的。吃了药，就想不起来家了。', '药瓶上没名字，只有号。03 号死了，下一个 03 号就补上。', '地下那层，夜里有轮椅声。没人推，自己响。']][i];
         const m = person({ cloth: [0x6a6258, 0x5d6a72, 0x746a5a][i], pants: 0x4a4640, hair: 0xcac4b8, skin: 0xd0ac8c });
         m.position.set(OX + e[0], e[1] + 0.42, e[2]); m.rotation.y = e[0] < 0 ? Math.PI / 2 : -Math.PI / 2;
         m.userData.legL.rotation.x = -1.45; m.userData.legR.rotation.x = -1.45;
         m.userData.torso.rotation.x = 0.14; m.userData.head.rotation.x = 0.22;
-        CH2.elders.push({ mesh: m, x: OX + e[0], z: e[2], line: e[3], talked: false });
+        CH2.elders.push({ mesh: m, x: OX + e[0], z: e[2], line: e[3], lines: elderLines, talkIdx: 0, talked: false });
       });
       // 二楼巡楼保安(普通/困难出现, 简单只有一个)
       CH2.guard2 = { mesh: person({ cloth: 0x2e3a4a, pants: 0x222a36, cap: true, torch: true, skin: 0xc9a37e }),
@@ -11884,6 +11981,253 @@ Game.Story = {
         puddle.rotation.x = -Math.PI / 2; puddle.position.set(OX - 2.5, -FH + 0.035, -7); puddle.scale.y = 0.62; g.add(puddle);
         sign(-8, -FH + 2.45, -2.45, 3.4, 0.8, textTex(['药 品 观 察 · 闲 人 免 进'], '#efe8d8', '#8f1d1d', 'bold 44px "Songti SC",serif'), Math.PI);
       }
+
+      // ===== v2.8.2 视觉打磨层: 接触阴影/垂帘/被褥褶/小物件/不规则绿植 + 碰撞审计补齐 =====
+      {
+        const shadowTex = ch2Tex(128, 128, (x) => { const gr = x.createRadialGradient(64, 64, 6, 64, 64, 62);
+          gr.addColorStop(0, 'rgba(0,0,0,.52)'); gr.addColorStop(0.65, 'rgba(0,0,0,.26)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          x.fillStyle = gr; x.fillRect(0, 0, 128, 128); });
+        const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
+        function contactShadow(x, y, z, w, d, op) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
+            op ? shadowMat.clone() : shadowMat);
+          if (op) m.material.opacity = op;
+          m.rotation.x = -Math.PI / 2; m.position.set(OX + x, y, z); m.renderOrder = 2; g.add(m); return m; }
+        const gradTex = ch2Tex(64, 128, (x) => { const gr = x.createLinearGradient(0, 0, 0, 128);
+          gr.addColorStop(0, 'rgba(0,0,0,.42)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 128); });
+        const gradMat = new THREE.MeshBasicMaterial({ map: gradTex, transparent: true, depthWrite: false });
+        function wallShade(x, y, z, len, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.85), gradMat);
+          m.rotation.x = -Math.PI / 2; m.rotation.z = ry || 0; m.position.set(OX + x, y, z); m.renderOrder = 2; g.add(m); }
+        // 走廊/房间墙根阴影渐变(地面墙面交界不硬切)
+        [0, 1].forEach(fl => { wallShade(-1.72, fl * FH + 0.045, -5, 29.4, Math.PI / 2); wallShade(1.72, fl * FH + 0.045, -5, 29.4, -Math.PI / 2); });
+        rooms1.concat(rooms2).forEach((r, i) => { const fl = i < rooms1.length ? 0 : 1;
+          wallShade(r[0] * 18.35, fl * FH + 0.045, (r[1] + r[2]) / 2, r[2] - r[1] - 0.4, r[0] < 0 ? Math.PI / 2 : -Math.PI / 2); });
+        // 垂帘(波浪面, 代替直板窗帘的僵硬感)
+        function drape(x, y, z, ry, w, h) { const geo = new THREE.PlaneGeometry(w, h, 14, 6);
+          const pa = geo.attributes.position;
+          for (let i = 0; i < pa.count; i++) { const px = pa.getX(i), py = pa.getY(i);
+            pa.setZ(i, Math.sin(px * 16) * 0.045 + Math.sin(px * 7 + 1.3) * 0.03 - (h / 2 - py) * 0.012); }
+          geo.computeVertexNormals();
+          const m = new THREE.Mesh(geo, M.curtain); m.position.set(OX + x, y, z); m.rotation.y = ry; m.castShadow = true; g.add(m); return m; }
+        rooms1.forEach((r, i) => { const cz = (r[1] + r[2]) / 2, wz = r[3] === '大厅' ? 8.55 : cz;
+          drape(r[0] * 18.48, 1.92, wz - 1.18, r[0] < 0 ? Math.PI / 2 : -Math.PI / 2, 0.72, 2.0);
+          drape(r[0] * 18.48, 1.92, wz + 1.18, r[0] < 0 ? Math.PI / 2 : -Math.PI / 2, 0.72, 2.0); });
+        rooms2.forEach((r, i) => { const cz = (r[1] + r[2]) / 2;
+          drape(r[0] * 18.48, FH + 1.92, cz - 1.18, r[0] < 0 ? Math.PI / 2 : -Math.PI / 2, 0.72, 2.0);
+          drape(r[0] * 18.48, FH + 1.92, cz + 1.18, r[0] < 0 ? Math.PI / 2 : -Math.PI / 2, 0.72, 2.0); });
+        for (let i = 0; i < 8; i += 2) drape(-12.25 + i * 3.5 + 1.35, -FH + 1.28, -16, Math.PI / 2, 2.3, 2.45); // 地下观察帘垂坠
+        // 老人房: 被褥褶滚/枕头压痕/床下阴影/小物件(报纸/水杯/眼镜盒/药瓶/挂历)
+        const paperMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c0, roughness: 0.95 }); paperMat.userData.round = true;
+        const sofaMat = new THREE.MeshStandardMaterial({ color: 0x4e5e54, roughness: 0.98 }); sofaMat.userData.round = true;
+        const sofaMat2 = new THREE.MeshStandardMaterial({ color: 0x43534a, roughness: 0.98 }); sofaMat2.userData.round = true;
+        rooms2.forEach((r, idx) => { const cx = r[0] < 0 ? -10.5 : 10.5, cz = (r[1] + r[2]) / 2;
+          for (let b = 0; b < 3; b++) { const bx = cx + (b - 1) * 4.6, bz = cz - 1.4;
+            contactShadow(bx, FH + 0.045, bz, 1.7, 2.9);
+            [-0.55, 0.05, 0.62].forEach((dz, fi) => { const fold = cyl(bx, FH + 0.72, bz + dz, 0.045, 0.98, M.quilt, null);
+              fold.rotation.z = Math.PI / 2; fold.scale.y = 1; fold.rotation.y = (fi - 1) * 0.05; });
+            const paper = box(bx - 0.18, FH + 0.73, bz + 0.55, 0.42, 0.025, 0.3, paperMat, null); paper.rotation.y = 0.4 + b * 0.3;
+            cyl(bx + 0.72, FH + 0.78, bz - 0.68, 0.045, 0.13, M.white, null); // 水杯
+            box(bx + 0.95, FH + 0.74, bz - 1.08, 0.2, 0.05, 0.09, M.red, null); // 老花镜盒
+            cyl(bx + 0.62, FH + 0.8, bz - 1.12, 0.04, 0.16, new THREE.MeshStandardMaterial({ color: 0xc8b890, roughness: 0.4 }), null); // 药瓶
+          }
+          sign(r[0] * 7.2, FH + 2.05, r[2] - 0.2, 1.05, 1.35,
+            textTex(['挂历', '腊月', '宜:探望'], '#e9e2d2', '#8f1d1d', 'bold 46px "Songti SC",serif'), Math.PI);
+          contactShadow(r[0] * 18.2, FH + 0.045, cz + 2.2, 1.5, 2.1); // 衣柜下
+        });
+        // 一楼小物件与接触阴影
+        [[-13, 1.7], [-8, -1.7], [-15.5, -1.8], [-5.5, 1.8]].forEach(p => { contactShadow(p[0], 0.045, p[1], 2.5, 2.5);
+          const paper = box(p[0] - 0.35, 0.79, p[1] - 0.25, 0.46, 0.025, 0.32, paperMat, null); paper.rotation.y = Math.random();
+          cyl(p[0] - 0.55, 0.83, p[1] + 0.45, 0.05, 0.12, M.white, null); });
+        contactShadow(-14.5, 0.045, 8.9, 4.3, 1.6); contactShadow(-6.5, 0.045, 8.7, 4.0, 1.5);
+        contactShadow(-11, 0.045, 5, 4.8, 1.2); contactShadow(-18.2, 0.045, -6, 1.3, 2.8);
+        contactShadow(10, 0.045, -5, 3.8, 2.0); contactShadow(10.5, 0.045, 2.25, 4.0, 1.7);
+        for (let i = 0; i < 8; i++) contactShadow(-12.25 + i * 3.5, -FH + 0.045, -16, 1.7, 2.9);
+        contactShadow(10, -FH + 0.045, -6, 2.8, 1.6);
+        // 沙发坐垫/靠垫/扶手(圆角)
+        [-15.7, -14.5, -13.3].forEach(x => { box(x, 0.86, 8.82, 1.08, 0.24, 0.82, sofaMat, null);
+          const back = box(x, 1.12, 9.24, 1.08, 0.62, 0.2, sofaMat2, null); back.rotation.x = -0.14; });
+        box(-16.42, 0.78, 8.9, 0.34, 0.72, 1.0, sofaMat2, 0); box(-12.58, 0.78, 8.9, 0.34, 0.72, 1.0, sofaMat2, 0);
+        const cushion = box(-15.9, 1.02, 9.05, 0.5, 0.5, 0.16, M.red, null); cushion.rotation.set(-0.2, 0.3, 0.12);
+        // 不规则绿植(多球错落, 不是一个圆球)
+        const leafMats = [0x1c3020, 0x243d28, 0x182a1c, 0x2a4630].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
+        function bushy(x, y, z, sc) { for (let i = 0; i < 5; i++) {
+            const r = (0.3 + ((i * 37) % 10) / 28) * sc;
+            const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), leafMats[i % 4]);
+            m.position.set(OX + x + Math.sin(i * 2.4) * 0.34 * sc, y + (i % 3) * 0.22 * sc, z + Math.cos(i * 2.4) * 0.3 * sc);
+            m.scale.set(1.15, 0.52 + (i % 3) * 0.1, 1.15); m.castShadow = true; g.add(m); } }
+        rooms1.forEach((r, i) => bushy(r[0] * 3.4, 0.88, r[1] + 0.85, 0.45));
+        rooms2.forEach((r, i) => bushy(r[0] * 3.4, FH + 0.88, r[1] + 0.85, 0.45));
+        [[-4.6, 17], [4.6, 17], [-4.6, 24], [4.6, 24], [-4.6, 30], [4.6, 30]].forEach(p => {
+          for (let i = 0; i < 4; i++) bushy(p[0], 0.66, p[1] - 0.9 + i * 0.6, 0.55); }); // 绿篱顶不规则
+        [[-15, 15.5], [15.5, 14], [-17.5, 29], [17.5, 27], [-8.5, 31.5], [9, 18.5]].forEach(p => bushy(p[0], 3.1, p[1], 1.7));
+        // 凉亭长椅/宝顶/檐口; 岗亭门/雨棚; 门廊柱头
+        [[-15.2, 22.6], [-11.8, 22.6], [-15.2, 26.4], [-11.8, 26.4]].forEach(p => box(p[0], 0.48, p[1], 1.5, 0.1, 0.42, M.wood, 'A'));
+        const finial = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), M.red);
+        finial.position.set(OX - 13.5, 4.32, 24.5); g.add(finial);
+        cyl(-13.5, 4.05, 24.5, 0.05, 0.4, M.dark, null);
+        const eave = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.07, 8, 4), M.woodDark);
+        eave.position.set(OX - 13.5, 2.92, 24.5); eave.rotation.x = Math.PI / 2; eave.rotation.z = Math.PI / 4; g.add(eave);
+        box(6.38, 1.05, 31.9, 0.08, 2.1, 0.85, M.woodDark, null); // 岗亭门
+        const boothAwning = box(7.6, 2.42, 29.82, 2.5, 0.09, 0.85, M.red, null); boothAwning.rotation.x = 0.32;
+        [-3.3, 3.3].forEach(x => { const cap = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.055, 8, 18), M.white);
+          cap.position.set(OX + x, 3.08, 13.15); cap.rotation.x = Math.PI / 2; g.add(cap);
+          const base = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 8, 18), M.white);
+          base.position.set(OX + x, 0.46, 13.15); base.rotation.x = Math.PI / 2; g.add(base); });
+        // 走廊门洞护角条(墙角过渡, 不再裸直角)
+        [0, 1].forEach(fl => { const doors = fl === 0 ? rooms1 : rooms2;
+          doors.forEach(d => { const c = (d[1] + d[2]) / 2, wx = d[0] * 2.1;
+            [-0.92, 0.92].forEach(dz => cyl(wx - d[0] * 0.17, fl * FH + 1.27, c + dz, 0.045, 2.54, M.wood, null)); }); });
+        // 路边石/草丛
+        for (let i = 0; i < 16; i++) { const sd = i % 2 ? 1 : -1;
+          const st = new THREE.Mesh(new THREE.SphereGeometry(0.16 + (i % 4) * 0.035, 9, 7), M.conc);
+          st.position.set(OX + sd * 2.55, 0.07, 15.5 + i * 1.05); st.scale.y = 0.55; st.castShadow = true; g.add(st);
+          if (i % 3 === 0) bushy(sd * (5.6 + (i % 5)), 0.32, 16 + i * 0.95, 0.55); }
+        // ---- 碰撞审计补齐(v2.8.2 穿膜修复): 视觉有体积必有碰撞 ----
+        function addCol(x, z, w, d, col) { const list = col === 'B' ? world.basement.colliders : col === 'A' ? world.collidersAlways : colF[col];
+          list.push({ minX: OX + x - w / 2, maxX: OX + x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 }); }
+        addCol(-13, -12, 0.3, 4.4, 0); addCol(-11.4, -12, 0.3, 4.4, 0); // 康复平行杠(杠体+立柱带)
+        addCol(-5, -8.4, 0.75, 0.4, 0); // 收音机柜
+        addCol(-18.15, -6, 0.5, 1.6, 0); // 电视
+        addCol(8, 9.15, 2.9, 1.2, 0); addCol(15.5, 8.4, 2.3, 1.15, 0); // 值班桌/床
+        addCol(18.2, 0.5, 0.85, 5.6, 0); // 药柜墙
+        addCol(10, -5, 3.3, 1.5, 0); addCol(17.9, -6.6, 1.2, 1.0, 0); addCol(17.9, -3.6, 1.0, 1.0, 0); addCol(5, -6.5, 2.5, 1.0, 0); // 办公室
+        [[6, -10], [9.5, -12.5], [15.5, -9.5], [7, -12.8], [16, -12.8]].forEach(p => addCol(p[0], p[1], 1.4, 1.4, 0)); // 纸箱
+        addCol(8, -17, 0.95, 0.95, 0); addCol(12, -17, 0.95, 0.95, 0); // 理发椅
+        addCol(-14.5, 8.9, 4.2, 1.15, 0); addCol(-6.5, 8.7, 3.5, 1.05, 0); // 沙发/接待台
+        addCol(-4.5, 8.6, 0.75, 0.75, 0); // 暖水瓶架
+        rooms2.forEach(r => { const cx = r[0] < 0 ? -10.5 : 10.5, cz = (r[1] + r[2]) / 2;
+          for (let b = 0; b < 3; b++) addCol(cx + (b - 1) * 4.6, cz - 1.4, 1.3, 2.45, 1); // 老人床整床
+          addCol(r[0] * 13.8, cz + 1.9, 1.25, 0.9, 1); });
+        for (let i = 0; i < 8; i++) addCol(-12.25 + i * 3.5, -16, 1.25, 2.45, 'B'); // 地下观察床
+        addCol(10, -6, 2.3, 1.1, 'B'); // 观察记录桌
+        addCol(-2.28, 10.62, 1.55, 0.35, 'A'); addCol(2.28, 10.62, 1.55, 0.35, 'A'); // 玻璃门扇
+        addCol(-13.5, 24.5, 1.7, 1.7, 'A'); // 凉亭石桌
+        [[-15.2, 22.6], [-11.8, 22.6], [-15.2, 26.4], [-11.8, 26.4]].forEach(p => addCol(p[0], p[1], 1.6, 0.55, 'A'));
+        // 匿名信(开场特写道具)
+        const letter = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.88),
+          new THREE.MeshStandardMaterial({ map: textTex(['匿名信', '老人没出院。', '夜里去看看——', '名单上的人，', '还在不在床上。'],
+            '#efe6d2', '#3a322a', 'bold 44px "Songti SC",serif'), roughness: 0.95, side: THREE.DoubleSide }));
+        letter.visible = false; g.add(letter); CH2.letter = letter;
+      }
+      // ===== v2.8.2 人物模型: guard.glb 骨骼克隆换装(护工/保安/院长/老人), 加载失败回退程序化人物 =====
+      {
+        const palettes = {
+          guard: { cloth: [42, 56, 86], height: 1.86, armband: true, badge: true },
+          guard2: { cloth: [58, 68, 84], height: 1.8, armband: true, badge: true },
+          nurse: { cloth: [126, 168, 158], height: 1.65, apron: true, bun: 0x241e1a, badge: true },
+          boss: { cloth: [62, 34, 44], height: 1.7, bun: 0x4a4246, glasses: true, brooch: true, skirt: true },
+          elder0: { cloth: [106, 98, 88], height: 1.6, hunch: 0.34, seated: true, glasses: true },
+          elder1: { cloth: [93, 106, 114], height: 1.63, hunch: 0.3, seated: true, cane: true },
+          elder2: { cloth: [116, 106, 90], height: 1.58, hunch: 0.38, seated: true, shawl: true }
+        };
+        function cloneSkinned(src) {
+          const clone = src.clone(true);
+          const srcBones = {}, dstBones = {};
+          src.traverse(o => { if (o.isBone) srcBones[o.name] = o; });
+          clone.traverse(o => { if (o.isBone) dstBones[o.name] = o; });
+          clone.traverse(o => { if (o.isSkinnedMesh) {
+            const bones = o.skeleton.bones.map(b => dstBones[b.name] || b);
+            o.bind(new THREE.Skeleton(bones, o.skeleton.boneInverses.map(m => m.clone())), o.matrixWorld.clone());
+          } });
+          return { clone, bones: dstBones };
+        }
+        function recolorModel(model, pal) {
+          model.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false;
+            o.material = (Array.isArray(o.material) ? o.material : [o.material]).map(m0 => {
+              const m = m0.clone(); m.roughness = 0.92; m.metalness = 0;
+              if (m.map && m.map.image) { try {
+                const img = m.map.image, cv = document.createElement('canvas');
+                cv.width = img.width || 1024; cv.height = img.height || 1024;
+                const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+                const id = cx.getImageData(0, 0, cv.width, cv.height), d = id.data;
+                for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2];
+                  if (b > r + 12 && b >= gg) { const lum = (r * 0.3 + gg * 0.45 + b * 0.25) / 255, k = 0.35 + lum * 1.15;
+                    d[i] = Math.min(255, pal.cloth[0] * k); d[i + 1] = Math.min(255, pal.cloth[1] * k); d[i + 2] = Math.min(255, pal.cloth[2] * k); } }
+                cx.putImageData(id, 0, 0);
+                const tex = new THREE.CanvasTexture(cv); tex.encoding = m.map.encoding; tex.flipY = m.map.flipY; tex.anisotropy = 4;
+                m.map = tex; m.needsUpdate = true;
+              } catch (e) {} }
+              return m; });
+            if (o.material.length === 1) o.material = o.material[0];
+          });
+        }
+        function attachTo(bones, boneName, mesh, x, y, z) { const b = bones[boneName]; if (!b) return;
+          mesh.position.set(x, y, z); mesh.frustumCulled = false; b.add(mesh); }
+        function dressChar(bones, pal) {
+          const whiteM = new THREE.MeshStandardMaterial({ color: 0xe9ece6, roughness: 0.9 });
+          if (pal.apron) attachTo(bones, 'Chest', new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.66, 0.03), whiteM), 0, -0.18, 0.17);
+          if (pal.badge) attachTo(bones, 'Chest', new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.015),
+            new THREE.MeshStandardMaterial({ color: 0xd8c25a, roughness: 0.4, metalness: 0.5 })), -0.12, 0.08, 0.17);
+          if (pal.armband) attachTo(bones, 'LeftUpperArm', new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.15),
+            new THREE.MeshStandardMaterial({ color: 0x9e1b1b, roughness: 0.9 })), 0, -0.1, 0);
+          if (pal.bun) { const bun = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10),
+              new THREE.MeshStandardMaterial({ color: pal.bun, roughness: 0.95 }));
+            attachTo(bones, 'Head', bun, 0, 0.14, -0.13); }
+          if (pal.glasses) { const gm = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.4, metalness: 0.4 });
+            [-0.055, 0.055].forEach(ex => { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.006, 6, 18), gm);
+              attachTo(bones, 'Head', ring, ex, 0.03, 0.15); }); }
+          if (pal.brooch) attachTo(bones, 'Chest', new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8),
+            new THREE.MeshStandardMaterial({ color: 0xc9a44a, roughness: 0.3, metalness: 0.7 })), 0.13, 0.1, 0.17);
+          if (pal.skirt) { const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 0.62, 18, 1, true),
+              new THREE.MeshStandardMaterial({ color: 0x2e1e26, roughness: 0.95, side: THREE.DoubleSide }));
+            attachTo(bones, 'Hips', skirt, 0, -0.28, 0); }
+          if (pal.shawl) { const shawl = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.09, 10, 20),
+              new THREE.MeshStandardMaterial({ color: 0x7a4a4a, roughness: 1 }));
+            shawl.rotation.x = Math.PI / 2.3; attachTo(bones, 'Chest', shawl, 0, 0.14, 0); }
+          if (pal.cane) { const cane = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.92, 8), M.woodDark);
+            cane.rotation.x = 0.25; attachTo(bones, 'RightLowerArm', cane, 0.05, -0.55, 0.16); }
+        }
+        const charTargets = () => [
+          ['guard', CH2.guard], ['guard2', CH2.guard2], ['nurse', CH2.nurse], ['boss', CH2.boss],
+          ['elder0', CH2.elders[0]], ['elder1', CH2.elders[1]], ['elder2', CH2.elders[2]]];
+        let _ch2GlbStarted = false;
+        CH2.loadCharModels = function () {
+          if (_ch2GlbStarted) return; _ch2GlbStarted = true;
+          try { new THREE.GLTFLoader().load('guard.glb?v=234', function (gltf) {
+            charTargets().forEach(([key, e]) => { if (!e || !e.mesh) return;
+              try {
+                const pal = palettes[key];
+                const { clone, bones } = cloneSkinned(gltf.scene);
+                const bb = new THREE.Box3().setFromObject(clone); const size = new THREE.Vector3(); bb.getSize(size);
+                const sc = pal.height / Math.max(0.01, size.y);
+                clone.scale.set(sc * 0.93, sc, sc * 0.93);
+                const bb2 = new THREE.Box3().setFromObject(clone); const c2 = new THREE.Vector3(); bb2.getCenter(c2);
+                clone.position.set(-c2.x, -bb2.min.y, -c2.z);
+                recolorModel(clone, pal); dressChar(bones, pal);
+                e.mesh.children.slice().forEach(ch => { if (!ch.isSpotLight && ch.type !== 'Object3D') ch.visible = false; });
+                const wrap = new THREE.Group(); wrap.add(clone); e.mesh.add(wrap);
+                const mixer = new THREE.AnimationMixer(clone); const clips = {};
+                (gltf.animations || []).forEach(cl => { clips[cl.name.replace('CharacterArmature|', '')] = cl; });
+                e.glb = { mixer, clips, bones, cur: null, pal, wrap };
+                CH2.charModelsReady = (CH2.charModelsReady || 0) + 1;
+              } catch (err) { CH2.charModelError = String(err && err.message || err); }
+            });
+          }, undefined, function () { _ch2GlbStarted = false; }); } catch (e) {}
+        };
+        CH2.animChar = function (e, dt, speed) {
+          if (!e || !e.glb) return;
+          const now = gameTime; if (e._animAt === now) return; e._animAt = now;
+          const G = e.glb;
+          const name = speed > 2.6 ? (G.clips.jog ? 'jog' : 'walk') : (speed > 0.25 ? 'walk' : 'idle-subtle');
+          const clip = G.clips[name] || G.clips.walk || G.clips['idle-subtle'];
+          if (clip && G.cur !== clip) { const a = G.mixer.clipAction(clip); a.reset().fadeIn(0.32).play();
+            if (G.cur) G.mixer.clipAction(G.cur).fadeOut(0.32); G.cur = clip; }
+          if (G.cur) G.mixer.clipAction(G.cur).timeScale = speed > 0.25 ? Math.max(0.6, Math.min(1.3, speed / 1.9)) : 1;
+          G.mixer.update(dt);
+          // 姿态叠加: 老人佝偻/坐姿, 护工推轮椅前倾, 院长挺直
+          try { const B = G.bones;
+            if (!G._qx) { const ax = new THREE.Vector3(1, 0, 0); G._qx = a => new THREE.Quaternion().setFromAxisAngle(ax, a); }
+            if (G.pal.hunch && B.Spine) B.Spine.quaternion.multiply(G._qx(G.pal.hunch));
+            if (G.pal.hunch && B.Head) B.Head.quaternion.multiply(G._qx(0.18));
+            if (G.pal.seated) { if (B.LeftUpperLeg) B.LeftUpperLeg.quaternion.multiply(G._qx(-1.42));
+              if (B.RightUpperLeg) B.RightUpperLeg.quaternion.multiply(G._qx(-1.42));
+              if (B.LeftLowerLeg) B.LeftLowerLeg.quaternion.multiply(G._qx(1.3));
+              if (B.RightLowerLeg) B.RightLowerLeg.quaternion.multiply(G._qx(1.3)); }
+            if (G.pal.apron && speed > 0.25) { if (B.RightUpperArm) B.RightUpperArm.quaternion.multiply(G._qx(-0.62));
+              if (B.LeftUpperArm) B.LeftUpperArm.quaternion.multiply(G._qx(-0.62));
+              if (B.Spine) B.Spine.quaternion.multiply(G._qx(0.1)); }
+          } catch (err) {}
+        };
+      }
       // 静态合并(按材质+楼层带) + 楼层裁剪登记: 大地图靠合并/裁剪扛帧率
       try {
         g.updateMatrixWorld(true);
@@ -11960,40 +12304,70 @@ Game.Story = {
     const CH2_WP = [[0, 0, 8], [0, 0, -2], [0, 0, -12], [0, FH, -12], [0, FH, 4], [0, FH, -12], [0, 0, -12], [0, 0, -2]];
     const CH2_WP2 = [[0, FH, 6], [0, FH, -6], [0, FH, -14], [0, FH, 0]];
     const CH2_NURSE_WP = [[-8, 0, 6], [-11, 0, 0], [-10, 0, -6], [-11, 0, -12], [0, 0, -6], [8, 0, 6], [0, 0, 3]];
-    function ch2Resolve(e, r) {
-      const list = e.y < -1 ? world.basement.colliders : (world.collidersByFloor[Math.max(0, Math.min(1, Math.round(e.y / FH)))] || []);
-      for (const b of list) { if (b.minX < OX - 20) continue;
+    function ch2Resolve(e, r) { // v2.8.2 保安穿膜修复: 含院子常驻碰撞+楼梯双层+中心压入按最近边推出+双迭代
+      const lists = [world.collidersAlways];
+      if (e.y < -1) lists.push(world.basement.colliders);
+      else { lists.push(world.collidersByFloor[0] || []); if (e.y > 0.4) lists.push(world.collidersByFloor[1] || []); }
+      for (let it = 0; it < 2; it++) for (const list of lists) for (const b of list) {
+        if (b.maxX < OX - 24 || b.minX > OX + 24) continue;
         const cx = Math.max(b.minX, Math.min(e.x, b.maxX)), cz = Math.max(b.minZ, Math.min(e.z, b.maxZ));
         const dx = e.x - cx, dz = e.z - cz, d = Math.hypot(dx, dz);
-        if (d < r && d > 0.0001) { e.x = cx + dx / d * r; e.z = cz + dz / d * r; }
-        else if (d <= 0.0001) { e.x = b.maxX + r; } }
+        if (d >= r) continue;
+        if (d > 0.0001) { e.x = cx + dx / d * r; e.z = cz + dz / d * r; }
+        else { const left = e.x - b.minX, right = b.maxX - e.x, back = e.z - b.minZ, front = b.maxZ - e.z;
+          const m = Math.min(left, right, back, front);
+          if (m === left) e.x = b.minX - r; else if (m === right) e.x = b.maxX + r;
+          else if (m === back) e.z = b.minZ - r; else e.z = b.maxZ + r; }
+      }
     }
     function ch2Move(e, tx, ty, tz, speed, dt) {
       // 跨层先去楼梯口
       if (Math.abs(ty - e.y) > 1.8 && e.y > -1 && ty > -1) {
         // v2.8.1 保安走西半梯段上下楼, 高度随梯段位置走, 不穿楼板
-        tx = OX - 0.9; tz = ty > e.y ? -19.3 : -13.2;
-        if (e.z < -14.8 && e.z > -20.2 && Math.abs(e.x - (OX - 0.9)) < 1.1)
+        // v2.8.2 下楼先到梯段北端再南下, 到达梯口(-13.2)不再误判完成卡在二楼
+        tx = OX - 0.9;
+        if (ty > e.y) { tz = -19.3; e._downPhase = 0; }
+        else { if (e.z < -18.6) e._downPhase = 1; tz = e._downPhase ? -13.2 : -19.3; }
+        if (e.z < -14.8 && e.z > -20.2 && Math.abs(e.x - (OX - 0.9)) < 1.1 && (ty > e.y || e._downPhase))
           e.y = FH * Math.max(0, Math.min(1, (-15 - e.z) / 4.85));
-      } else if (Math.abs(ty - e.y) > 0.05 && e.y > -1) e.y += Math.sign(ty - e.y) * Math.min(Math.abs(ty - e.y), dt * 2.2);
+      } else if (Math.abs(ty - e.y) > 0.05 && e.y > -1) { e._downPhase = 0; e.y += Math.sign(ty - e.y) * Math.min(Math.abs(ty - e.y), dt * 2.2); }
       // v2.8.1 保安/护工进出门寻路: 院子->正门->走廊->房门, 不再直行撞墙
       if (e.y > -1 && ty > -1) {
         if (e.z > 10.4 && tz < 9.5 && Math.abs(e.x - OX) > 1.1) { tx = OX; tz = 12.5; }
         else if (e.z > 10.4 && tz < 9.5) { tx = OX; tz = 8.6; }
-        else if (tz > 10.4 && e.z < 9.5 && Math.abs(e.x - OX) <= 2.6) { tx = OX; tz = 12.5; }
-        else if (Math.abs(tx - OX) > 2.6 && Math.abs(e.x - OX) <= 2.6 && Math.abs(e.z - tz) > 0.7) { tx = OX + Math.sign(tx - OX) * 1.2; }
-        else if (Math.abs(e.x - OX) > 2.6 && (Math.abs(tx - OX) <= 2.6 || tz > 10.4 || Math.sign(tx - OX) !== Math.sign(e.x - OX))) {
+        else if (tz > 10.4 && e.z < 9.5 && Math.abs(e.x - OX) <= 2.6) { // v2.8.2 门口/墙边口袋先回走廊中线再出门, 防贴墙卡死
+          if (Math.abs(e.x - OX) > 1.15) { const centers = e.y > 1.8 ? [-17, -11, -5, 1, 7] : (e.x < OX ? [6.5, 0, -6, -12, -17.5] : [6.5, 0.5, -5, -11, -17]);
+            let dz2 = centers[0]; centers.forEach(c => { if (Math.abs(c - e.z) < Math.abs(dz2 - e.z)) dz2 = c; });
+            tx = OX; tz = Math.abs(e.z - dz2) > 0.7 ? dz2 : e.z; } else { tx = OX; tz = 12.5; } }
+        else if (Math.abs(tx - OX) > 2.6 && Math.abs(e.x - OX) <= 2.6) { // v2.8.2 进房先对准房门中心再进, 防门口墙段口袋卡死
+          const centers = e.y > 1.8 ? [-17, -11, -5, 1, 7] : (tx < OX ? [6.5, 0, -6, -12, -17.5] : [6.5, 0.5, -5, -11, -17]);
+          let dz2 = centers[0]; centers.forEach(c => { if (Math.abs(c - tz) < Math.abs(dz2 - tz)) dz2 = c; });
+          if (Math.abs(e.z - dz2) > 0.7) { tx = OX + Math.sign(tx - OX) * 1.2; tz = dz2; } }
+        else if (Math.abs(e.x - OX) > 1.15 && e.z < 9.5 && (Math.abs(tx - OX) <= 2.6 || tz > 10.4 || Math.sign(tx - OX) !== Math.sign(e.x - OX))) { // v2.8.2 门口墙边口袋(1.15~2.6)也先对门中心再回走廊, 防贴墙卡死
           const centers = e.y > 1.8 ? [-17, -11, -5, 1, 7] : (e.x < OX ? [6.5, 0, -6, -12, -17.5] : [6.5, 0.5, -5, -11, -17]);
           let dz2 = centers[0]; centers.forEach(c => { if (Math.abs(c - e.z) < Math.abs(dz2 - e.z)) dz2 = c; });
           if (Math.abs(e.z - dz2) > 0.7) { tx = e.x; tz = dz2; } else { tx = OX; tz = dz2; }
         }
       }
       const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz);
-      if (d < 0.12) return true;
+      if (d < 0.12) { if (CH2.animChar) CH2.animChar(e, dt, 0); return true; }
+      // v2.8.2 卡住脱困: 家具挡路时横移绕开(交替方向), 不再顶着桌子走不动
+      e._checkT = (e._checkT || 0) + dt;
+      if (e._checkX === undefined) { e._checkX = e.x; e._checkZ = e.z; e._checkT = 0; }
+      if (e._checkT > 0.7) { const moved = Math.hypot(e.x - e._checkX, e.z - e._checkZ);
+        if (moved < 0.14 && d > 0.6 && speed > 0.3) { e._sideT = 0.55; e._sideDir = -(e._sideDir || 1); }
+        e._checkX = e.x; e._checkZ = e.z; e._checkT = 0; }
+      let mx = dx / d, mz = dz / d;
+      if (e._sideT > 0) { e._sideT -= dt; const px = -mz * (e._sideDir || 1), pz = mx * (e._sideDir || 1); mx = px; mz = pz; }
       const sp = Math.min(speed, d / Math.max(dt, 0.001));
-      e.x += dx / d * sp * dt; e.z += dz / d * sp * dt;
-      e.mesh.rotation.y = Math.atan2(dx, dz);
-      ch2Resolve(e, 0.34);
+      // v2.8.2 子步移动: 每步≤4cm+逐步解算, 低帧/追击不穿墙穿门
+      const stepLen = sp * dt, steps = Math.max(1, Math.min(48, Math.ceil(stepLen / 0.04)));
+      for (let si = 0; si < steps; si++) {
+        e.x += mx * stepLen / steps; e.z += mz * stepLen / steps;
+        ch2Resolve(e, 0.34);
+      }
+      e.mesh.rotation.y = Math.atan2(mx, mz);
+      if (CH2.animChar) CH2.animChar(e, dt, sp);
       e.walkT += dt * speed * 2.6;
       const u = e.mesh.userData, s = Math.sin(e.walkT);
       u.legL.rotation.x = s * 0.55; u.legR.rotation.x = -s * 0.55;
@@ -12028,6 +12402,8 @@ Game.Story = {
       Game.Audio.unlock();
       prog.evidence = new Set(); secretFound = false; caught = false; won = false;
       CH2.stage = 0; CH2.hasKey = false; CH2.record = false; CH2.bossOn = false; CH2.tvDone = false; CH2.mirrorDone = false;
+      CH2.flags = {}; CH2.nurseTalk2 = false; CH2.phoneDone = false; CH2.photoDone = false;
+      if (CH2.loadCharModels) CH2.loadCharModels(); // v2.8.2 人物GLB后台加载换装
       CH2.guard.x = OX; CH2.guard.y = 0; CH2.guard.z = 8; CH2.guard.state = 'patrol'; CH2.guard.wp = 1; CH2.guard.gateGuard = false;
       CH2.guard.mesh.visible = !window.__mpActive;
       const twoGuards = difficulty !== 'easy' && !window.__mpActive; // 简单一个保安, 普通/困难两个错开巡逻
@@ -12053,18 +12429,100 @@ Game.Story = {
       player.teleport(spawn.x, spawn.floorY, spawn.z, spawn.yaw, spawn.basement);
       if (!player.flashlightOn) input.flashlight = true; // v2.8.1 第二章进场手电自动开, 不摸黑找门
       if (window.__mpActive) { started = true; ch2Objective(); }
-      else if (!cont) showSubtitles([
-        '第一章的稿子见报后，报社收到一封没署名的信。',
-        '城郊「夕阳红养老院」，老人一个个「出院」，家属来接，人却找不到了。',
-        '信里只有一句：夜里去看看，名单上的人，还在不在床上。',
-        '今晚一点，我翻进养老院的院子。相机在手里，名单在大厅墙上。'
-      ], () => { started = true; ch2Objective(); showHint('进大厅，拍下出院名单。小心夜班保安', 4, 3); }, { skipText: '点 击 跳 过 序 章', prologue: true });
+      else if (!cont) startCh2Intro(); // v2.8.2 开场动画: 同事送到门口/匿名信/推门进院, 点击可跳过
       else { started = true; ch2Objective(); showHint('已恢复第二章进度……小心保安', 3.5); }
       armFirstFrameWatchdog();
       try { const el = document.documentElement; if (el.requestFullscreen) { const p = el.requestFullscreen();
         if (p && p.then) p.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {}); } } catch (e) {}
       if (!input.isTouch && canvas.requestPointerLock) { try { const _pl = canvas.requestPointerLock(); if (_pl && _pl.catch) _pl.catch(() => {}); } catch (e) {} }
     }
+
+    // ===== v2.8.2 第二章开场: 同事送到养老院门口/匿名信特写/推门进院(可跳过, 硬切不穿模) =====
+    const ch2Intro = { active: false, t: 0, said: {} };
+    function ch2IntroSay(key, text) { if (ch2Intro.said[key]) return; ch2Intro.said[key] = true;
+      cutCaption.textContent = text; cutCaption.classList.add('on');
+      setTimeout(() => { if (ch2Intro.active) cutCaption.classList.remove('on'); }, 3000); }
+    function startCh2Intro() {
+      ch2Intro.active = true; ch2Intro.t = 0; ch2Intro.said = {}; _camInit = false; cutQualityBoost(true);
+      if (world.applyFloorCull) { world.applyFloorCull(0, false, true); world._cullF = 0; world._cullB = false; }
+      started = true; armFirstFrameWatchdog();
+      player.teleport(OX, 0, 29, 0, false); player.locked = true;
+      cutOverlay.classList.add('open'); cutFade.style.opacity = '1'; cutCaption.classList.remove('on');
+      document.body.classList.add('intro-mode');
+      car.visible = true; car.position.set(OX - 20, 0, 38.7); car.rotation.y = 0;
+      car.userData.door.rotation.y = 0; car.userData.doorTarget = 0; car.userData.steerTarget = 0.1;
+      car.userData.setLights(1, false); companion.visible = false; loadCompanionModel();
+      if (CH2.letter) CH2.letter.visible = false;
+      Game.Audio.engine(4.0); Game.Audio.windGust();
+    }
+    function finishCh2Intro() {
+      if (!ch2Intro.active) return;
+      ch2Intro.active = false; cutOverlay.classList.remove('open'); document.body.classList.remove('intro-mode');
+      cutQualityBoost(false); _camInit = false;
+      cutCaption.classList.remove('on'); cutFade.style.opacity = '0';
+      car.visible = false; companion.visible = false; if (CH2.letter) CH2.letter.visible = false;
+      if (world.applyFloorCull) world.applyFloorCull(0, false);
+      player.locked = false;
+      player.teleport(OX, 0, 29, 0, false); // 院内接管, 面朝养老院
+      ch2Objective();
+      showHint('进大厅，拍下出院名单。小心夜班保安', 4, 3);
+    }
+    function updateCh2Intro(dt) {
+      _cutDt = dt; ch2Intro.t += dt; const t = ch2Intro.t;
+      world.update(t);
+      let carX;
+      if (t < 3.2) carX = OX + lerp(-20, -5.6, easeOut(t / 3.2));
+      else if (t < 9.4) carX = OX - 5.6;
+      else carX = OX - 5.6 + 44 * easeIn((t - 9.4) / 3.6);
+      const prevCarX = car.position.x; car.position.x = carX;
+      car.position.y = (t >= 9.4 && t < 13) ? Math.abs(Math.sin(t * 16)) * 0.016 : 0;
+      const carSpeed = dt > 0 ? (carX - prevCarX) / dt : 0;
+      car.userData.wheels.forEach(w => { w.userData.spin.rotation.z -= carSpeed * dt / 0.36; });
+      car.userData.setLights(t < 3.4 ? 1 : (t < 9.4 ? 0.22 : 1), (t > 2.7 && t < 3.5) || (t > 8.9 && t < 9.6));
+      cutLights(t < 9.4 ? 1.2 : 0.6, carX + 3.4, 2.3, 35.8, OX - 4.2, 1.25, 36.8, 0.55);
+      updateCarVisual(dt, t, carSpeed);
+      if (t >= 3.0 && t < 8.6) { companion.visible = true;
+        const k = clamp01((t - 3.0) / 0.9), e = k * k * (3 - 2 * k);
+        companion.position.set(lerp(carX + 0.35, OX - 4.1, e), lerp(0.28, 0, e), lerp(39.15, 36.9, e));
+        companion.rotation.y = lerp(Math.PI / 2, Math.PI - 0.4, e);
+        animateCompanion(dt, t, k < 1 ? 'idle' : 'talk'); car.userData.doorTarget = -0.8;
+      } else if (t >= 8.6) { companion.visible = true;
+        const k = clamp01((t - 8.6) / 0.7), e = k * k * (3 - 2 * k);
+        companion.position.set(lerp(OX - 4.1, carX + 0.35, e), lerp(0, 0.28, e), lerp(36.9, 39.15, e));
+        companion.rotation.y = lerp(Math.PI - 0.4, Math.PI / 2, e);
+        animateCompanion(dt, t, k < 1 ? 'idle' : 'drive'); car.userData.doorTarget = t < 9.3 ? -0.8 : 0;
+      }
+      if (t > 0.7) ch2IntroSay('time', '凌晨一点。城郊，夕阳红养老院门口。');
+      if (t > 3.6) ch2IntroSay('talk', '同伴：「信是塞在报社门缝里的。没署名，字写得很用力。」');
+      if (t > 6.9) ch2IntroSay('letter', '「老人没出院。夜里去看看——名单上的人，还在不在床上。」');
+      if (t > 9.5) ch2IntroSay('leave', '同伴：「四点半，老地方。拍到东西就出来，别跟院长谈。」');
+      if (t > 11.6) ch2IntroSay('gate', '院门没锁。门岗的灯灭着，像故意留的缝。');
+      if (t > 13.2) ch2IntroSay('inside', '大厅墙上，就是那张出院名单。');
+      if (CH2.letter) { const showLetter = t >= 6.7 && t < 9.4; CH2.letter.visible = showLetter;
+        if (showLetter) { CH2.letter.position.set(OX - 1.1, 1.42, 35.1); CH2.letter.rotation.set(-0.06, 0.08, -0.03); } }
+      if (t < 3.2) { const k = easeOut(t / 3.2);
+        cutCamera(OX + lerp(2.5, 1.8, k), 1.7, 31.5, carX + 0.4, 0.9, 38.7, 'ch2-arrive');
+        cutFade.style.opacity = String(Math.max(0, 1 - t / 0.9));
+      } else if (t < 6.7) { const k = clamp01((t - 3.2) / 3.5);
+        cutCamera(OX - 6.6 + k * 0.5, 1.62, 34.9, OX - 4.05, 1.3, 37.0, 'ch2-talk'); // 硬切中景: 同事+院门招牌
+        cutFade.style.opacity = '0';
+      } else if (t < 9.4) {
+        cutCamera(OX - 1.1, 1.5, 36.35, OX - 1.1, 1.42, 35.1, 'ch2-letter'); // 硬切匿名信特写
+        cutFade.style.opacity = '0';
+      } else if (t < 12.4) { const k = clamp01((t - 9.4) / 3.0), e = k * k * (3 - 2 * k);
+        cutCamera(OX, 1.62, lerp(36.6, 29.6, e), OX, 1.9, 10, 'ch2-gate'); // 主观推门进院
+        cutFade.style.opacity = (k > 0.34 && k < 0.52) ? String(Math.sin((k - 0.34) / 0.18 * Math.PI) * 0.85) : '0'; // 过院门淡黑, 不穿模
+        if (Math.floor(t * 2.4) !== Math.floor((t - dt) * 2.4)) Game.Audio.footstep(true);
+      } else { const k = easeOut((t - 12.4) / 1.8);
+        cutCamera(OX, 1.62, 29.6, OX, lerp(1.9, 2.6, k), 10, 'ch2-land'); // 抬头看养老院招牌
+        cutFade.style.opacity = '0';
+      }
+      if (t >= 14.2) finishCh2Intro();
+    }
+    window.__game.ch2Intro = ch2Intro;
+    window.__game.startCh2Intro = startCh2Intro;
+    window.__game.finishCh2Intro = finishCh2Intro;
+    window.__game.updateCh2Intro = updateCh2Intro;
     function ch2Near(x, z, r, floor) {
       if (floor === 'B') { if (!player.inBasement) return false; }
       else if (player.inBasement || player.floorIndex !== floor) return false;
@@ -12076,6 +12534,8 @@ Game.Story = {
       if (ch2Near(CH2.nurse.x, CH2.nurse.z, 2.2, 0)) return 'ch2nurse';
       for (const e of CH2.elders) if (ch2Near(e.x, e.z, 2.4, 1)) return 'ch2elder';
       for (const b of CH2.bells) if (ch2Near(b.x, b.z, 1.6, 1)) return 'ch2bell';
+      if (ch2Near(OX + 11.8, -5.6, 1.9, 0)) return 'ch2phone';
+      if (ch2Near(OX - 15.5, -8.2, 2.0, 1)) return 'ch2photo';
       if (ch2Near(OX + 8, 0.5, 2.2, 0)) return 'ch2bottles';
       if (ch2Near(OX - 15.1, -11, 2.6, 1)) return 'ch2room';
       if (player.inBasement && ch2Near(OX + 10, -6, 2.2, 'B') && !CH2.record) return 'ch2record';
@@ -12112,22 +12572,49 @@ Game.Story = {
             { skipText: '点 击 继 续', advance: true });
         } else if (!CH2.hasKey && CH2.stage >= 3) { CH2.hasKey = true; CH2.nurse.gaveKey = true; invAdd('key-basement'); renderInventory();
           ch2Say('护工', '钥匙给你。洗衣房暗门，拍到就跑。', 0); CH2.stage = Math.max(CH2.stage, 5); ch2Objective(); ch2Save(); }
+        else if (!CH2.nurseTalk2) { CH2.nurseTalk2 = true;
+          showSubtitles(['小芬把轮椅往墙边靠了靠，避开走廊的灯。',
+            '「周阿婆出院那天，家属在门口等到天黑。院长说她转院了，转院单我都没见过。」',
+            '「我工资一个月三千二，扣完房租剩不下什么。可我夜里听见地下有人喊疼，睡不着。」',
+            '「你拍到记录就发。别提我。提了，我连这份工都没了——可你不发，他们连名字都没了。」'],
+            () => showHint('护工小芬继续推轮椅巡逻，像什么都没说过', 3), { skipText: '点 击 继 续', advance: true }); }
         else ch2Say('护工', '别跟着我，保安会起疑。呼叫铃能引开他。', 8);
         return;
       }
       if (t === 'ch2elder') { const e = CH2.elders.find(x => ch2Near(x.x, x.z, 2.4, 1));
-        if (e) { ch2Say('老人', e.line, 4); e.talked = true; } return; }
+        if (e) { const lines = e.lines || [e.line];
+          ch2Say('老人', lines[Math.min(e.talkIdx, lines.length - 1)], 0);
+          e.talkIdx++; e.talked = true;
+          if (e.talkIdx === lines.length) showHint('老人说完就低下头，像把话存了很久，终于交出去了', 3); } return; }
       if (t === 'ch2bell') { const b = CH2.bells.find(x => ch2Near(x.x, x.z, 1.6, 1));
         if (b) { Game.Audio.jingle(); showHint('🔔 呼叫铃响了——保安会往这边来，躲开', 2.5, 3);
           ch2Noise(b.x, FH, b.z, 30); } return; }
+      if (t === 'ch2phone') { if (!CH2.phoneDone) { CH2.phoneDone = true;
+          showSubtitles(['院长办公室的电话响了两声，答录机自己接起来。',
+            '药厂业务员：「这批观察人数还差两个，月底结算，床位补贴照旧。」',
+            '停顿很久，又补了一句：「年纪别太大的，数据不好看。」',
+            '你按下录音键。有些话，不用记者写，它自己就是稿子。'],
+            () => { showHint('📞 药厂来电录下了——这也是证据之外的实锤', 3.5, 3); Game.Audio.jingle(); },
+            { skipText: '点 击 继 续', advance: true }); }
+        else showHint('答录机里只有忙音了', 2); return; }
+      if (t === 'ch2photo') { if (!CH2.photoDone) { CH2.photoDone = true;
+          showSubtitles(['床头柜上压着一张全家福，背面写着日期：中秋。',
+            '照片里周阿婆站在中间，笑得眼睛眯起来，手里还拿着半块月饼。',
+            '名单上她「出院」了。照片里，她还没走。'],
+            () => showHint('把照片放回原处，摆正。有些东西不该带走', 3.5), { skipText: '点 击 继 续', advance: true }); }
+        else showHint('全家福还压在床头柜上', 2); return; }
       if (t === 'ch2bottles') { showHint('药瓶没有标签，只有编号：03、07、11……和床位号对得上', 3.5, 3);
         if (CH2.stage < 3) { CH2.stage = 3; ch2Objective(); } ch2Save(); return; }
       if (t === 'ch2room') { showHint('周阿婆的床还留着，拖鞋摆得整齐，药盒日期是昨天——她没出院', 3.5, 3);
         if (CH2.stage < 2) { CH2.stage = 2; ch2Objective(); } ch2Save(); return; }
       if (t === 'ch2record') { CH2.record = true; CH2.stage = 7; ch2Objective();
         showSubtitles(['观察记录翻到最后一页：副作用「自然衰老」，死亡「出院」。',
-          '身后，帘子后面有人轻轻咳了一声。',
-          '院长：「记者？出院名单，正好缺一个。」'],
+          '身后，帘子后面有人轻轻咳了一声。院长站在观察室门口，鞋跟很稳。',
+          '院长：「记者？你第一章写学校，写得不错。可惜，养老院不是学校。」',
+          '你：「名单上的人呢？周阿婆的拖鞋还在床边。」',
+          '院长：「拖鞋是摆给家属看的。人嘛……观察结束，自然出院。」',
+          '走廊尽头，轮椅声停了一下——小芬在听。她没有进来，也没有走开。',
+          '院长：「出院名单，正好缺一个。把相机放下，我们谈谈稿费。」'],
           () => { CH2.bossOn = true; CH2.boss.state = 'chase'; CH2.boss.mesh.visible = true;
             CH2.guard.gateGuard = true; CH2.guard.state = 'gate';
             showHint('⚠️ 院长来了！上楼，冲出大门！', 4, 3); Game.Audio.sting(); ch2Save(); },
@@ -12226,9 +12713,25 @@ Game.Story = {
         chase: DIFF().chase, see: DIFF().see - 0.5, found: '二楼也敢上来？站住！', wps: CH2_WP2 });
       if (CH2.bossOn && !window.__mpActive) ch2ChaserUpdate(CH2.boss, dt, { name: '院长', patrol: 1.9, chase: DIFF().chase + 0.55, see: DIFF().see + 1.5,
         found: '记者？出院名单正好缺一个。' });
-      // 老人呼吸/晃动
-      CH2.elders.forEach((e, i) => { e.mesh.userData.torso.rotation.x = 0.14 + Math.sin(t * 0.9 + i * 2) * 0.03;
-        e.mesh.userData.head.rotation.y = Math.sin(t * 0.35 + i * 1.7) * 0.3; });
+      // 老人呼吸/晃动 + GLB 人物待机动画
+      CH2.elders.forEach((e, i) => { if (e.mesh.userData.torso) e.mesh.userData.torso.rotation.x = 0.14 + Math.sin(t * 0.9 + i * 2) * 0.03;
+        if (e.mesh.userData.head) e.mesh.userData.head.rotation.y = Math.sin(t * 0.35 + i * 1.7) * 0.3;
+        if (CH2.animChar) CH2.animChar(e, dt, 0); });
+      if (CH2.animChar) { CH2.animChar(CH2.guard, dt, 0); CH2.animChar(CH2.guard2, dt, 0);
+        CH2.animChar(CH2.boss, dt, 0); CH2.animChar(CH2.nurse, dt, nd < 2.6 ? 0 : 1.05); }
+      // v2.8.2 调查中段事件(成熟克制, 不抢主线)
+      CH2.flags = CH2.flags || {};
+      if (!CH2.flags.pharmacyRadio && CH2.stage >= 3 && !player.inBasement && player.floorIndex === 0) {
+        CH2.flags.pharmacyRadio = true; ch2Say('保安', '刘强，药房那边你看一眼。院长说夜里不许人进。', 0);
+        showHint('对讲机里传来保安的声音——药房今晚有人盯着', 3.5, 3); }
+      if (!CH2.flags.officeCal && ch2Near(OX + 10, -3.4, 2.6, 0)) { CH2.flags.officeCal = true;
+        showHint('院长台历上圈着月底，旁边写：观察人数，差两个', 3.5, 3); }
+      if (!CH2.flags.basementCough && player.inBasement) { CH2.flags.basementCough = true;
+        ch2Say('老人', '……水。给我点水。', 0); showHint('帘子后面有人醒了，声音很轻，像怕被记录', 3.5, 3); }
+      if (!CH2.flags.gateTalk && CH2.record && !player.inBasement && player.pos.z > 27) { CH2.flags.gateTalk = true;
+        ch2Say('院长', '大门外没有记者，只有家属。你想清楚，稿子发出去，谁给你作证？', 0);
+        setTimeout(() => { if (!won) ch2Say('护工', '我作证。跑——别回头！', 0); }, 3400);
+        showHint('小芬把院门推开了一条缝——冲出去！', 3.5, 3); }
       if (CH2.clockHands) CH2.clockHands.rotation.z = -t * 0.105; // 挂钟走字
       // 呼叫铃自己响
       CH2.bellT -= dt;
@@ -12311,6 +12814,7 @@ Game.Story = {
       const shadowEvery = flashMove ? 2 : 5;
       renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled && (player.flashlightOn || (world.moon && world.moon.castShadow)) && (frameNo % shadowEvery === 0);
       if (!started || storyMode) return; // 开始页/字幕全屏遮挡: 不渲染, 防进游戏发热卡顿
+      if (window.__game.ch2Intro && window.__game.ch2Intro.active) { try { window.__game.updateCh2Intro(dt); } catch (e) { window.__game.finishCh2Intro(); } renderFrame(0); renderedFrames++; return; }
       if (intro.active) { try { updateIntro(dt); } catch (e) { finishIntro(); } renderFrame(0); renderedFrames++; return; }
       if (cutscene.active) { try { updateEscapeCutscene(dt); } catch (e) { finishEscapeCutscene(); } renderFrame(0); renderedFrames++; return; }
       if (paused || caught || won) { if (!idleRendered) { renderFrame(0); idleRendered = true; } return; }
@@ -12488,7 +12992,7 @@ Game.Story = {
       }
       lightPoolT -= dt; if (lightPoolT <= 0) { lightPoolT = 0.4; refreshPointLights(); } // 最近点光源池,数量恒定不重编译
       if (guard.modelReady && !guard._warmed) { guard._warmed = true; } // v2.3.3: 不再全场景compile(桌面上会卡数秒), 模型材质首帧自行编译
-      player.speedMul = gameTime < buffs.adrenalineUntil ? 1.3 : 1;
+      player.speedMul = (window.__mpActive && window.MPGame && MPGame.isGuard()) ? 1.15 : (gameTime < buffs.adrenalineUntil ? 1.3 : 1); // v2.8.2 联机保安速度不被肾上腺素行覆盖
       player.staminaRegenMul = gameTime < buffs.glucoseUntil ? 2.2 : 1;
       renderFrame(player.sprinting ? 0.85 : (gameTime < buffs.adrenalineUntil ? 0.45 : 0)); renderedFrames++;
       if (errCount > 0 && frameNo % 300 === 0) errCount = 0;
@@ -12506,7 +13010,7 @@ Game.Story = {
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel,#help-panel,#detail-panel,#pause-overlay,#ending-paper-wrap,#multi-panel,#account-panel,#account-setup')) return; e.preventDefault(); }, { passive: false });
   }
-  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v11').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
+  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v12').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=11', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
   function bootInit() { if (window.BootUI) BootUI.step('游戏文件已下载，正在启动', 8); requestAnimationFrame(() => setTimeout(() => { try { init(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
 })();
@@ -12517,7 +13021,7 @@ Game.Story = {
    桌面 PWA 图标打开也能更新, 不用再点新链接。离线/APK/file:// 静默跳过。 */
 (function () {
   var CURRENT_VERSION = '2.8.1';
-  var CURRENT_BUILD = 51;
+  var CURRENT_BUILD = 52;
   window.__build = CURRENT_BUILD;
   var pending = null;        // {version, build, notes}
   var checking = false;
