@@ -731,7 +731,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
         <button class="pause-btn" id="btn-layout-reset" style="min-width:0;flex:1;padding:10px 0">恢复默认</button>
       </div>
       <p class="hint" style="color:#5c636b;font-size:12px">点「自定义键位」后拖动按钮挪位置，滑杆调大小，自动保存。</p>
-      <label>版本更新（当前 v2.8.0）</label>
+      <label>版本更新（当前 v2.8.1）</label>
       <div style="display:flex;gap:8px">
         <button class="pause-btn on" id="btn-auto-update" style="min-width:0;flex:1;padding:10px 0">自动更新：开</button>
         <button class="pause-btn" id="btn-check-update" style="min-width:0;flex:1;padding:10px 0">检查更新</button>
@@ -762,7 +762,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.8.0 · 第二章</div>
+    <div id="version-badge">v2.8.1 · 第二章重改版</div>
     <button id="update-banner" type="button"></button>
     <button id="account-btn" type="button" aria-label="我的"><span class="acc-ava" id="account-btn-ava"></span><span><span id="account-btn-name">夜行人记者</span><small>我的 · 成就</small></span></button>
     <div id="menu-loading" style="position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(210,218,208,.5);font-size:11px;letter-spacing:2px;z-index:2"></div>
@@ -7500,7 +7500,7 @@ Game.Story = {
         setTimeout(() => { if (renderedFrames <= atRetry && started && !caught && !won && window.BootUI) { document.getElementById('boot-overlay').classList.remove('hidden'); BootUI.fail(new Error('进入游戏后画面没有成功渲染'), true); } }, 2000);
       }, 3000);
     }
-    document.getElementById('btn-start').addEventListener('click', () => { chapter = 1; window.__chapterFlag = 1; document.body.classList.add('in-game'); clearSave(); inventory = [null, null, null, null, null, null]; invAdd('film', 3); Game.Audio.unlock(); document.getElementById('start-overlay').style.display = 'none';
+    document.getElementById('btn-start').addEventListener('click', () => { chapter = 1; window.__chapterFlag = 1; if (window.__game.ch2Ambient) window.__game.ch2Ambient(false); document.body.classList.add('in-game'); clearSave(); inventory = [null, null, null, null, null, null]; invAdd('film', 3); Game.Audio.unlock(); document.getElementById('start-overlay').style.display = 'none';
       showSubtitles([
         '稿子被主编压了三次。理由都一样：没有实锤，别惹学校。',
         '三年，七个学生没了。校方对外的说法，就一句：「转学了。」',
@@ -7613,7 +7613,7 @@ Game.Story = {
     const _lw = new THREE.Vector3();
     function refreshPointLights() {
       try {
-        if (!pointLightPool) { pointLightPool = []; world.scene.traverse(o => { if (o.isPointLight) pointLightPool.push(o); }); }
+        if (!pointLightPool || window.__pointLightsDirty) { pointLightPool = []; world.scene.traverse(o => { if (o.isPointLight) pointLightPool.push(o); }); window.__pointLightsDirty = false; } // v2.8.1 第二章懒构建后灯光入池
         const px = player.pos.x, py = player.pos.y, pz = player.pos.z;
         const scored = pointLightPool.map(l => { l.getWorldPosition(_lw); const dx = _lw.x - px, dy = _lw.y - py, dz = _lw.z - pz; return { l, d: dx * dx + dy * dy + dz * dz }; });
         scored.sort((a, b) => a.d - b.d);
@@ -10264,7 +10264,7 @@ Game.Story = {
           _bt = document.getElementById('battery-text'), _flashBtn = document.getElementById('btn-flashlight'),
           _bcBar = document.getElementById('broadcast-bar');
     player.onBatteryDead = () => showHint('🔋 手电筒没电了，点物品栏里的电池，或去教室找电池', 3);
-    world.onBlackout = () => { Game.Audio.electricCrackle(1.1); showHint('⚡ 灯光短路了…打开手电筒', 3, 1); };
+    world.onBlackout = () => { Game.Audio.electricCrackle(1.1); showHint(player.flashlightOn ? '⚡ 灯光短路了…' : '⚡ 灯光短路了…打开手电筒', 3, 1); };
     world.onPowerBack = () => Game.Audio.electricCrackle(0.5);
     world.onPowerBack = () => showHint('灯光恢复了', 1.6, 0);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock.getDelta(); frameAcc = 0; scheduleResize(); try { Game.Audio.unlock(); } catch (e) {} scheduleAnimate(); } else { cancelAnimationFrame(rafId); rafRunning = false; try{saveGame();}catch(e){} } });
@@ -11308,6 +11308,14 @@ Game.Story = {
     const CH2 = { built: false, stage: 0, hasKey: false, record: false, bossOn: false, bellT: 50, tvDone: false, mirrorDone: false,
       guard: null, guard2: null, boss: null, nurse: null, elders: [], bells: [], hides: [], items: {}, glasses: false, tvMat: null, clockHands: null, group: null, sayCd: {}, heartT: 0, stepT: 0, objT: 0 };
     const OX = 300;
+    function ch2Ambient(on) { // v2.8.1 养老院大地图: 雾太浓+环境光太低=看不清, 第二章单独提可读性, 回第一章还原
+      try { world.scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = on ? 0.30 : 0.085;
+        o.color.setHex(on ? 0x35465c : 0x10161f); o.groundColor.setHex(on ? 0x1c2018 : 0x020408); } });
+        if (world.scene.fog) world.scene.fog.density = on ? 0.019 : 0.048;
+        if (world.moon) world.moon.intensity = on ? 0.26 : 0.12;
+        if (world.scene.background && world.scene.background.setHex) world.scene.background.setHex(on ? 0x0a1018 : 0x05070c);
+      } catch (e) {} }
+    window.__game.ch2Ambient = ch2Ambient;
     function ch2Say(who, text, cd) {
       const now = gameTime; if (now - (CH2.sayCd[who] || -99) < (cd || 6)) return; CH2.sayCd[who] = now;
       const el = document.getElementById('guard-voice');
@@ -11321,12 +11329,16 @@ Game.Story = {
       if (CH2.built) return; CH2.built = true;
       const g = new THREE.Group(); CH2.group = g; world.scene.add(g);
       const M = {
-        wall: new THREE.MeshStandardMaterial({ color: 0xcfc8b8, roughness: 0.94 }),
-        wains: new THREE.MeshStandardMaterial({ color: 0x4a5d50, roughness: 0.85 }),
+        wall: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#d6cdb8'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 2600; i++) { x.fillStyle = 'rgba(' + (150 + Math.random() * 70) + ',' + (140 + Math.random() * 60) + ',' + (115 + Math.random() * 50) + ',.16)'; x.fillRect(Math.random() * 256, Math.random() * 256, 2.4, 2.4); }
+          x.fillStyle = 'rgba(120,105,85,.10)'; for (let i = 0; i < 14; i++) x.fillRect(Math.random() * 256, 0, 2, 256); }), roughness: 0.94 }),
+        wains: new THREE.MeshStandardMaterial({ color: 0x5d7263, roughness: 0.8 }),
         floor: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#8b8578'; x.fillRect(0, 0, 256, 256);
-          for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#7d7769' : '#948d7d'; x.fillRect(i * 64, j * 64, 62, 62); }
+          for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#8a8474' : '#97907e'; x.fillRect(i * 64, j * 64, 62, 62); }
           x.fillStyle = 'rgba(40,36,30,.25)'; for (let i = 0; i < 260; i++) x.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }), roughness: 0.6 }),
-        wood: new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: 0.82 }),
+        wood: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#7a5636'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 46; i++) { x.strokeStyle = 'rgba(70,42,22,' + (0.14 + Math.random() * 0.24) + ')'; x.lineWidth = 1 + Math.random() * 2.4;
+            x.beginPath(); x.moveTo(0, i * 6 + Math.random() * 4); x.bezierCurveTo(80, i * 6 + 5, 170, i * 6 - 5, 256, i * 6 + 2); x.stroke(); } }), roughness: 0.82 }),
         woodDark: new THREE.MeshStandardMaterial({ color: 0x4a3220, roughness: 0.88 }),
         metal: new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 0.45, metalness: 0.6 }),
         white: new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.9 }),
@@ -11336,8 +11348,10 @@ Game.Story = {
           x.strokeStyle = '#d8b878'; x.lineWidth = 2; x.strokeRect(8, 8, 240, 240); }), roughness: 0.95 }),
         curtain: new THREE.MeshStandardMaterial({ color: 0xb8c4bc, roughness: 0.95, side: THREE.DoubleSide }),
         dark: new THREE.MeshStandardMaterial({ color: 0x2c2f33, roughness: 0.95 }),
-        ground: new THREE.MeshStandardMaterial({ color: 0x3d423c, roughness: 1 }),
-        conc: new THREE.MeshStandardMaterial({ color: 0x6e6e68, roughness: 0.95 })
+        ground: new THREE.MeshStandardMaterial({ color: 0x4a5546, roughness: 1 }),
+        conc: new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#8d8d84'; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 3200; i++) { x.fillStyle = 'rgba(90,90,84,.18)'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
+          x.strokeStyle = 'rgba(70,70,64,.5)'; x.lineWidth = 3; x.strokeRect(0, 0, 256, 256); }), roughness: 0.95 })
       };
       M.floor.map.wrapS = M.floor.map.wrapT = THREE.RepeatWrapping; M.floor.map.repeat.set(10, 10);
       const colF = [world.collidersByFloor[0], world.collidersByFloor[1], world.collidersByFloor[2]];
@@ -11365,12 +11379,13 @@ Game.Story = {
       // 修正:南墙整段会堵门, 改为左右两段+门楣
       g.children.pop(); world.collidersAlways.pop();
       box(-12.5, 1.5, 34, 17, 3, 0.4, M.conc, 'A'); box(12.5, 1.5, 34, 17, 3, 0.4, M.conc, 'A');
-      box(0, 2.85, 34, 8, 0.5, 0.4, M.conc, 'A');
+      box(0, 2.85, 34, 8, 0.5, 0.4, M.conc, null); // v2.8.1 门楣不带碰撞(2D碰撞会整段堵死大门)
       box(-21, 1.5, 5, 0.4, 3, 58, M.conc, 'A'); box(21, 1.5, 5, 0.4, 3, 58, M.conc, 'A'); box(0, 1.5, -24, 42.4, 3, 0.4, M.conc, 'A');
       sign(0, 3.35, 34.25, 7.5, 0.85, textTex(['夕 阳 红 养 老 院'], '#3a2c22', '#e8d9b0'), 0);
       // 铁门(半开)
-      const gate = box(-2.1, 1.25, 33.4, 3.6, 2.5, 0.08, M.dark, null); gate.rotation.y = 0.7;
-      const gate2 = box(2.1, 1.25, 33.4, 3.6, 2.5, 0.08, M.dark, null); gate2.rotation.y = -0.25;
+      // v2.8.1 铁门全开贴墙(旧版整块门板斜堵门口, 看着进不去): 只留栏杆框, 通道净宽8米
+      [-1, 1].forEach(sd => { for (let i = 0; i < 7; i++) cyl(sd * (4.15 + i * 0.42), 1.25, 33.55, 0.028, 2.5, M.dark, null);
+        box(sd * 5.4, 2.42, 33.55, 2.9, 0.09, 0.07, M.dark, null); box(sd * 5.4, 0.35, 33.55, 2.9, 0.09, 0.07, M.dark, null); });
       // 凉亭
       [[-16, 22], [-11, 22], [-16, 27], [-11, 27]].forEach(p => cyl(p[0], 1.4, p[1], 0.11, 2.8, M.red, 'A'));
       const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 1.3, 4), M.dark);
@@ -11382,18 +11397,21 @@ Game.Story = {
       [[12.2, 0x9aa4ae], [13.6, 0xb8a888], [15, 0x7a8a94], [16.2, 0xa88a8a]].forEach(c =>
         box(c[0], 1.95, 20, 0.85, 1.0, 0.04, new THREE.MeshStandardMaterial({ color: c[1], roughness: 0.95, side: THREE.DoubleSide }), null));
       // 院灯
-      [[-18, 16], [18, 16], [0, 30], [-18, 28], [18, 28]].forEach(p => { cyl(p[0], 1.7, p[1], 0.06, 3.4, M.dark, 'A');
+      [[-18, 16], [18, 16], [-6.5, 30], [6.5, 30], [-18, 28], [18, 28]].forEach(p => { cyl(p[0], 1.7, p[1], 0.06, 3.4, M.dark, 'A');
         const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8),
           new THREE.MeshBasicMaterial({ color: 0xffd9a0 })); bulb.position.set(OX + p[0], 3.45, p[1]); g.add(bulb);
-        const pl = new THREE.PointLight(0xffc98a, 0.55, 13, 1.6); pl.position.set(OX + p[0], 3.4, p[1]); g.add(pl); });
+        const pl = new THREE.PointLight(0xffc98a, 1.25, 19, 1.35); pl.position.set(OX + p[0], 3.4, p[1]); g.add(pl); });
       // ---- 楼体: 两层, 中央走廊 x[-1.7,1.7], z[-16,8] ----
       function floorSlab(y, mat) { const f = new THREE.Mesh(new THREE.PlaneGeometry(38.4, 30.4), mat || M.floor);
         f.rotation.x = -Math.PI / 2; f.position.set(OX, y, -5); f.receiveShadow = true; g.add(f); }
-      floorSlab(0.01); floorSlab(FH + 0.01); floorSlab(2 * FH + 0.01, M.conc);
+      floorSlab(0.01); floorSlab(2 * FH + 0.01, M.conc);
+      // v2.8.1 二楼楼板留楼梯井口(西半梯段上行, 东半平台通道进二楼走廊, 旧版直梯占满走廊上楼无处落脚)
+      { const seg=(x,z,w,d)=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M.floor);f.rotation.x=-Math.PI/2;f.position.set(OX+x,FH+0.01,z);f.receiveShadow=true;g.add(f);};
+        seg(0,-2.5,38.4,25.4); seg(-10.55,-17.7,16.9,4.6); seg(10.55,-17.7,16.9,4.6); seg(1.05,-17.7,2.1,4.6); }
       // 外墙(带正门洞 z=8)
       for (let fl = 0; fl < 2; fl++) { const y = fl * FH + 1.7;
-        box(-10.15, y, 10, 17.7, 3.4, 0.35, M.wall, fl); box(10.15, y, 10, 17.7, 3.4, 0.35, M.wall, fl);
-        if (fl === 1) box(0, y, 10, 2.6, 3.4, 0.35, M.wall, fl); else box(0, 3.05, 10, 2.6, 0.7, 0.35, M.wall, fl);
+        box(-10.55, y, 10, 16.9, 3.4, 0.35, M.wall, fl); box(10.55, y, 10, 16.9, 3.4, 0.35, M.wall, fl);
+        if (fl === 1) box(0, y, 10, 3.4, 3.4, 0.35, M.wall, fl); else box(0, 3.12, 10, 3.4, 0.56, 0.35, M.wall, null); // v2.8.1 正门净宽3.4米, 门楣不带碰撞
         box(0, y, -20, 38.4, 3.4, 0.35, M.wall, fl);
         box(-19, y, -5, 0.35, 3.4, 30.4, M.wall, fl); box(19, y, -5, 0.35, 3.4, 30.4, M.wall, fl);
         // 墙裙
@@ -11411,35 +11429,49 @@ Game.Story = {
         [-1, 3, 10, '大厅'], [-1, -3, 3, '食堂'], [-1, -9, -3, '活动室'], [-1, -15, -9, '康复室'], [-1, -20, -15, '洗衣房'],
         [1, 3, 10, '值班室'], [1, -2, 3, '药房'], [1, -8, -2, '院长办公室'], [1, -14, -8, '储藏间'], [1, -20, -14, '理发室']];
       function corridorWall(fl, doors) {
+        // v2.8.1 门洞净宽1.6米(旧1.1米+墙裙横贯门洞=看着堵死); 墙裙分段避开门洞; 每门有门框/敞开门扇/门牌
         [-2.1, 2.1].forEach(wx => {
           let segs = [[-20, 10]];
           doors.filter(d => Math.sign(wx) === d[0]).forEach(d => { const c = (d[1] + d[2]) / 2;
-            const next = []; segs.forEach(s => { if (c - 0.55 > s[0]) next.push([s[0], c - 0.55]); if (c + 0.55 < s[1]) next.push([c + 0.55, s[1]]); }); segs = next; });
-          segs.forEach(s => { if (s[1] - s[0] > 0.05) box(wx, fl * FH + 1.7, (s[0] + s[1]) / 2, 0.3, 3.4, s[1] - s[0], M.wall, fl); });
-          box(wx, fl * FH + 0.55, -5, 0.34, 1.1, 30, M.wains, null);
+            const next = []; segs.forEach(sg => { if (c + 0.8 <= sg[0] || c - 0.8 >= sg[1]) next.push(sg); else { if (c - 0.8 > sg[0]) next.push([sg[0], c - 0.8]); if (c + 0.8 < sg[1]) next.push([c + 0.8, sg[1]]); } }); segs = next; }); // v2.8.1 根因修复: 旧减法把不含门洞的墙段也拆开重填, 所有房门被墙堵死
+          segs.forEach(sg => { if (sg[1] - sg[0] > 0.05) { box(wx, fl * FH + 1.7, (sg[0] + sg[1]) / 2, 0.3, 3.4, sg[1] - sg[0], M.wall, fl);
+            box(wx, fl * FH + 0.55, (sg[0] + sg[1]) / 2, 0.36, 1.1, sg[1] - sg[0], M.wains, null);
+            box(wx, fl * FH + 1.13, (sg[0] + sg[1]) / 2, 0.38, 0.06, sg[1] - sg[0], M.woodDark, null); } });
+          doors.filter(d => Math.sign(wx) === d[0]).forEach(d => { const c = (d[1] + d[2]) / 2, sd = d[0];
+            box(wx, fl * FH + 2.62, c, 0.42, 0.16, 1.92, M.woodDark, null); // 门楣
+            box(wx, fl * FH + 1.27, c - 0.86, 0.42, 2.54, 0.12, M.woodDark, null);
+            box(wx, fl * FH + 1.27, c + 0.86, 0.42, 2.54, 0.12, M.woodDark, null);
+            box(wx + sd * 0.72, fl * FH + 1.24, c + 1.48, 0.07, 2.42, 1.34, M.wood, null); // 门扇敞开贴房间内墙
+            box(wx + sd * 0.68, fl * FH + 1.75, c + 1.48, 0.05, 0.72, 0.92, M.white, null); // 门扇玻璃窗
+            cyl(wx + sd * 0.62, fl * FH + 1.05, c + 0.92, 0.035, 0.16, M.metal, null).rotation.z = Math.PI / 2; // 门把手
+            box(wx, fl * FH + 0.025, c, 0.7, 0.05, 1.66, M.metal, null); // 平门槛(不绊脚)
+            sign(wx - sd * 0.24, fl * FH + 2.92, c, 1.35, 0.34,
+              textTex([d[3]], '#efe8d8', '#4a3a28', 'bold 54px "Songti SC",serif'), sd < 0 ? Math.PI / 2 : -Math.PI / 2);
+          });
         });
-        // 房间隔墙
         doors.forEach(d => { const x0 = d[0] < 0 ? -19 : 2.1, x1 = d[0] < 0 ? -2.1 : 19;
-          // 隔墙留串门洞(环路: 走廊->房间->隔壁房间->走廊, 岔路多不迷路靠目标引导)
           const gapX = d[0] * 11, lo = Math.min(x0, x1), hi = Math.max(x0, x1);
-          box((lo + gapX - 0.55) / 2, fl * FH + 1.7, d[1], Math.abs(gapX - 0.55 - lo), 3.4, 0.28, M.wall, fl);
-          box((gapX + 0.55 + hi) / 2, fl * FH + 1.7, d[1], Math.abs(hi - gapX - 0.55), 3.4, 0.28, M.wall, fl); });
+          box((lo + gapX - 0.8) / 2, fl * FH + 1.7, d[1], Math.abs(gapX - 0.8 - lo), 3.4, 0.28, M.wall, fl);
+          box((gapX + 0.8 + hi) / 2, fl * FH + 1.7, d[1], Math.abs(hi - gapX - 0.8), 3.4, 0.28, M.wall, fl);
+          box(gapX, fl * FH + 2.72, d[1], 1.9, 0.14, 0.4, M.woodDark, null); });
       }
-      sign(0, 2 * FH - 0.7, 10.25, 9, 1.1, textTex(['夕阳红养老院'], '#7a2e26', '#f2e3c8', 'bold 72px "Songti SC",serif'));
+      sign(0, 2 * FH + 0.42, 10.42, 9, 0.78, textTex(['夕阳红养老院'], '#7a2e26', '#f2e3c8', 'bold 72px "Songti SC",serif'));
       box(0, 3.15, 11.1, 5.5, 0.18, 2.2, M.conc, null); // 门廊雨棚
       corridorWall(0, rooms1);
       const rooms2 = [];
       for (let i = 0; i < 5; i++) { rooms2.push([-1, -20 + i * 6, -14 + i * 6, '老人房']); rooms2.push([1, -20 + i * 6, -14 + i * 6, '老人房']); }
       corridorWall(1, rooms2);
-      // 楼梯: 北端走廊内直跑 z[-16,-11] 上二楼
-      for (let i = 0; i < 12; i++) box(0, (i + 0.5) * FH / 12 - 0.09, -15.2 - i * 0.4, 3.6, 0.18, 0.44, M.conc, null);
-      world.stairs.push({ x0: OX - 1.8, x1: OX + 1.8, z0: -15.0, z1: -19.9, y0: 0, y1: FH });
-      box(-1.92, 1.9, -17.5, 0.07, 0.07, 5.4, M.wood, null).rotation.x = Math.atan2(FH, 4.9);
-      box(1.92, 1.9, -17.5, 0.07, 0.07, 5.4, M.wood, null).rotation.x = Math.atan2(FH, 4.9);
+      // 楼梯 v2.8.1: 西半梯段上行(x[-1.8,0]), 东半为二楼平台通道(x[0,2.1]), 顶部横移进走廊
+      for (let i = 0; i < 14; i++) box(-0.9, (i + 0.5) * FH / 14 - 0.08, -15.15 - i * 0.34, 1.8, 0.16, 0.38, M.conc, null);
+      world.stairs.push({ x0: OX - 1.8, x1: OX + 0.02, z0: -15.0, z1: -19.4, y0: 0, y1: FH }); // 顶部留横移区进东侧平台
+      box(-1.86, 1.95, -17.45, 0.07, 0.07, 5.6, M.wood, null).rotation.x = Math.atan2(FH, 4.85);
+      box(0.1, 1.95, -16.9, 0.07, 0.07, 4.3, M.wood, null).rotation.x = Math.atan2(FH, 4.85);
+      box(1.05, FH + 0.03, -17.7, 2.1, 0.06, 4.6, M.conc, null); // 二楼平台板
+      sign(1.05, FH + 2.5, -19.78, 1.7, 0.45, textTex(['二楼 →'], '#efe8d8', '#4a3a28', 'bold 52px "Songti SC",serif'));
       box(-2.1, FH + 0.55, -14.6, 0.12, 1.1, 1.4, M.metal, 1); box(2.1, FH + 0.55, -14.6, 0.12, 1.1, 1.4, M.metal, 1);
       // 走廊灯
       [[0, 7], [0, 0], [0, -7], [0, -14]].forEach(p => { [0, 1].forEach(fl => {
-        const pl = new THREE.PointLight(0xffe2b8, 0.5, 11, 1.7); pl.position.set(OX + p[0], fl * FH + 3.05, p[1]); g.add(pl);
+        const pl = new THREE.PointLight(0xffe2b8, 1.05, 15, 1.35); pl.position.set(OX + p[0], fl * FH + 3.05, p[1]); g.add(pl);
         box(p[0], fl * FH + 3.28, p[1], 1.2, 0.07, 0.24, M.white, null); }); });
       // ---- 一楼陈设 ----
       // 大厅: 出院名单墙(证据1)+锦旗+挂钟+长椅
@@ -11458,7 +11490,7 @@ Game.Story = {
       cyl(-4.5, 0.55, 8.6, 0.32, 1.1, M.metal, 0); // 暖水瓶架
       cyl(-4.5, 1.28, 8.6, 0.13, 0.36, M.red, null);
       // 食堂: 圆桌+椅+搪瓷缸
-      [[-13, 0.5], [-8, -1.2], [-15.5, -1.8], [-5.5, 1.6]].forEach(p => { cyl(p[0], 0.72, p[1], 0.95, 0.08, M.white, 0); cyl(p[0], 0.36, p[1], 0.09, 0.72, M.metal, null);
+      [[-13, 1.7], [-8, -1.7], [-15.5, -1.8], [-5.5, 1.8]].forEach(p => { cyl(p[0], 0.72, p[1], 0.95, 0.08, M.white, 0); cyl(p[0], 0.36, p[1], 0.09, 0.72, M.metal, null);
         for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; box(p[0] + Math.cos(a) * 1.35, 0.45, p[1] + Math.sin(a) * 1.35, 0.42, 0.9, 0.42, M.wood, 0); }
         cyl(p[0] + 0.4, 0.83, p[1] + 0.2, 0.055, 0.11, M.white, null); });
       sign(-18.75, 2.1, 0, 3.2, 1.6, textTex(['少盐少油', '细嚼慢咽'], '#e9e2d2', '#4a5d50', 'bold 52px "Songti SC",serif'), Math.PI / 2);
@@ -11476,7 +11508,7 @@ Game.Story = {
       box(-5, 0.95, -8.4, 0.62, 0.36, 0.24, M.woodDark, 0); // 收音机(可拾取)
       sign(-10, 2.2, -8.82, 3.6, 1.7, textTex(['养生之道', '早睡早起 · 适量运动', '心态平和 · 饮食有节'], '#efe8d8', '#5a4a38', 'bold 40px "Songti SC",serif'), 0);
       // 康复室: 平行杠/训练垫/轮椅排
-      box(-13, 0.06, -12, 5.5, 0.12, 3.2, new THREE.MeshStandardMaterial({ color: 0x4a6a72, roughness: 0.95 }), 0);
+      box(-13, 0.06, -12, 5.5, 0.12, 3.2, new THREE.MeshStandardMaterial({ color: 0x4a6a72, roughness: 0.95 }), null); // 训练垫不带碰撞
       [-13.8, -12.2].forEach(x => { box(x, 0.95, -12, 0.07, 0.07, 4.2, M.metal, null);
         [-13.8, -10.2].forEach(z => cyl(x, 0.48, z, 0.04, 0.95, M.metal, null)); });
       sign(-18.75, 2.2, -12, 3.4, 1.5, textTex(['康复训练', '量力而行 · 循序渐进'], '#efe8d8', '#4a5d50', 'bold 44px "Songti SC",serif'), Math.PI / 2);
@@ -11488,14 +11520,14 @@ Game.Story = {
       sign(-6, 2.35, -19.7, 1.5, 0.42, textTex(['配电间'], '#e9e2d2', '#8f1d1d', 'bold 52px "Songti SC",serif'), 0);
       CH2.darkDoor = darkDoor;
       // 值班室: 桌+床+监控屏
-      box(8, 0.75, 7, 2.8, 0.1, 1.1, M.wood, 0); box(15.5, 0.4, 8.4, 2.2, 0.55, 1.05, M.quilt, 0); box(8, 0.86, 7.2, 0.3, 0.06, 0.2, M.red, null); // 呼叫铃遥控器
+      box(8, 0.75, 9.15, 2.8, 0.1, 1.1, M.wood, 0); box(15.5, 0.4, 8.4, 2.2, 0.55, 1.05, M.quilt, 0); box(8, 0.86, 8.95, 0.3, 0.06, 0.2, M.red, null); // 值班桌靠南墙, 不堵门路
       const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.9), new THREE.MeshBasicMaterial({ color: 0x14202a }));
-      mon.position.set(OX + 8, 1.65, 7.45); mon.rotation.y = Math.PI; g.add(mon);
+      mon.position.set(OX + 8, 1.65, 9.55); mon.rotation.y = Math.PI; g.add(mon);
       sign(18.75, 2.2, 6.5, 2.8, 1.5, textTex(['夜班值班表', '保安:刘强', '护工:小芬'], '#e9e2d2', '#33302a', 'bold 40px "Songti SC",serif'), -Math.PI / 2);
       // 药房: 药柜墙+编号药瓶(证据线索)
       for (let i = 0; i < 3; i++) box(18.2, 1.1, -1.2 + i * 1.9, 0.7, 2.2, 1.7, M.white, 0);
-      box(8, 0.75, 0.5, 3.0, 0.1, 1.2, M.metal, 0);
-      for (let i = 0; i < 9; i++) cyl(7.1 + (i % 5) * 0.45, 0.92, 0.25 + Math.floor(i / 5) * 0.5, 0.075, 0.24,
+      box(10.5, 0.75, 2.25, 3.4, 0.1, 1.1, M.metal, 0); // v2.8.1 药房桌靠墙, 不堵门口路线
+      for (let i = 0; i < 9; i++) cyl(9.6 + (i % 5) * 0.45, 0.92, 2.05 + Math.floor(i / 5) * 0.42, 0.075, 0.24,
         new THREE.MeshStandardMaterial({ color: i % 3 ? 0xc8b890 : 0x8a4a3a, roughness: 0.4 }), null);
       sign(18.75, 2.55, 0.5, 2.6, 0.7, textTex(['药 房'], '#e9e2d2', '#4a5d50', 'bold 58px "Songti SC",serif'), -Math.PI / 2);
       // 院长办公室: 大桌+试药协议(证据2)+汇款单柜(证据5)+保险柜
@@ -11506,7 +11538,7 @@ Game.Story = {
       box(5, 0.45, -6.5, 2.4, 0.9, 0.9, M.quilt, 0);
       sign(10, 2.45, -7.82, 3.4, 1.1, textTex(['厚 德 载 物'], '#2c241c', '#d8b878', 'bold 58px "Songti SC",serif'), 0);
       // 储物间: 纸箱+轮椅
-      [[6, -10], [9.5, -12.5], [14, -10.5], [7, -12.8], [16, -12.8]].forEach(p => box(p[0], 0.5, p[1], 1.3, 1.0, 1.3,
+      [[6, -10], [9.5, -12.5], [15.5, -9.5], [7, -12.8], [16, -12.8]].forEach(p => box(p[0], 0.5, p[1], 1.3, 1.0, 1.3,
         new THREE.MeshStandardMaterial({ color: 0xa88a68, roughness: 0.95 }), 0));
       // 理发室: 理发椅+大镜子
       [[8, -17], [12, -17]].forEach(p => { cyl(p[0], 0.55, p[1], 0.42, 0.5, M.dark, 0); box(p[0], 1.05, p[1] - 0.3, 0.7, 0.7, 0.12, M.dark, null); });
@@ -11536,7 +11568,7 @@ Game.Story = {
         CH2.hides.push({ x: OX + wdx, z: cz + 2.2, floor: 1, yaw: r[0] < 0 ? -Math.PI / 2 : Math.PI / 2,
           exitX: OX + wdx + (r[0] < 0 ? 1.3 : -1.3), exitZ: cz + 2.2, label: '衣柜' });
         if (idx === 2) { // 出院老人房: 床位留着,药盒日期昨天
-          sign(-18.75, FH + 1.9, cz, 2.2, 1.2, textTex(['床位:周阿婆', '状态:已出院'], '#e9e2d2', '#33302a', 'bold 42px "Songti SC",serif'), Math.PI / 2);
+          sign(-18.75, FH + 1.9, cz + 2.15, 2.2, 1.2, textTex(['床位:周阿婆', '状态:已出院'], '#e9e2d2', '#33302a', 'bold 42px "Songti SC",serif'), Math.PI / 2);
           box(-15.1, FH + 0.78, cz - 2.3, 0.34, 0.12, 0.24, M.white, null);
         }
         if (idx === 5) { // 镜子恐怖点
@@ -11568,8 +11600,8 @@ Game.Story = {
         new THREE.MeshStandardMaterial({ color: 0xd8c25a, roughness: 0.5 }));
       band.position.set(OX - 6.1, -FH + 0.82, -14.8); band.rotation.x = Math.PI / 2.4; g.add(band);
       sign(0, -FH + 2.5, -19.55, 5.2, 0.9, textTex(['观 察 室 · 非请勿入'], '#e9e2d2', '#8f1d1d', 'bold 50px "Songti SC",serif'), 0);
-      const bl = new THREE.PointLight(0xbcd4c8, 0.65, 15, 1.6); bl.position.set(OX, -FH + 3.0, -11); g.add(bl);
-      const bl2 = new THREE.PointLight(0xff9a7a, 0.35, 10, 1.7); bl2.position.set(OX - 10, -FH + 2.8, -17); g.add(bl2);
+      const bl = new THREE.PointLight(0xbcd4c8, 1.15, 18, 1.3); bl.position.set(OX, -FH + 3.0, -11); g.add(bl);
+      const bl2 = new THREE.PointLight(0xff9a7a, 0.7, 13, 1.4); bl2.position.set(OX - 10, -FH + 2.8, -17); g.add(bl2);
       // ---- 人物 ----
       function person(opt) {
         const p = new THREE.Group();
@@ -11628,7 +11660,7 @@ Game.Story = {
       // 养老院道具(可拾取)
       CH2.items = {};
       const itemDefs = [
-        { id: 'remote', name: '呼叫铃遥控器', x: 8, z: 7.2, floor: 0, color: 0xb03a30 },
+        { id: 'remote', name: '呼叫铃遥控器', x: 8, z: 8.95, floor: 0, color: 0xb03a30 },
         { id: 'glasses', name: '老花镜', x: -10, z: -5.2, floor: 0, color: 0xd8c25a },
         { id: 'radio', name: '收音机', x: -5, z: -8.4, floor: 0, color: 0x6b4a30 },
         { id: 'cane', name: '拐杖', x: 12, z: -11, floor: 0, color: 0x8a6a42 },
@@ -11637,6 +11669,221 @@ Game.Story = {
       itemDefs.forEach(d => { const m = box(d.x, 0.95, d.z, 0.34, 0.14, 0.26,
           new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.6, emissive: d.color, emissiveIntensity: 0.18 }), null);
         CH2.items[d.id] = { def: d, mesh: m, taken: false }; });
+      // ===== v2.8.1 第二章重改: 真实养老院建筑(立面/门廊/院子/走廊/房间密度/可读灯光) =====
+      {
+        const ext = new THREE.MeshStandardMaterial({ map: ch2Tex(512, 256, (x) => { x.fillStyle = '#a3947c'; x.fillRect(0, 0, 512, 256);
+          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { x.fillStyle = (r + c) % 2 ? '#a5957c' : '#9d8d73'; x.fillRect(c * 64 + 2, r * 32 + 2, 60, 28); }
+          for (let i = 0; i < 1800; i++) { x.fillStyle = 'rgba(90,75,58,.14)'; x.fillRect(Math.random() * 512, Math.random() * 256, 2, 2); } }), roughness: 0.9 });
+        ext.map.wrapS = ext.map.wrapT = THREE.RepeatWrapping; ext.map.repeat.set(16, 3.6);
+        const trim = new THREE.MeshStandardMaterial({ color: 0x7a4a38, roughness: 0.85 });
+        const ceilMat = new THREE.MeshStandardMaterial({ color: 0xcfc9ba, roughness: 0.96, side: THREE.DoubleSide });
+        const pathMat = new THREE.MeshStandardMaterial({ map: ch2Tex(256, 256, (x) => { x.fillStyle = '#7d7a70'; x.fillRect(0, 0, 256, 256);
+          x.strokeStyle = 'rgba(80,78,70,.65)'; x.lineWidth = 4; x.strokeRect(2, 2, 252, 252);
+          for (let i = 0; i < 2200; i++) { x.fillStyle = 'rgba(70,68,60,.16)'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } }), roughness: 0.92 });
+        pathMat.map.wrapS = pathMat.map.wrapT = THREE.RepeatWrapping; pathMat.map.repeat.set(1, 7);
+        const lawn = new THREE.MeshStandardMaterial({ color: 0x2f4632, roughness: 1 });
+        const hedge = new THREE.MeshStandardMaterial({ color: 0x243d28, roughness: 1 });
+        const leaf = new THREE.MeshStandardMaterial({ color: 0x223d28, roughness: 1 });
+        const trunk = new THREE.MeshStandardMaterial({ color: 0x4c3826, roughness: 1 });
+        const glowWarm = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
+        const glowGreen = new THREE.MeshBasicMaterial({ color: 0x2fae5f });
+        const glassLit = new THREE.MeshStandardMaterial({ color: 0x8a6f46, roughness: 0.18, metalness: 0.25, emissive: 0xffbe78, emissiveIntensity: 0.75 });
+        const glassDark = new THREE.MeshStandardMaterial({ color: 0x44586a, roughness: 0.14, metalness: 0.45, emissive: 0x2a4258, emissiveIntensity: 0.55 });
+        const carpet = new THREE.MeshStandardMaterial({ color: 0x552426, roughness: 1 });
+        function plane(x, y, z, w, d, mat, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+          m.position.set(OX + x, y, z); if (ry) m.rotation.y = ry; m.receiveShadow = true; g.add(m); return m; }
+        function flat(x, y, z, w, d, mat) { const m = plane(x, y, z, w, d, mat); m.rotation.x = -Math.PI / 2; return m; }
+        // --- 立面: 外墙贴面/勒脚/腰线/壁柱/女儿墙/屋顶 ---
+        plane(-10.55, FH, 10.2, 16.9, 2 * FH, ext); plane(10.55, FH, 10.2, 16.9, 2 * FH, ext);
+        plane(0, 2.84 + (2 * FH - 2.84) / 2, 10.2, 3.4, 2 * FH - 2.84, ext); // 立面贴面避开正门洞
+        plane(0, FH, -20.2, 38.4, 2 * FH, ext, Math.PI);
+        plane(-19.2, FH, -5, 30.4, 2 * FH, ext, -Math.PI / 2); plane(19.2, FH, -5, 30.4, 2 * FH, ext, Math.PI / 2);
+        box(-10.55, 0.42, 10.24, 16.9, 0.84, 0.14, trim, null); box(10.55, 0.42, 10.24, 16.9, 0.84, 0.14, trim, null); // 勒脚避开正门 box(0, FH + 0.06, 10.24, 38.6, 0.3, 0.14, trim, null);
+        box(0, 2 * FH - 0.12, 10.24, 38.6, 0.34, 0.16, trim, null);
+        for (let i = 0; i < 7; i++) { if (i === 3) continue; box(-18 + i * 6, FH, 10.26, 0.55, 2 * FH, 0.18, trim, null); } // 壁柱(正门上方不设)
+        box(0, 2 * FH + 0.42, 10.1, 38.8, 0.85, 0.5, ext, null); box(0, 2 * FH + 0.42, -20.1, 38.8, 0.85, 0.5, ext, null);
+        box(-19.1, 2 * FH + 0.42, -5, 0.5, 0.85, 30.6, ext, null); box(19.1, 2 * FH + 0.42, -5, 0.5, 0.85, 30.6, ext, null);
+        box(0, 2 * FH + 0.9, 10.1, 39.0, 0.14, 0.72, M.conc, null);
+        flat(0, 2 * FH + 0.06, -5, 38.2, 30.2, M.conc);
+        // 楼梯间凸出屋面+水箱+天线(剪影不再是方块)
+        box(0, 2 * FH + 1.25, -17.5, 5.2, 2.5, 5.4, ext, null);
+        box(0, 2 * FH + 2.62, -17.5, 5.8, 0.24, 6.0, trim, null);
+        plane(0, 2 * FH + 1.45, -14.76, 1.5, 1.2, glassLit);
+        cyl(-13, 2 * FH + 1.15, -14, 1.35, 2.3, M.metal, null); cyl(-13, 2 * FH + 2.42, -14, 1.45, 0.24, M.dark, null);
+        cyl(14, 2 * FH + 2.2, -16, 0.035, 4.4, M.metal, null); box(14, 2 * FH + 3.6, -16, 1.7, 0.05, 0.05, M.metal, null);
+        // --- 窗户分格/窗台/空调外机(正立面+侧面) ---
+        function windowUnit(x, y, z, ry, lit) {
+          const grp = new THREE.Group(); grp.position.set(OX + x, y, z); grp.rotation.y = ry; g.add(grp);
+          const add = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.castShadow = true; grp.add(m); return m; };
+          add(new THREE.BoxGeometry(1.94, 1.74, 0.1), M.white, 0, 0, 0);
+          add(new THREE.PlaneGeometry(1.72, 1.52), lit ? glassLit : glassDark, 0, 0, 0.06);
+          add(new THREE.BoxGeometry(0.06, 1.52, 0.05), M.white, 0, 0, 0.09);
+          add(new THREE.BoxGeometry(1.72, 0.06, 0.05), M.white, 0, 0.18, 0.09);
+          add(new THREE.BoxGeometry(2.1, 0.1, 0.3), M.conc, 0, -0.93, 0.08);
+          if (lit) add(new THREE.PlaneGeometry(0.62, 1.5), M.curtain, -0.52, 0, 0.075);
+          return grp;
+        }
+        for (let fl = 0; fl < 2; fl++) for (let wi = 0; wi < 6; wi++) {
+          const wx = -15 + wi * 6, lit = (fl === 1 && wi === 4) || (fl === 0 && wi === 1) || (fl === 1 && wi === 0);
+          windowUnit(wx, fl * FH + 1.95, 10.3, 0, lit);
+          if (wi % 2 === 0) { box(wx + 1.55, fl * FH + 0.95, 10.48, 0.92, 0.66, 0.34, M.white, null); // 空调外机
+            cyl(wx + 1.55, fl * FH + 0.95, 10.67, 0.24, 0.04, M.dark, null).rotation.x = Math.PI / 2; }
+        }
+        for (let fl = 0; fl < 2; fl++) for (let wi = 0; wi < 4; wi++) {
+          windowUnit(-19.3, fl * FH + 1.95, -15 + wi * 7, -Math.PI / 2, wi === 2 && fl === 1);
+          windowUnit(19.3, fl * FH + 1.95, -15 + wi * 7, Math.PI / 2, wi === 1 && fl === 0);
+        }
+        // --- 门廊: 雨棚/柱/台阶坡道/玻璃门敞开/壁灯/招牌 ---
+        box(0, 3.32, 11.75, 7.6, 0.2, 3.5, trim, null);
+        box(0, 3.14, 13.42, 7.6, 0.34, 0.14, M.woodDark, null);
+        sign(0, 3.58, 13.52, 6.4, 0.72, textTex(['夕 阳 红 养 老 院'], '#5a241c', '#f2d98a', 'bold 64px "Songti SC",serif'));
+        [-3.3, 3.3].forEach(x => { cyl(x, 1.58, 13.15, 0.17, 3.16, M.white, 'A'); cyl(x, 0.22, 13.15, 0.26, 0.44, trim, 'A'); });
+        box(0, 0.09, 12.15, 5.6, 0.18, 4.3, M.conc, null); // 门廊平台(平, 不挡路)
+        const ramp = box(0, 0.07, 15.1, 3.6, 0.1, 1.9, M.conc, null); ramp.rotation.x = 0.075; // 无障碍坡道
+        [-2.35, 2.35].forEach(x => { const rail = cyl(x, 0.62, 14.6, 0.035, 2.6, M.metal, null); rail.rotation.x = Math.PI / 2 - 0.1;
+          cyl(x, 0.42, 15.7, 0.03, 0.84, M.metal, null); cyl(x, 0.52, 13.6, 0.03, 1.0, M.metal, null); });
+        [-1, 1].forEach(sd => { // 玻璃门全开贴墙
+          box(sd * 2.28, 1.32, 10.62, 1.45, 2.58, 0.07, glassDark, null);
+          box(sd * 2.28, 2.66, 10.62, 1.55, 0.12, 0.12, M.metal, null);
+          box(sd * 2.28, 0.1, 10.62, 1.55, 0.2, 0.12, M.metal, null);
+          const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), glowWarm);
+          lamp.position.set(OX + sd * 2.45, 2.78, 10.55); g.add(lamp);
+          box(sd * 2.45, 2.98, 10.42, 0.3, 0.08, 0.3, M.dark, null);
+        });
+        const porchLight = new THREE.PointLight(0xffd9a0, 1.5, 17, 1.3); porchLight.position.set(OX, 3.0, 12.6); g.add(porchLight);
+        sign(-5.6, 1.65, 10.42, 1.7, 2.2, textTex(['探视时间', '上午 9-11', '下午 3-5', '夜间谢绝'], '#efe8d8', '#4a3a28', 'bold 40px "Songti SC",serif'));
+        sign(5.6, 1.65, 10.42, 1.7, 2.2, textTex(['夕阳红', '老有所养', '老有所依', '老有所乐'], '#8f1d1d', '#f2d98a', 'bold 42px "Songti SC",serif'));
+        // --- 院子: 主路/草坪/绿篱/树/长椅/岗亭/车棚/围墙压顶栏杆 ---
+        flat(0, 0.035, 23.5, 4.6, 21.5, pathMat);
+        flat(-11.5, 0.02, 23, 15, 20, lawn); flat(11.5, 0.02, 23, 15, 20, lawn);
+        flat(0, 0.045, 31.8, 9, 3.4, pathMat);
+        [[-4.6, 17], [4.6, 17], [-4.6, 24], [4.6, 24], [-4.6, 30], [4.6, 30]].forEach(p => {
+          box(p[0], 0.34, p[1], 0.72, 0.68, 2.6, hedge, 'A');
+          const s = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), glowWarm); s.position.set(OX + (p[0] < 0 ? -2.9 : 2.9), 0.62, p[1]); g.add(s);
+          cyl(p[0] < 0 ? -2.9 : 2.9, 0.3, p[1], 0.035, 0.6, M.dark, null); });
+        [[-15, 15.5], [15.5, 14], [-17.5, 29], [17.5, 27], [-8.5, 31.5], [9, 18.5]].forEach((p, i) => {
+          cyl(p[0], 1.35, p[1], 0.17, 2.7, trunk, 'A');
+          [[0, 3.35, 0, 1.55], [-0.85, 2.85, 0.3, 1.05], [0.85, 2.95, -0.25, 1.1]].forEach(c => {
+            const s = new THREE.Mesh(new THREE.SphereGeometry(c[3], 14, 10), leaf);
+            s.position.set(OX + p[0] + c[0], c[1], p[1] + c[2]); s.scale.y = 0.82; s.castShadow = true; g.add(s); });
+          cyl(p[0], 0.16, p[1], 0.85, 0.32, trim, 'A'); });
+        [[-7.5, 20.5], [7.5, 21.5], [-7.5, 27.5]].forEach(p => {
+          box(p[0], 0.46, p[1], 2.0, 0.09, 0.55, M.wood, 'A'); box(p[0], 0.82, p[1] + 0.3, 2.0, 0.62, 0.08, M.wood, null);
+          box(p[0] - 0.85, 0.23, p[1], 0.12, 0.46, 0.5, M.dark, null); box(p[0] + 0.85, 0.23, p[1], 0.12, 0.46, 0.5, M.dark, null); });
+        // 门岗亭
+        box(7.6, 1.35, 31.2, 2.4, 2.7, 2.2, ext, 'A'); box(7.6, 2.86, 31.2, 2.9, 0.22, 2.7, trim, null);
+        plane(7.6, 1.75, 30.05, 1.7, 1.05, glassLit, Math.PI); plane(6.35, 1.75, 31.2, 1.5, 1.05, glassDark, -Math.PI / 2);
+        sign(7.6, 2.62, 30.02, 1.5, 0.42, textTex(['门 岗'], '#efe8d8', '#4a3a28', 'bold 56px "Songti SC",serif'), Math.PI);
+        // 自行车棚+车辆剪影
+        [[13.2, 25.5], [18.6, 25.5], [13.2, 29.5], [18.6, 29.5]].forEach(p => cyl(p[0], 1.15, p[1], 0.06, 2.3, M.metal, 'A'));
+        const shedRoof = box(15.9, 2.42, 27.5, 6.2, 0.1, 4.8, M.dark, null); shedRoof.rotation.z = 0.05;
+        for (let i = 0; i < 4; i++) { const bx = 14.1 + i * 1.25;
+          [-0.42, 0.42].forEach(dz => { const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.025, 8, 20), M.dark);
+            w.position.set(OX + bx, 0.34, 27.5 + dz); w.rotation.y = Math.PI / 2; g.add(w); });
+          box(bx, 0.72, 27.5, 0.06, 0.06, 0.95, M.metal, null); box(bx, 0.92, 27.15, 0.3, 0.07, 0.24, M.dark, null); }
+        // 围墙压顶+铁栏杆+门柱灯
+        box(0, 3.08, 34, 42.4, 0.18, 0.62, trim, null); box(-21, 3.08, 5, 0.62, 0.18, 58.4, trim, null);
+        box(21, 3.08, 5, 0.62, 0.18, 58.4, trim, null); box(0, 3.08, -24, 42.4, 0.18, 0.62, trim, null);
+        for (let i = 0; i < 34; i++) { const x = -20 + i * 1.22; if (Math.abs(x) > 4.4) cyl(x, 3.48, 34, 0.025, 0.66, M.dark, null); }
+        [-4.35, 4.35].forEach(x => { box(x, 1.75, 34, 0.72, 3.5, 0.72, ext, 'A'); box(x, 3.62, 34, 0.95, 0.24, 0.95, trim, null);
+          const s = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), glowWarm); s.position.set(OX + x, 3.95, 34); g.add(s); });
+        // --- 室内通用: 天花板/梁/走廊地毯/扶手/出口牌/灭火器 ---
+        [0, 1].forEach(fl => {
+          if (fl === 0) { flat(0, 3.34, -2.5, 38.2, 25.2, ceilMat); flat(-10.55, 3.34, -17.7, 16.9, 4.6, ceilMat);
+            flat(10.55, 3.34, -17.7, 16.9, 4.6, ceilMat); flat(1.05, 3.34, -17.7, 2.1, 4.6, ceilMat); }
+          else flat(0, fl * FH + 3.34, -5, 38.2, 30.2, ceilMat);
+          for (let i = 0; i < 5; i++) box(0, fl * FH + 3.22, -17 + i * 6.5, 38.2, 0.24, 0.42, M.white, null);
+          flat(0, fl * FH + 0.035, -5, 2.5, 29.6, carpet);
+          const doors = fl === 0 ? rooms1 : rooms2;
+          [-1, 1].forEach(sd => { let segs = [[-19.6, 9.6]];
+            doors.filter(d => d[0] === sd).forEach(d => { const c = (d[1] + d[2]) / 2, next = [];
+              segs.forEach(sg => { if (c + 1.0 <= sg[0] || c - 1.0 >= sg[1]) next.push(sg); else { if (c - 1.0 > sg[0]) next.push([sg[0], c - 1.0]); if (c + 1.0 < sg[1]) next.push([c + 1.0, sg[1]]); } }); segs = next; });
+            segs.forEach(sg => { if (sg[1] - sg[0] < 0.4) return; const cz = (sg[0] + sg[1]) / 2, len = sg[1] - sg[0];
+              const rail = cyl(sd * 1.86, fl * FH + 0.88, cz, 0.035, len, M.wood, null); rail.rotation.x = Math.PI / 2;
+              for (let z = sg[0] + 0.5; z < sg[1]; z += 2.2) box(sd * 1.98, fl * FH + 0.88, z, 0.22, 0.05, 0.05, M.metal, null); }); });
+          [[0, 8.8], [0, -13.2]].forEach(p => { box(p[0], fl * FH + 2.78, p[1], 1.15, 0.34, 0.1, M.dark, null);
+            sign(p[0], fl * FH + 2.78, p[1] + (p[1] > 0 ? -0.07 : 0.07), 1.05, 0.27,
+              textTex(['安全出口 →'], '#0d3a1e', '#7fe8a8', 'bold 46px "Songti SC",serif'), p[1] > 0 ? Math.PI : 0); });
+          [[-1.82, 2.2], [1.82, -9.5]].forEach(p => { cyl(p[0], fl * FH + 0.32, p[1], 0.11, 0.52, M.red, null);
+            cyl(p[0], fl * FH + 0.66, p[1], 0.035, 0.16, M.dark, null); });
+          [7, 0, -7, -14].forEach(z => { box(0, fl * FH + 3.18, z, 1.7, 0.09, 0.42, M.white, null);
+            const tube = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.26), glowWarm);
+            tube.position.set(OX, fl * FH + 3.12, z); g.add(tube); });
+        });
+        // 楼梯间: 斜底板/防滑条/扶手柱/北窗/楼层牌
+        const soffit = box(-0.9, 1.42, -17.45, 1.85, 0.16, 5.9, M.conc, null); soffit.rotation.x = Math.atan2(FH, 4.9);
+        for (let i = 0; i < 14; i++) box(-0.9, (i + 0.5) * FH / 14 + 0.015, -15.15 - i * 0.34 - 0.13, 1.65, 0.03, 0.07, M.dark, null);
+        [-1.78, 0.08].forEach(x => { [-15.3, -17.5, -19.6].forEach(z => cyl(x, (z === -15.3 ? 0.55 : z === -17.5 ? 2.25 : 3.95), z, 0.04, 1.1, M.metal, null)); });
+        windowUnit(0, FH + 1.95, -20.3, Math.PI, true);
+        sign(0, FH + 2.75, -19.78, 1.6, 0.5, textTex(['二 楼'], '#efe8d8', '#4a3a28', 'bold 58px "Songti SC",serif'));
+        sign(0, 2.75, -19.78, 1.6, 0.5, textTex(['一 楼'], '#efe8d8', '#4a3a28', 'bold 58px "Songti SC",serif'));
+        // --- 每间房密度: 窗/窗帘/暖气片/柜子/桌椅/墙饰(贴墙放, 不堵门路) ---
+        function roomDress(fl, side, z0, z1, name, idx) {
+          const cz = (z0 + z1) / 2, y = fl * FH, farX = side * 18.55;
+          const wz = name === '大厅' ? 8.55 : cz; // 大厅窗避开出院名单墙
+          // 外墙窗(室内面)+窗帘+暖气片
+          plane(side * 18.78, y + 1.95, wz, 2.5, 1.65, (idx % 3 === 0) ? glassLit : glassDark, side < 0 ? Math.PI / 2 : -Math.PI / 2);
+          box(side * 18.72, y + 1.95, wz, 0.08, 1.8, 0.08, M.white, null);
+          box(side * 18.68, y + 2.86, wz, 0.12, 0.1, 3.0, M.woodDark, null);
+          box(side * 18.62, y + 1.9, wz - 1.42, 0.16, 1.95, 0.55, M.curtain, null);
+          box(side * 18.62, y + 1.9, wz + 1.42, 0.16, 1.95, 0.55, M.curtain, null);
+          for (let i = 0; i < 7; i++) box(side * 18.55, y + 0.48, wz - 0.9 + i * 0.3, 0.18, 0.72, 0.16, M.white, null);
+          // 墙角柜+绿植+墙饰
+          box(side * 17.9, y + 0.95, z1 - 0.75, 1.15, 1.9, 0.95, M.wood, fl);
+          box(side * 17.28, y + 1.25, z1 - 0.75, 0.05, 0.9, 0.7, M.woodDark, null);
+          cyl(side * 4.1, y + 0.32, z0 + 0.85, 0.34, 0.64, trim, fl);
+          const bush = new THREE.Mesh(new THREE.SphereGeometry(0.52, 12, 9), leaf);
+          bush.position.set(OX + side * 4.1, y + 1.05, z0 + 0.85); bush.scale.y = 0.85; bush.castShadow = true; g.add(bush);
+          const posters = [['注意防滑', '小心地滑'], ['按时吃药', '遵医嘱'], ['多喝水', '勤活动'], ['家属探视', '请登记'], ['消防通道', '保持畅通']];
+          const pp = posters[idx % posters.length];
+          sign(side * 10.5, y + 2.15, z1 - 0.18, 2.3, 1.15, textTex(pp, '#efe8d8', '#5a4a38', 'bold 48px "Songti SC",serif'), Math.PI);
+          // 天花灯(发光面, 不加真实光源)
+          box(side * 10.5, y + 3.2, cz, 1.5, 0.08, 0.5, M.white, null);
+          const tube = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.045, 0.34), glowWarm);
+          tube.position.set(OX + side * 10.5, y + 3.15, cz); g.add(tube);
+          // 踢脚线
+          box(side * 18.82, y + 0.09, cz, 0.07, 0.18, z1 - z0 - 0.3, M.woodDark, null);
+          // 房间中心地毯+桌椅组(避开门路与隔墙连通口)
+          flat(side * 10.5, y + 0.03, cz, 10.5, Math.min(4.2, z1 - z0 - 1.2), carpet);
+          const tz2 = cz + (idx % 2 ? -1.7 : 1.7);
+          box(side * 12.6, y + 0.72, tz2, 1.5, 0.08, 0.95, M.wood, fl);
+          box(side * 12.6, y + 0.45, tz2 - 0.85, 0.45, 0.9, 0.45, M.wood, fl);
+          box(side * 12.6, y + 0.45, tz2 + 0.85, 0.45, 0.9, 0.45, M.wood, fl);
+          cyl(side * 12.3, y + 0.83, tz2, 0.055, 0.12, M.white, null);
+        }
+        rooms1.forEach((r, i) => roomDress(0, r[0], r[1], r[2], r[3], i));
+        rooms2.forEach((r, i) => { roomDress(1, r[0], r[1], r[2], r[3], i + 3);
+          const cz = (r[1] + r[2]) / 2;
+          // 老人房: 小桌+椅+相框+床头呼叫面板
+          box(r[0] * 13.8, FH + 0.72, cz + 1.9, 1.15, 0.07, 0.8, M.wood, 1);
+          box(r[0] * 13.8, FH + 0.45, cz + 2.75, 0.45, 0.9, 0.45, M.wood, 1);
+          cyl(r[0] * 13.6, FH + 0.83, cz + 1.8, 0.055, 0.12, M.white, null);
+          sign(r[0] * 15.5, FH + 2.0, r[2] - 0.18, 1.15, 0.85,
+            textTex(['全家福', '摄于中秋'], '#e8dcc2', '#6a5638', 'bold 42px "Songti SC",serif'), Math.PI);
+        });
+        // 大厅接待台+沙发+公告栏(西侧大厅, 避开名单墙与门)
+        box(-6.5, 0.58, 8.7, 3.4, 1.16, 0.95, M.woodDark, 0);
+        sign(-6.5, 1.32, 8.18, 2.2, 0.42, textTex(['接 待 处'], '#efe8d8', '#8f1d1d', 'bold 52px "Songti SC",serif'), Math.PI);
+        box(-14.5, 0.45, 8.9, 3.6, 0.75, 0.95, new THREE.MeshStandardMaterial({ color: 0x4e5e54, roughness: 0.95 }), 0);
+        box(-14.5, 0.95, 9.32, 3.6, 0.75, 0.22, new THREE.MeshStandardMaterial({ color: 0x43534a, roughness: 0.95 }), 0);
+        sign(-11, 2.0, 3.18, 3.6, 1.6, textTex(['公 告 栏', '本周菜单 · 活动安排', '体检通知 · 家属会'], '#efe8d8', '#4a3a28', 'bold 42px "Songti SC",serif'));
+        flat(-10.5, 0.04, 6.5, 9, 4.6, carpet);
+        // 地下: 管线/电缆桥架/墙裙瓷砖/货架/地漏/积水反光
+        [-14, -8, -2].forEach(x => { const pipe = cyl(x, -FH + 3.02, -11, 0.11, 17.4, M.metal, null); pipe.rotation.x = Math.PI / 2;
+          const pipe2 = cyl(x + 0.34, -FH + 2.86, -11, 0.07, 17.4, trim, null); pipe2.rotation.x = Math.PI / 2; });
+        for (let i = 0; i < 6; i++) box(-12.5 + i * 5, -FH + 3.18, -11, 0.18, 0.1, 17.4, M.dark, null);
+        box(0, -FH + 0.62, -19.58, 29.6, 1.24, 0.08, new THREE.MeshStandardMaterial({ color: 0x7d968c, roughness: 0.35 }), null);
+        box(-14.72, -FH + 0.62, -11, 0.08, 1.24, 17.6, new THREE.MeshStandardMaterial({ color: 0x7d968c, roughness: 0.35 }), null);
+        box(14.72, -FH + 0.62, -11, 0.08, 1.24, 17.6, new THREE.MeshStandardMaterial({ color: 0x7d968c, roughness: 0.35 }), null);
+        for (let i = 0; i < 3; i++) { box(13.9, -FH + 1.05, -8.5 + i * 2.6, 1.15, 2.1, 2.2, M.metal, 'B');
+          for (let j = 0; j < 4; j++) box(13.25, -FH + 0.55 + j * 0.5, -8.9 + i * 2.6, 0.5, 0.34, 0.7,
+            new THREE.MeshStandardMaterial({ color: [0xa88a68, 0x8a9a92, 0xb8a888][j % 3], roughness: 0.95 }), null); }
+        cyl(0, -FH + 0.03, -8, 0.32, 0.05, M.dark, null);
+        const puddle = new THREE.Mesh(new THREE.CircleGeometry(1.7, 22),
+          new THREE.MeshStandardMaterial({ color: 0x1c2a30, roughness: 0.06, metalness: 0.4, envMapIntensity: 2.2 }));
+        puddle.rotation.x = -Math.PI / 2; puddle.position.set(OX - 2.5, -FH + 0.035, -7); puddle.scale.y = 0.62; g.add(puddle);
+        sign(-8, -FH + 2.45, -2.45, 3.4, 0.8, textTex(['药 品 观 察 · 闲 人 免 进'], '#efe8d8', '#8f1d1d', 'bold 44px "Songti SC",serif'), Math.PI);
+      }
       // 静态合并(按材质+楼层带) + 楼层裁剪登记: 大地图靠合并/裁剪扛帧率
       try {
         g.updateMatrixWorld(true);
@@ -11708,6 +11955,7 @@ Game.Story = {
       evs.forEach(ev => { ev.marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: _evMarkerTex, transparent: true, depthWrite: false, opacity: 0 }));
         ev.marker.position.set(ev.x, ev.markerY, ev.z); ev.marker.scale.set(0.42, 0.42, 1); ev.marker.visible = false;
         world.scene.add(ev.marker); EVIDENCE_POINTS.push(ev); });
+      window.__pointLightsDirty = true; // v2.8.1 养老院灯光纳入点光源池(只开最近几盏)
     }
     const CH2_WP = [[0, 0, 8], [0, 0, -2], [0, 0, -12], [0, FH, -12], [0, FH, 4], [0, FH, -12], [0, 0, -12], [0, 0, -2]];
     const CH2_WP2 = [[0, FH, 6], [0, FH, -6], [0, FH, -14], [0, FH, 0]];
@@ -11723,10 +11971,23 @@ Game.Story = {
     function ch2Move(e, tx, ty, tz, speed, dt) {
       // 跨层先去楼梯口
       if (Math.abs(ty - e.y) > 1.8 && e.y > -1 && ty > -1) {
-        const stairZ = -13.4;
-        if (Math.hypot(e.x - OX, e.z - stairZ) > 0.7) { tx = OX; tz = stairZ; }
-        else { e.y += Math.sign(ty - e.y) * Math.min(Math.abs(ty - e.y), dt * 1.7); }
+        // v2.8.1 保安走西半梯段上下楼, 高度随梯段位置走, 不穿楼板
+        tx = OX - 0.9; tz = ty > e.y ? -19.3 : -13.2;
+        if (e.z < -14.8 && e.z > -20.2 && Math.abs(e.x - (OX - 0.9)) < 1.1)
+          e.y = FH * Math.max(0, Math.min(1, (-15 - e.z) / 4.85));
       } else if (Math.abs(ty - e.y) > 0.05 && e.y > -1) e.y += Math.sign(ty - e.y) * Math.min(Math.abs(ty - e.y), dt * 2.2);
+      // v2.8.1 保安/护工进出门寻路: 院子->正门->走廊->房门, 不再直行撞墙
+      if (e.y > -1 && ty > -1) {
+        if (e.z > 10.4 && tz < 9.5 && Math.abs(e.x - OX) > 1.1) { tx = OX; tz = 12.5; }
+        else if (e.z > 10.4 && tz < 9.5) { tx = OX; tz = 8.6; }
+        else if (tz > 10.4 && e.z < 9.5 && Math.abs(e.x - OX) <= 2.6) { tx = OX; tz = 12.5; }
+        else if (Math.abs(tx - OX) > 2.6 && Math.abs(e.x - OX) <= 2.6 && Math.abs(e.z - tz) > 0.7) { tx = OX + Math.sign(tx - OX) * 1.2; }
+        else if (Math.abs(e.x - OX) > 2.6 && (Math.abs(tx - OX) <= 2.6 || tz > 10.4 || Math.sign(tx - OX) !== Math.sign(e.x - OX))) {
+          const centers = e.y > 1.8 ? [-17, -11, -5, 1, 7] : (e.x < OX ? [6.5, 0, -6, -12, -17.5] : [6.5, 0.5, -5, -11, -17]);
+          let dz2 = centers[0]; centers.forEach(c => { if (Math.abs(c - e.z) < Math.abs(dz2 - e.z)) dz2 = c; });
+          if (Math.abs(e.z - dz2) > 0.7) { tx = e.x; tz = dz2; } else { tx = OX; tz = dz2; }
+        }
+      }
       const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz);
       if (d < 0.12) return true;
       const sp = Math.min(speed, d / Math.max(dt, 0.001));
@@ -11777,18 +12038,20 @@ Game.Story = {
       CH2.boss.state = 'dormant'; CH2.boss.mesh.visible = false; CH2.boss.x = OX + 8; CH2.boss.y = -FH; CH2.boss.z = -14.5;
       CH2.nurse.gaveKey = false; CH2.nurse.met = false; CH2.nurse.x = OX - 8; CH2.nurse.z = 6; CH2.nurse.wp = 0;
       inventory = [null, null, null, null, null, null]; invAdd('film', 3); renderInventory();
-      let spawn = { x: OX, z: 29, floorY: 0, yaw: Math.PI, basement: false };
+      let spawn = { x: OX, z: 29, floorY: 0, yaw: 0, basement: false }; // v2.8.1 出生面朝养老院(旧版背对大楼面朝大门)
       if (cont) { try { const d = JSON.parse(localStorage.getItem('campus_ch2_save_v1') || 'null');
         if (d) { CH2.stage = d.stage || 0; CH2.hasKey = !!d.hasKey; CH2.record = !!d.record;
           prog.evidence = new Set(d.evidence || []);
           if (Array.isArray(d.inventory) && d.inventory.length === 6) inventory = d.inventory;
-          spawn = { x: d.x, z: d.z, floorY: d.floorY || 0, yaw: d.yaw || Math.PI, basement: !!d.inBasement };
+          spawn = { x: d.x, z: d.z, floorY: d.floorY || 0, yaw: d.yaw || 0, basement: !!d.inBasement };
           if (CH2.record) { CH2.bossOn = true; CH2.boss.state = 'chase'; CH2.boss.mesh.visible = true; CH2.guard.gateGuard = true; }
           if (player.setBattery) player.setBattery(d.battery == null ? 100 : d.battery);
         } } catch (e) {} }
       else ch2ClearSave();
       invSyncEvidence(); renderInventory();
+      ch2Ambient(true);
       player.teleport(spawn.x, spawn.floorY, spawn.z, spawn.yaw, spawn.basement);
+      if (!player.flashlightOn) input.flashlight = true; // v2.8.1 第二章进场手电自动开, 不摸黑找门
       if (window.__mpActive) { started = true; ch2Objective(); }
       else if (!cont) showSubtitles([
         '第一章的稿子见报后，报社收到一封没署名的信。',
@@ -11888,7 +12151,7 @@ Game.Story = {
         Game.Audio.jingle(); showHint('📻 收音机戏曲声响起来，保安往那边去了', 3, 3);
         ch2Noise(tx, player.inBasement ? -FH : (player.floorY || 0), tz, 26); }
       else if (type === 'cane') {
-        if (ch2Near(OX + 14, -10.5, 2.4, 0) && !CH2.caneUsed) { CH2.caneUsed = true;
+        if (ch2Near(OX + 15.5, -9.5, 2.4, 0) && !CH2.caneUsed) { CH2.caneUsed = true;
           invAdd('film', 2); invAdd('battery', 1); renderInventory(); Game.Audio.click();
           showHint('🦯 拐杖撬开柜子：胶卷x2 + 电池x1', 3.5, 3); ch2Noise(player.pos.x, 0, player.pos.z, 12); }
         else showHint('🦯 拐杖：去储藏间撬柜子用', 2.2); }
@@ -12006,7 +12269,7 @@ Game.Story = {
     window.__game.ch2 = CH2;
     window.__game.startChapter2 = startChapter2;
     window.__game.chapter = () => chapter;
-    window.__game.ch2Interact = ch2DoInteract; window.__game.ch2Target = ch2InteractTarget;
+    window.__game.ch2Move = ch2Move; window.__game.ch2Interact = ch2DoInteract; window.__game.ch2Target = ch2InteractTarget;
 
     { const b2 = document.getElementById('btn-start2'); if (b2) b2.addEventListener('click', () => startChapter2(false));
       const c2 = document.getElementById('btn-continue2');
@@ -12243,8 +12506,8 @@ Game.Story = {
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel,#help-panel,#detail-panel,#pause-overlay,#ending-paper-wrap,#multi-panel,#account-panel,#account-setup')) return; e.preventDefault(); }, { passive: false });
   }
-  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v10').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
-  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=10', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v11').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=11', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
   function bootInit() { if (window.BootUI) BootUI.step('游戏文件已下载，正在启动', 8); requestAnimationFrame(() => setTimeout(() => { try { init(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
 })();
 </script>
@@ -12253,8 +12516,8 @@ Game.Story = {
 /* v2.6.5 自动更新: 打开时比对 version.json 的 build, 有新版自动刷新一次(防循环),
    桌面 PWA 图标打开也能更新, 不用再点新链接。离线/APK/file:// 静默跳过。 */
 (function () {
-  var CURRENT_VERSION = '2.8.0';
-  var CURRENT_BUILD = 50;
+  var CURRENT_VERSION = '2.8.1';
+  var CURRENT_BUILD = 51;
   window.__build = CURRENT_BUILD;
   var pending = null;        // {version, build, notes}
   var checking = false;

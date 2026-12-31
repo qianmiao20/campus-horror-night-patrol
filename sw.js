@@ -1,8 +1,8 @@
-// 未刊稿 PWA 缓存策略 v10 (v2.8.0 第二章)
+// 未刊稿 PWA 缓存策略 v11 (v2.8.1 第二章重改版)
 // 页面 network-first 带 2.5 秒超时回退缓存: 网好直接拿新版(桌面图标打开也更新),
 // 网慢先用缓存秒开菜单、新版后台下好存缓存, 配合页面内 version.json 检查自动刷新。
 // version.json 永不缓存(更新检查的命根子)。guard.glb 保持 SWR(1.19MB 不重复下)。
-const CACHE = 'night-patrol-v10';
+const CACHE = 'night-patrol-v11';
 const ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(u => c.add(u)))).then(() => self.skipWaiting()));
