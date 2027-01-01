@@ -79,6 +79,15 @@ body.desktop #crosshair { width:5px; height:5px; margin:-2.5px; }
 .settings-box { background:#0d1116; border:1px solid #2a323b; border-radius:10px; padding:20px 24px; color:#cfd6dd; display:flex; flex-direction:column; gap:16px; min-width:260px; }
 .settings-box h2 { font-size:18px; margin:0; }
 .settings-box label { font-size:14px; color:#9aa4ad; }
+#dev-channel{border-top:1px solid rgba(255,255,255,.12);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+#btn-dev-toggle{align-self:flex-start;background:none;border:none;color:#6b727a;font-size:12px;letter-spacing:3px;padding:6px 2px;cursor:pointer}
+#dev-body{display:none;flex-direction:column;gap:8px}
+#dev-body.open{display:flex}
+#dev-pass-row{display:flex;gap:8px}
+#dev-pass{flex:1;min-width:0;background:#17181c;border:1px solid rgba(255,255,255,.22);border-radius:2px;color:#e8e2d8;padding:10px 12px;font-size:16px;letter-spacing:6px;text-align:center}
+#dev-msg{color:#c86a5a;font-size:12px;min-height:14px;margin:0}
+#dev-msg.ok{color:#8ab87a}
+.dev-link{display:block;text-align:center;text-decoration:none;padding:11px 0;border:1px solid rgba(200,64,64,.55);color:#f0d8c8;background:rgba(165,31,31,.14);border-radius:2px;font-size:14px;letter-spacing:2px}
 .settings-box input[type=range] { width:100%; }
 #btn-close-settings, #btn-debug { padding:10px; border:1px solid #3a434c; background:rgba(255,255,255,0.05); color:#e6ebf0; border-radius:6px; }
 #start-overlay { position:absolute; inset:0; z-index:60; overflow:hidden; color:#e8e2d8;
@@ -731,7 +740,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
         <button class="pause-btn" id="btn-layout-reset" style="min-width:0;flex:1;padding:10px 0">恢复默认</button>
       </div>
       <p class="hint" style="color:#5c636b;font-size:12px">点「自定义键位」后拖动按钮挪位置，滑杆调大小，自动保存。</p>
-      <label>版本更新（当前 v2.8.2）</label>
+      <label>版本更新（当前 v2.8.3）</label>
       <div style="display:flex;gap:8px">
         <button class="pause-btn on" id="btn-auto-update" style="min-width:0;flex:1;padding:10px 0">自动更新：开</button>
         <button class="pause-btn" id="btn-check-update" style="min-width:0;flex:1;padding:10px 0">检查更新</button>
@@ -742,6 +751,27 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
         <button class="pause-btn on" id="btn-hidden-plot" style="min-width:0;flex:1;padding:10px 0">隐藏剧情：开</button>
       </div>
       <button id="btn-debug">碰撞体显示：关</button>
+      <div id="dev-channel">
+        <button id="btn-dev-toggle" type="button">开发人员通道</button>
+        <div id="dev-body">
+          <div id="dev-locked">
+            <div id="dev-pass-row">
+              <input id="dev-pass" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="输入密码" autocomplete="off">
+              <button class="pause-btn" id="btn-dev-unlock" style="min-width:0;padding:10px 18px">解锁</button>
+            </div>
+            <p id="dev-msg"></p>
+          </div>
+          <div id="dev-unlocked" style="display:none;flex-direction:column;gap:8px">
+            <p class="hint" style="color:#8ab87a;font-size:12px;margin:0">已解锁 · 测试版列表</p>
+            <a class="dev-link" id="dev-link-ch2test" href="https://qianmiao20.github.io/campus-horror-night-patrol/ch2-test.html">第二章 · 测试版（新引擎）</a>
+            <div style="display:flex;gap:8px">
+              <button class="pause-btn" id="btn-dev-check" style="min-width:0;flex:1;padding:10px 0">检查更新</button>
+              <button class="pause-btn" id="btn-dev-lock" style="min-width:0;flex:1;padding:10px 0">锁定通道</button>
+            </div>
+            <p class="hint" id="dev-update-status" style="color:#5c636b;font-size:12px;margin:0"></p>
+          </div>
+        </div>
+      </div>
       <button id="btn-close-settings" class="panel-back">返 回</button>
     </div>
   </div>
@@ -762,7 +792,7 @@ body.intro-mode #crosshair, body.ending-mode #crosshair, body.ending-mode #guard
       </nav>
       <div id="platform-select"><span class="ps-label">游玩方式</span><button class="platform-btn" data-mode="mobile">移动端</button><button class="platform-btn" data-mode="desktop">电脑版</button></div>
     </div>
-    <div id="version-badge">v2.8.2 · 视觉打磨版</div>
+    <div id="version-badge">v2.8.3 · 开发人员通道版</div>
     <button id="update-banner" type="button"></button>
     <button id="account-btn" type="button" aria-label="我的"><span class="acc-ava" id="account-btn-ava"></span><span><span id="account-btn-name">夜行人记者</span><small>我的 · 成就</small></span></button>
     <div id="menu-loading" style="position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(210,218,208,.5);font-size:11px;letter-spacing:2px;z-index:2"></div>
@@ -13010,8 +13040,8 @@ Game.Story = {
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#settings-panel,#help-panel,#detail-panel,#pause-overlay,#ending-paper-wrap,#multi-panel,#account-panel,#account-setup')) return; e.preventDefault(); }, { passive: false });
   }
-  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v12').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
-  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=11', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+  try { if (window.caches) caches.keys().then(ks => ks.filter(k => k !== 'night-patrol-v13').forEach(k => caches.delete(k))).catch(() => {}); } catch (e) {} // v2.3.4 清旧缓存(旧guard.glb绿色丧尸)
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js?v=13', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
   function bootInit() { if (window.BootUI) BootUI.step('游戏文件已下载，正在启动', 8); requestAnimationFrame(() => setTimeout(() => { try { init(); } catch (e) { if (window.BootUI) BootUI.fail(e); } }, 30)); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootInit); else bootInit();
 })();
 </script>
@@ -13020,8 +13050,8 @@ Game.Story = {
 /* v2.6.5 自动更新: 打开时比对 version.json 的 build, 有新版自动刷新一次(防循环),
    桌面 PWA 图标打开也能更新, 不用再点新链接。离线/APK/file:// 静默跳过。 */
 (function () {
-  var CURRENT_VERSION = '2.8.1';
-  var CURRENT_BUILD = 52;
+  var CURRENT_VERSION = '2.8.3';
+  var CURRENT_BUILD = 53;
   window.__build = CURRENT_BUILD;
   var pending = null;        // {version, build, notes}
   var checking = false;
@@ -13340,6 +13370,72 @@ Game.Story = {
     if (!acc) setTimeout(function () {
       if (!document.body.classList.contains('in-game') && !/[?&]room=\d{6}/.test(location.search)) $('account-setup').classList.add('open');
     }, 700);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+})();
+</script>
+
+<script>
+/* v2.8.3 开发人员通道: 设置底部低调入口, 密码解锁后本机记住, 可进测试版/查更新/锁定。
+   密码只存哈希(防君子, 不是真安全)。 */
+(function () {
+  var KEY = 'campus_dev_unlocked';
+  var HASH = 0x90ff4c30;
+  function $(id) { return document.getElementById(id); }
+  function hashOf(str) {
+    var h = 5381, t = 'weikangao-dev:' + str;
+    for (var i = 0; i < t.length; i++) h = (((h << 5) + h) ^ t.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function unlocked() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function render() {
+    var on = unlocked();
+    $('dev-locked').style.display = on ? 'none' : 'block';
+    $('dev-unlocked').style.display = on ? 'flex' : 'none';
+    $('btn-dev-toggle').textContent = on ? '开发人员通道 · 已解锁' : '开发人员通道';
+  }
+  function tryUnlock() {
+    var v = ($('dev-pass').value || '').trim();
+    var msg = $('dev-msg');
+    if (hashOf(v) === HASH) {
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      $('dev-pass').value = '';
+      msg.textContent = ''; msg.classList.remove('ok');
+      render();
+    } else {
+      msg.textContent = '密码不对，再试一次。';
+      msg.classList.remove('ok');
+      $('dev-pass').value = '';
+      $('dev-pass').focus();
+    }
+  }
+  function bind() {
+    if (!$('btn-dev-toggle')) return;
+    render();
+    $('btn-dev-toggle').addEventListener('click', function () {
+      $('dev-body').classList.toggle('open');
+      render();
+      if (!unlocked() && $('dev-body').classList.contains('open')) setTimeout(function () { $('dev-pass').focus(); }, 60);
+    });
+    $('btn-dev-unlock').addEventListener('click', tryUnlock);
+    $('dev-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+    $('btn-dev-lock').addEventListener('click', function () {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      $('dev-update-status').textContent = '';
+      render();
+    });
+    $('btn-dev-check').addEventListener('click', function () {
+      var st = $('dev-update-status');
+      st.textContent = '正在检查更新…';
+      if (window.__checkUpdate) {
+        window.__checkUpdate(true).then(function (info) {
+          if (info && info.version) st.textContent = '最新版 v' + info.version + '（build ' + info.build + '）' + (info.notes ? ' · ' + info.notes : '');
+          else st.textContent = '检查失败（没网或离线版），联网后再试。';
+        });
+      } else st.textContent = '检查失败，稍后再试。';
+    });
+    window.__devUnlocked = unlocked;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
